@@ -24,7 +24,7 @@ GA_ACCOUNT = "google_analytics_carlin-enlife"
 GMAIL_ACCOUNT = "gmail_agag-heugh"
 SEARCH_CONSOLE_ACCOUNT = "google_search_console_mooner-urban"
 SEARCH_CONSOLE_SITE = "https://ironicineptocracy.com/"
-RECIPIENT = "dillonmohr8777@gmail.com"
+RECIPIENT_FILE = Path.home() / ".config" / "author-reports" / "recipient"
 LOG_PATH = Path(__file__).resolve().parent / "logs" / "last-run.json"
 
 
@@ -266,6 +266,14 @@ def main() -> int:
     if args.send == args.dry_run:
         parser.error("choose exactly one of --send or --dry-run")
 
+    recipient = os.getenv("AUTHOR_REPORT_RECIPIENT", "").strip()
+    if args.send:
+        if not recipient and RECIPIENT_FILE.is_file():
+            recipient = RECIPIENT_FILE.read_text(encoding="utf-8").strip()
+        if (recipient.count("@") != 1 or not all(recipient.split("@"))
+                or any(c.isspace() or c in ",;<>" for c in recipient)):
+            parser.error("Set AUTHOR_REPORT_RECIPIENT or configure the private recipient file before sending")
+
     api_key = os.getenv("COMPOSIO_KEY")
     if not api_key:
         raise RuntimeError("COMPOSIO_KEY is not available in this process")
@@ -317,7 +325,7 @@ def main() -> int:
                 "tool_slug": "GMAIL_SEND_EMAIL",
                 "account": GMAIL_ACCOUNT,
                 "arguments": {
-                    "recipient_email": RECIPIENT,
+                    "recipient_email": recipient,
                     "subject": subject,
                     "body": body,
                     "is_html": True,
@@ -337,7 +345,6 @@ def main() -> int:
             {
                 "completed_at": now.isoformat(),
                 "report_date": report_date.strftime("%Y-%m-%d"),
-                "recipient": RECIPIENT,
                 "subject": subject,
                 "sent": sent,
                 "message_id": message_id,
@@ -351,7 +358,7 @@ def main() -> int:
         ),
         encoding="utf-8",
     )
-    print(json.dumps({"ok": True, "sent": sent, "report_date": report_date.strftime("%Y-%m-%d"), "recipient": RECIPIENT}))
+    print(json.dumps({"ok": True, "sent": sent, "report_date": report_date.strftime("%Y-%m-%d")}))
     return 0
 
 
