@@ -1,7 +1,7 @@
 # Earned outreach batch 01
 
 Prepared: July 30, 2026  
-Sender: Dillon Mohr, `dillonmohr8777@gmail.com`  
+Sender: Dillon Mohr
 Status: Gmail drafts prepared for review. Nothing sent.
 
 ## Selection standard
