@@ -6,7 +6,7 @@ const [cast,essays,archive]=await Promise.all(['profiles','dispatches','archive'
 const base=archive.origin;
 const sections=['book','read','world','dossier','press','author','reader-guide','characters','dispatches'];
 export const paths=['/',...sections.map(s=>'/'+s+'/'),...cast.map(c=>'/characters/'+c.slug+'/'),...essays.map(e=>'/dispatches/'+e.slug+'/')];
-export const artwork=['case','case1','case2','ribbons','memo','dossier','flag','logo',...cast.map((_,i)=>'bust'+i)];
+export const artwork=['case','case1','case2','ribbons','memo','dossier','flag','logo','portrait','helix','opening-wide','opening-phone'];
 export const assets=['robots.txt','sitemap.xml','feed.xml','llms.txt','llms-full.txt','a7c9e2d4f6814b03b1e5a9c7d2f8460b.txt','images/social/case-017.png','favicon.ico','favicon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','_headers','reading-room.js',...artwork.map(s=>'plates/'+s+'.webp')];
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

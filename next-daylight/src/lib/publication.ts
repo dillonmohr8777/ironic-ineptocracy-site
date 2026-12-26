@@ -6,7 +6,7 @@ export const homeTitle = `${site} | The Public Archive`;
 export const summary = "Read lines from Dillon Mohr’s dark political satire, meet two Harvard roommates under observation and open the free Garnier Dossier.";
 export const card = {
   url: `${origin}/images/social/case-017.png`, width: 1200, height: 630,
-  alt: "The Ironic Ineptocracy: Darnell Covington’s case file",
+  alt: "The Ironic Ineptocracy: Darnell Covington in the rain",
 };
 export const published = "2026-07-30T12:00:00Z";
 export const modified = "2026-11-27T12:00:00Z";

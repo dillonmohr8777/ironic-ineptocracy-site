@@ -25,7 +25,7 @@ const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 
 export function Scene({kind,label,headline,priority=false}:{kind:string;label:string;headline?:string;priority?:boolean}){
  const stage=useRef<HTMLDivElement>(null), paused=usePaused();
- const isFile=kind==='case', isBust=kind.startsWith('bust');
+ const isFile=kind==='case', isBust=kind==='portrait',film=kind==='film';
  const [file,select]=useState(0),[rendered,show]=useState(false);
  const [expanded,expand]=useState(false);
  const pose=useRef({yaw:0,zoom:0,progress:0});
@@ -37,7 +37,7 @@ export function Scene({kind,label,headline,priority=false}:{kind:string;label:st
      const n=(Math.round(pose.current.progress*2)+direction+3)%3;
      pose.current.progress=n/2;select(n);
    }else pose.current.yaw+=direction*(isBust?.58:.19);
-   if(!isBust&&!isFile)pose.current.yaw=Math.max(-.83,Math.min(.83,pose.current.yaw));
+   if(!isFile)pose.current.yaw=Math.max(-1,Math.min(1,pose.current.yaw));
    repaint.current();
  }
  useEffect(()=>{
@@ -91,7 +91,14 @@ export function Scene({kind,label,headline,priority=false}:{kind:string;label:st
   const path=host.closest<HTMLElement>('.opening');
   function scroll(){
     if(!visible)return;
-    if(isFile&&path&&!manual.current){
+    if(film){
+      const sequence=host.closest<HTMLElement>('.sequence');
+      if(sequence){
+        const r=sequence.getBoundingClientRect();
+        pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
+        const value=pose.current.progress;sequence.dataset.beat=value<.25?'person':value<.75?'chain':'flag';
+      }
+    }else if(isFile&&path&&!manual.current){
       const r=path.getBoundingClientRect(),run=r.height-(path.firstElementChild as HTMLElement).offsetHeight;
       if(run>50){
        const f=clamp(-r.top/run);
@@ -104,13 +111,13 @@ export function Scene({kind,label,headline,priority=false}:{kind:string;label:st
     sync()
   }
   const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)scroll();else sync()});observer.observe(host);
-  const size=new ResizeObserver(sync);size.observe(host);
+  const size=new ResizeObserver(()=>{if(visible)scroll();else sync()});size.observe(host);
   const off=observeWorld(sync);
   let down:number|undefined,prev=0;
   function startDrag(e:PointerEvent){down=prev=e.clientX;host.setPointerCapture(e.pointerId)}
   function move(e:PointerEvent){
     const r=host.getBoundingClientRect();
-    if(down!==undefined&&isBust)pose.current.yaw+=(e.clientX-prev)*5/r.width;
+    if(down!==undefined&&(isBust||film))pose.current.yaw=Math.max(-1,Math.min(1,pose.current.yaw+(e.clientX-prev)*3/r.width));
     prev=e.clientX;
     x=clamp((e.clientX-r.left)/r.width)*2-1;y=clamp((e.clientY-r.top)/r.height)*2-1;
     sync()
@@ -127,16 +134,16 @@ export function Scene({kind,label,headline,priority=false}:{kind:string;label:st
     host.removeEventListener('pointerdown',startDrag);host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',up);host.removeEventListener('pointercancel',up);
     window.removeEventListener('scroll',scroll);document.removeEventListener('visibilitychange',sync)
   }
- },[paused,kind,headline,isFile,isBust]);
+ },[paused,kind,headline,isFile,isBust,film]);
  const controls=isFile||rendered;
- return <figure className={'exhibit '+(isBust?'bust':kind)} data-ready={rendered}>
+ return <figure className={'exhibit '+kind} data-ready={rendered}>
   <div className="model" role="img" aria-label={isFile?label+' / '+records[file]:label} ref={stage}>
-   <img src={'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt="" fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>
+   {film?<picture><source media="(max-width:860px)" srcSet="/plates/opening-phone.webp"/><img src="/plates/opening-wide.webp" alt="" fetchPriority="high" draggable={false}/></picture>:<img src={'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt="" fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>}
   </div>
-  <figcaption onKeyDown={e=>{if(controls&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}}>
+  {!film&&<figcaption onKeyDown={e=>{if(controls&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}}>
    {controls&&<button type="button" aria-label={isFile?'Previous file':'Rotate left'} onClick={()=>step(-1)}><Icon name="left"/></button>}
    {isFile?<a aria-live="polite" href={links[file]}><span>0{file+1} / 03</span> {records[file]} <Icon name="up" size={14}/></a>:rendered?<button className="closeup" aria-pressed={expanded} onClick={()=>{pose.current.zoom=expanded?0:1;expand(!expanded);repaint.current()}}>{expanded?'Full view':'Closer look'}</button>:<span>Still study</span>}
    {controls&&<button type="button" aria-label={isFile?'Next file':'Rotate right'} onClick={()=>step(1)}><Icon name="right"/></button>}
-  </figcaption>
+  </figcaption>}
  </figure>
 }

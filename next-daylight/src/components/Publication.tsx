@@ -1,4 +1,5 @@
 import type {ReactNode} from 'react';
+import {portraits} from '@/lib/portraits';
 import profiles from '@/lib/profiles.json';
 import {essays,pathFor} from '@/lib/dispatches';
 import {Icon} from './Icon';
@@ -12,7 +13,7 @@ export function Rule({id,children}:{id:string;children:ReactNode}){
 export function Profiles({limit=profiles.length}:{limit?:number}){
  return <div className={'profiles '+(limit===3?'three':'')} >{profiles.slice(0,limit).map((p,i)=>
   <a className="subject" key={p.slug} href={'/characters/'+p.slug+'/'}>
-   <div className="plinth"><span className="meta">Nº 0{i+1}</span><img src={'/plates/bust'+i+'.webp'} width="820" height="860" loading="lazy" alt=""/></div>
+   <div className="plinth"><span className="meta">Nº 0{i+1}</span><img src={portraits[i]} width="820" height="860" loading="lazy" alt=""/></div>
    <div className="row"><h3>{p.name}</h3><Icon name="up" size={17}/></div>
    <span className="meta">{p.role}</span>
   </a>)}</div>

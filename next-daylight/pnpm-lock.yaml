@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/bodoni-moda':
+        specifier: 5.2.6
+        version: 5.2.6
+      '@fontsource-variable/inter-tight':
+        specifier: 5.2.6
+        version: 5.2.6
       next:
         specifier: 16.4.6
         version: 16.4.6(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -216,6 +222,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/bodoni-moda@5.2.6':
+    resolution: {integrity: sha512-QmdzWIcme//8vbwESXClAwYbcj/EdwE4fpNGf6ez1vXgpfvhyaMgbIXgwaIYuMaubzrmDh4DRkJ0HUk9zAk6wA==}
+
+  '@fontsource-variable/inter-tight@5.2.6':
+    resolution: {integrity: sha512-umb36PJO+bwzqvpKkikmIEDs0YF3P5vUBQe+UEBgPSDffzDZyKVIU07M4/1cWcsZgU1PaXjyheUYKwlsJteopA==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -953,6 +965,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.25.12':
     optional: true
+
+  '@fontsource-variable/bodoni-moda@5.2.6': {}
+
+  '@fontsource-variable/inter-tight@5.2.6': {}
 
   '@img/colour@1.1.0': {}
 
