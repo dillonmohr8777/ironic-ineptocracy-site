@@ -1,197 +1,99 @@
 ---
 name: The Ironic Ineptocracy
-description: A cinematic leaked-evidence interface for a satirical political thriller
+description: An editorial public-archive interface for Dillon Mohr's dark political satire
 colors:
-  black-site: "#030303"
-  black-panel: "#0b0a09"
-  black-raised: "#161412"
-  paper: "#f3eee2"
-  paper-dim: "#c9c1b2"
-  signal-red: "#d32218"
-  warning-orange: "#f05a28"
-  muted-steel: "#7e7a70"
-  evidence-tape: "#e2d3ac"
-  evidence-paper: "#ddd4c4"
-  evidence-ink: "#2c2821"
-  success: "#7fbf7a"
+  daylight-paper: "#f2eee5"
+  daylight-tint: "#e4ded2"
+  daylight-text: "#191b1c"
+  daylight-body: "#302e2a"
+  daylight-fade: "#655b51"
+  daylight-accent: "#852518"
+  dusk-paper: "#0a131a"
+  dusk-tint: "#101f28"
+  dusk-desk: "#15232b"
+  dusk-text: "#f6f3ec"
+  dusk-body: "#d3d9db"
+  dusk-fade: "#b9c6ca"
+  dusk-accent: "#efbc80"
+  midnight-paper: "#060c13"
+  midnight-desk: "#111824"
+  midnight-text: "#faf7ee"
+  gold: "#f2ca91"
+  red: "#aa3221"
 typography:
   display:
-    fontFamily: "Impact, Anton, Haettenschweiler, Arial Black, sans-serif"
-    fontSize: "clamp(4rem, 15.5vw, 13.5rem)"
-    fontWeight: 400
-    lineHeight: 0.78
-    letterSpacing: "-0.025em"
-  headline:
-    fontFamily: "Impact, Anton, Haettenschweiler, Arial Black, sans-serif"
-    fontSize: "clamp(2.8rem, 6.8vw, 6.8rem)"
-    fontWeight: 400
-    lineHeight: 0.86
-    letterSpacing: "-0.015em"
-  body:
-    fontFamily: "Georgia, Times New Roman, serif"
-    fontSize: "clamp(1rem, 0.96rem + 0.2vw, 1.125rem)"
-    fontWeight: 400
+    fontFamily: "Bodoni Moda Variable, Didot, Georgia, serif"
+    fontWeight: 420
+    lineHeight: 1.02
+    letterSpacing: "-0.055em"
+  ui:
+    fontFamily: "Inter Tight Variable, Arial, sans-serif"
+    fontWeight: 430
     lineHeight: 1.65
+  prose:
+    fontFamily: "Georgia, Times New Roman, serif"
+    fontWeight: 400
+    lineHeight: 1.73
   label:
-    fontFamily: "IBM Plex Mono, Courier New, monospace"
-    fontSize: "0.75rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.16em"
-rounded:
-  evidence: "2px"
-  surface: "6px"
+    fontFamily: "IBM Plex Mono, monospace"
+    fontSize: "0.72rem"
+    fontWeight: 500
+    lineHeight: 1.55
+    letterSpacing: "0.14em"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "16px"
-  lg: "24px"
-  xl: "56px"
-components:
-  button-primary:
-    backgroundColor: "{colors.warning-orange}"
-    textColor: "{colors.black-site}"
-    rounded: "{rounded.evidence}"
-    padding: "14px 24px"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.evidence}"
-    padding: "14px 24px"
-  evidence-card:
-    backgroundColor: "{colors.black-panel}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.surface}"
-    padding: "24px"
+  shellMax: "1480px"
+  proseMax: "720px"
+  headerHeight: "84px"
+  minTarget: "44px"
 ---
 
 # Design System: The Ironic Ineptocracy
 
 ## Overview
 
-**Creative North Star: "The Leaked Republic"**
+**Creative North Star: "Daylight Public Archive"**
 
-The interface is a congressional evidence room invaded by an underground political tabloid. It should feel physical, unstable, and authoritative: colossal black lettering, bone paper, surveillance photography, registration marks, red corrections, and documents that occupy real depth. It refuses the conventional centered book hero followed by a polite card grid.
+The live site (`next-daylight/`, exported statically to `dist/`) behaves like an editorial print dossier paired with an investigative reading room. Instead of loud tabloid banners, novelty flag textures, or heavy Impact headlines, authority comes from quiet Bodoni Moda display typography, Georgia long-form reading columns, IBM Plex Mono file labels, measured-depth photography, and primary-source evidence.
 
-The page remains readable because the drama is structural. Type announces the charge, images carry proof, and small mono labels orient the visitor. Motion turns scrolling into investigation: evidence locks into place, files cross the viewport, and swipe tracks create deliberate scene changes.
+Every route adapts smoothly across three reading modes (`daylight`, `dusk`, and `midnight`), with warm bone paper as the daytime default on the homepage and reader-controlled lighting in the header.
 
-**Key Characteristics:**
+## Color & Contrast
 
-- Colossal compressed display type with hard offset shadows
-- Real photography in physical evidence frames
-- Black, bone, red, and orange used in broad fields
-- Sticky vertical stages interrupted by horizontal swipe passages
-- Perspective depth made from stacked paper, not 3D characters
-- Motion that always preserves a visible reading path
-
-## Colors
-
-The palette uses black as the room, bone as the evidence, red as institutional violence, and orange as the active signal.
-
-### Primary
-
-- **Warning Orange:** Active controls and the most important route forward.
-- **Signal Red:** Stamps, corrections, state changes, and large typographic interruptions.
-
-### Neutral
-
-- **Black Site:** The continuous environmental field.
-- **Black Panel:** Low evidence surfaces and navigation.
-- **Black Raised:** Elevated dossiers and hover depth.
-- **Paper:** Primary display text and physical document surfaces.
-- **Paper Dim:** Long-form body copy.
-- **Muted Steel:** Metadata and secondary labels.
-
-**The Broad Field Rule.** Red, orange, and paper may own an entire scene; they are not reduced to decorative dots.
+- **Daylight mode:** Bone paper (`#f2eee5`), warm tint (`#e4ded2`), ink text (`#191b1c`), charcoal body (`#302e2a`), archival crimson accent (`#852518`), muted bronze gold (`#b87400` / `#e9ba7f`).
+- **Dusk mode:** Deep slate paper (`#0a131a`), layered desk surfaces (`#101f28`, `#15232b`), cream text (`#f6f3ec`), warm amber accent (`#efbc80`).
+- **Midnight mode:** Deep navy-black (`#060c13`), crisp warm off-white text (`#faf7ee`), gold accent (`#edbd86`).
+- All text, controls, SVG figures, and interactive states maintain WCAG AA contrast and never rely on color alone to convey meaning.
 
 ## Typography
 
-**Display Font:** Impact (with Anton, Haettenschweiler, and Arial Black fallbacks)  
-**Body Font:** Georgia (with Times New Roman fallback)  
-**Label/Mono Font:** IBM Plex Mono
+- **Display / Headings:** `Bodoni Moda Variable` (with `Instrument Serif` / `Georgia` fallback), tight optical tracking, editorial italics for emphasis.
+- **UI / Navigation / Data Controls:** `Inter Tight Variable` (with `Plus Jakarta Sans` fallback), clean 16px+ form controls and 44px minimum touch targets.
+- **Long-Form Essay Prose:** `Georgia`, constrained to `720px` reading width (`~65ch`) with generous line-height (`1.73`).
+- **Metadata / Folios / Citations:** `IBM Plex Mono`, uppercase tracked eyebrows, record numbers, and statistical readouts.
 
-**Character:** Display lettering should feel printed too hard on a protest sheet. The body voice is calmer and literary, while mono labels behave like machine evidence.
+## Motion, Depth & Performance
 
-### Hierarchy
+- **Measured-depth photography (`Depth.tsx` + `depth.ts`):** Shared single WebGL2 context renders subtle pointer and scroll parallax onto 2D canvases and automatically sleeps `requestAnimationFrame` once visible frames settle, burning zero CPU while idle.
+- **Motion safety:** Every visual animation opts in inside `@media (prefers-reduced-motion: no-preference)`. Under `prefers-reduced-motion: reduce`, photographs remain crisp static prints, interactive cards remain fully legible, and scroll choreography degrades gracefully.
+- **Semantic data figures (`EssayFigure.tsx`):** The six sourced Public Record dispatches include lightweight semantic SVG and HTML figures (dot fields, timelines, separated study grids, proportional scale bars, and container-queried responsive matrices) with zero heavy charting libraries or canvas overhead.
 
-- **Display** (400, fluid 4–12.5rem, 0.78): Page charges, hero words, and scene interruptions.
-- **Headline** (400, fluid 2.8–7rem, 0.86): Section thesis and route transitions.
-- **Body** (400, fluid 1–1.125rem, 1.65): Story and explanatory copy, constrained to 65ch.
-- **Label** (700, 0.75rem, 0.16em, uppercase): File metadata, controls, captions, and progress.
+## Core Components
 
-**The Impact Means Impact Rule.** The display face appears at architectural scale. Small Impact headings are a failure of the system.
-
-**The Living Flag Rule.** The moving American flag texture and its larger bleeding field belong exclusively to the homepage's main `h1`. That first headline is the singular patriotic spectacle. Interior page titles, section headings, article headings, and CTAs return to solid paper or ink type so the effect never repeats or overwhelms the reading experience. Reduced-motion mode freezes the homepage flag instead of removing it.
-
-## Layout
-
-The site uses a 72rem reading container inside full-bleed scene fields. Vertical editorial flow remains primary. Selected sections become sticky stages with a pinned visual and changing copy; evidence galleries use horizontal scroll snap and conspicuous drag or swipe affordances. Desktop compositions may overlap by up to one grid column. Mobile collapses overlap into edge-to-edge layers while keeping native vertical scrolling intact.
-
-## Elevation & Depth
-
-Depth is structural and deliberately visible. Paper panels cast hard black and red offset shadows; photography is nested in shallow frames; selected cards rotate a fraction of a degree as if placed by hand. Pointer depth is restrained and resets immediately when focus leaves.
-
-### Shadow Vocabulary
-
-- **Paper Lift:** Broad soft black shadow plus a short red offset for physical evidence.
-- **Broadcast Cut:** Hard 8–14px black offset under major headlines and controls.
-- **Signal Halo:** Rare orange/red glow only for active evidence.
-
-**The Layer Count Rule.** A 3D composition needs foreground, subject, and environmental layer. A single tilted card is not depth.
-
-## Shapes
-
-Corners stay square or nearly square. Cards use clipped corners, borders, tape strips, stamps, and registration marks instead of soft pills. Circular forms are reserved for status markers and pointer affordances.
-
-## Components
-
-### Buttons
-
-- **Shape:** Nearly square evidence label (2px radius).
-- **Primary:** Warning orange on black with a hard offset shadow.
-- **Hover / Focus:** Lift forward, deepen the shadow, and preserve a strong visible focus ring.
-- **Ghost:** Transparent paper text with a hard evidence border.
-
-### Cards / Containers
-
-- **Corner Style:** 2–6px only.
-- **Background:** Black evidence panels or bone documents.
-- **Shadow Strategy:** Physical paper lift; never generic ambient glass.
-- **Border:** Hairline paper or red correction line.
-- **Internal Padding:** 24–40px depending on scale.
-
-### Answer Briefs
-
-- **Purpose:** Give search engines, answer engines, AI crawlers, and hurried readers a direct quotable answer before the long evidence trail.
-- **Structure:** Mono query label, one decisive answer, optional supporting facts, and a related-route link.
-- **Treatment:** Clipped evidence-paper geometry, red rule, registration marks, hard black/red offset shadows, and enough whitespace to read as an editorial artifact rather than a generic card.
-
-### Inputs / Fields
-
-- **Style:** Dark inset field with a clear paper border and mono label.
-- **Focus:** Orange border and restrained signal halo.
-- **Error / Disabled:** Copy remains explicit; color never carries state alone.
-
-### Navigation
-
-Sticky black rail, mono evidence labels, visible active route, and a high-contrast dossier action. Mobile navigation opens as a full-width file index without covering the whole document.
-
-### Swipe Rail
-
-Every horizontal sequence includes a title, progress counter, native scroll snap, previous/next controls, and touch dragging. It must remain keyboard navigable and readable when motion is reduced.
+- **Masthead & Index Dialog (`Chrome.tsx`):** Clean five-link primary bar, lighting switcher, and native `<dialog>` index listing every archive route.
+- **Today's Correction Desk (`CorrectionDesk.tsx`):** Proofreader sheet with four keyboard-accessible phrase buttons, polite `aria-live` feedback, strikethrough-to-record diff reveal, primary citation, spoiler-free plain-text result card with Invoker Command copy button, localStorage streak, and filterable 30-file archive.
+- **Playable Worlds (`Worlds.tsx`):** Two standalone WebGL2 interactive previews launched in a native full-viewport `<dialog>`, isolated from external network calls.
+- **Answer Briefs & FAQs (`Long.tsx`):** Concise quotable answers paired with native `<details>` disclosures and matching JSON-LD `@graph` markup.
 
 ## Do's and Don'ts
 
-### Do:
+### Do
 
-- **Do** let one memorable typographic or photographic event dominate each viewport.
-- **Do** make real portraits large enough to read as people, not thumbnails.
-- **Do** vary density across the scroll so loud scenes earn quiet reading passages.
-- **Do** use motion to explain sequence, pressure, and relationship.
+- Keep typography editorial, calm, and legible across daylight, dusk, and midnight modes.
+- Back every political claim and figure with visible primary citations and semantic HTML alternatives.
+- Maintain WCAG AA contrast, visible `:focus-visible` outlines, and 44px minimum hit targets.
 
-### Don't:
+### Don't
 
-- **Don't** use 3D-rendered character likenesses.
-- **Don't** return to generic SaaS cards, glass panels, pill buttons, or centered-safe hero stacks.
-- **Don't** hide essential content behind animation or pointer-only interaction.
-- **Don't** hijack the full-page scroll; horizontal motion is contained inside clearly marked evidence sequences.
+- Do not revive legacy Impact display lettering, novelty American flag text textures, or dark-only tabloid chrome.
+- Do not use em dashes, en dashes, emojis, marketing buzzwords, or unverified claims.
+- Do not run continuous idle `requestAnimationFrame` loops or ship advertising trackers.
