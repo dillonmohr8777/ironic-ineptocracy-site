@@ -3,36 +3,22 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   CORRECTION_TOPICS,
+  EMPTY_PROGRESS,
   MAX_TRIES,
   PUZZLES,
+  applyCompletion,
   buildShareCard,
   dailyPuzzleIndex,
-  isConsecutiveDay,
+  dailyRecordForDate,
+  effectiveStreak,
   utcDayKey,
   type CorrectionPuzzle,
+  type DailyRecord,
+  type PuzzleRecord,
+  type SavedProgress,
 } from "@/lib/corrections";
 
 const STORAGE_KEY = "ironic_correction_v1";
-
-type PuzzleRecord = {
-  tries: number;
-  won: boolean;
-  date: string;
-};
-
-type SavedProgress = {
-  solved: Record<number, PuzzleRecord>;
-  streak: number;
-  bestStreak: number;
-  lastDailyDate: string;
-};
-
-const EMPTY_PROGRESS: SavedProgress = {
-  solved: {},
-  streak: 0,
-  bestStreak: 0,
-  lastDailyDate: "",
-};
 
 function readProgress(): SavedProgress {
   try {
@@ -58,8 +44,24 @@ function readProgress(): SavedProgress {
         }
       }
     }
+    const dailyCompleted: Record<string, DailyRecord> = {};
+    if (parsed.dailyCompleted && typeof parsed.dailyCompleted === "object") {
+      for (const [dateKey, v] of Object.entries(parsed.dailyCompleted)) {
+        if (
+          /^\d{4}-\d{2}-\d{2}$/.test(dateKey) &&
+          v &&
+          typeof v === "object" &&
+          typeof (v as DailyRecord).puzzleId === "number" &&
+          typeof (v as DailyRecord).tries === "number" &&
+          typeof (v as DailyRecord).won === "boolean"
+        ) {
+          dailyCompleted[dateKey] = v as DailyRecord;
+        }
+      }
+    }
     return {
       solved,
+      dailyCompleted,
       streak: typeof parsed.streak === "number" && parsed.streak >= 0 ? parsed.streak : 0,
       bestStreak: typeof parsed.bestStreak === "number" && parsed.bestStreak >= 0 ? parsed.bestStreak : 0,
       lastDailyDate: typeof parsed.lastDailyDate === "string" ? parsed.lastDailyDate : "",
@@ -118,9 +120,12 @@ export function CorrectionDesk() {
     setTodayKey(key);
     setActiveIndex(idx);
     setProgress(loaded);
-    const existing = loaded.solved[PUZZLES[idx].id];
-    if (existing) {
-      setFinished({ won: existing.won, tries: existing.tries });
+    const todayRecord = dailyRecordForDate(loaded, key, PUZZLES[idx].id);
+    if (todayRecord) {
+      setFinished({ won: todayRecord.won, tries: todayRecord.tries });
+      setChecked([]);
+    } else {
+      setFinished(null);
       setChecked([]);
     }
   }, []);
@@ -128,12 +133,13 @@ export function CorrectionDesk() {
   const puzzle: CorrectionPuzzle = PUZZLES[activeIndex] ?? PUZZLES[0];
   const isToday = activeIndex === todayIndex;
   const solvedCount = Object.keys(progress.solved).length;
+  const displayedStreak = effectiveStreak(progress, todayKey);
   const triesRemaining = Math.max(0, MAX_TRIES - checked.length);
 
   const shareText = useMemo(() => {
     if (!finished) return "";
-    return buildShareCard(puzzle, finished.tries, finished.won, progress.streak, solvedCount);
-  }, [finished, puzzle, progress.streak, solvedCount]);
+    return buildShareCard(puzzle, finished.tries, finished.won, displayedStreak, solvedCount);
+  }, [finished, puzzle, displayedStreak, solvedCount]);
 
   // Modern Web Guidance copy-button: Invoker Commands (`command="--copy"`) with click fallback.
   useEffect(() => {
@@ -210,49 +216,31 @@ export function CorrectionDesk() {
     const target = PUZZLES[index];
     if (!target) return;
     setActiveIndex(index);
-    const saved = progress.solved[target.id];
     setChecked([]);
-    setFinished(saved ? { won: saved.won, tries: saved.tries } : null);
+    if (index === todayIndex) {
+      const todayRec = dailyRecordForDate(progress, todayKey, target.id);
+      setFinished(todayRec ? { won: todayRec.won, tries: todayRec.tries } : null);
+    } else {
+      const saved = progress.solved[target.id];
+      setFinished(saved ? { won: saved.won, tries: saved.tries } : null);
+    }
     setStatusMessage(`Loaded file ${target.folio}: ${target.topic}.`);
   }
 
   function recordCompletion(won: boolean, tries: number) {
-    const alreadySaved = Boolean(progress.solved[puzzle.id]);
-    let nextStreak = progress.streak;
-    let nextBest = progress.bestStreak;
-    let nextLastDaily = progress.lastDailyDate;
-
-    if (isToday && !alreadySaved) {
-      if (won) {
-        if (progress.lastDailyDate === todayKey) {
-          nextStreak = progress.streak;
-        } else if (isConsecutiveDay(progress.lastDailyDate, todayKey)) {
-          nextStreak = progress.streak + 1;
-        } else {
-          nextStreak = 1;
-        }
-        nextBest = Math.max(progress.bestStreak, nextStreak);
-        nextLastDaily = todayKey;
-      } else if (progress.lastDailyDate !== todayKey) {
-        nextStreak = 0;
-        nextLastDaily = todayKey;
-      }
-    }
-
-    const nextProgress: SavedProgress = {
-      solved: {
-        ...progress.solved,
-        [puzzle.id]: progress.solved[puzzle.id] ?? { tries, won, date: todayKey },
-      },
-      streak: nextStreak,
-      bestStreak: nextBest,
-      lastDailyDate: nextLastDaily,
-    };
+    const nextProgress = applyCompletion(progress, {
+      puzzleId: puzzle.id,
+      isToday,
+      todayKey,
+      won,
+      tries,
+    });
 
     setProgress(nextProgress);
     writeProgress(nextProgress);
     setFinished({ won, tries });
 
+    const nextStreak = effectiveStreak(nextProgress, todayKey);
     window.gtag?.("event", "correction_solved", {
       puzzle_id: String(puzzle.id),
       essay: puzzle.essaySlug,
@@ -347,7 +335,7 @@ export function CorrectionDesk() {
           <div>
             <span className="meta">Daily streak</span>
             <strong>
-              {progress.streak} {progress.streak === 1 ? "day" : "days"}
+              {displayedStreak} {displayedStreak === 1 ? "day" : "days"}
             </strong>
           </div>
           <div>
@@ -506,8 +494,8 @@ export function CorrectionDesk() {
             <h2 id="archive-heading">Archive of public records</h2>
           </div>
           <p className="archive-note">
-            Every file is stored locally in your browser. Zero tracking, zero accounts. Filter by essay or pick any
-            record below.
+            Your streak and 30-file archive stay locally in this browser with no account or login. The site uses Google
+            Analytics on ironicineptocracy.com to count puzzle plays.
           </p>
         </div>
 
@@ -530,12 +518,24 @@ export function CorrectionDesk() {
             const saved = progress.solved[item.id];
             const current = idx === activeIndex;
             const today = idx === todayIndex;
-            const stateLabel = saved ? (saved.won ? "Caught" : "Reviewed") : today ? "Today" : "Open";
+            const todayRec = today ? dailyRecordForDate(progress, todayKey, item.id) : null;
+            const doneState = today ? todayRec : saved;
+            const stateLabel = today
+              ? todayRec
+                ? todayRec.won
+                  ? "Today: Caught"
+                  : "Today: Reviewed"
+                : "Today"
+              : saved
+                ? saved.won
+                  ? "Caught"
+                  : "Reviewed"
+                : "Open";
             return (
               <li key={item.id}>
                 <button
                   type="button"
-                  className={`archive-cell ${current ? "is-current" : ""} ${saved ? (saved.won ? "is-won" : "is-reviewed") : ""}`}
+                  className={`archive-cell ${current ? "is-current" : ""} ${doneState ? (doneState.won ? "is-won" : "is-reviewed") : ""}`}
                   aria-current={current ? "true" : undefined}
                   onClick={() => openPuzzle(idx)}
                 >

@@ -96,4 +96,4 @@ Every route adapts smoothly across three reading modes (`daylight`, `dusk`, and 
 
 - Do not revive legacy Impact display lettering, novelty American flag text textures, or dark-only tabloid chrome.
 - Do not use em dashes, en dashes, emojis, marketing buzzwords, or unverified claims.
-- Do not run continuous idle `requestAnimationFrame` loops or ship third-party trackers.
+- Do not run continuous idle `requestAnimationFrame` loops or ship advertising trackers.

@@ -99,6 +99,32 @@ test("corrections.ts defines 30 verified puzzles grounded in the 6 Public Record
   assert.equal(mod.isConsecutiveDay("2026-12-31", "2027-01-01"), true);
   assert.equal(mod.isConsecutiveDay("2026-12-26", "2026-12-28"), false);
   assert.equal(mod.isConsecutiveDay("2026-12-26", "2026-12-26"), false);
+
+  // Day 31 wrap-around: solving puzzle #1 on day 1 (2026-12-26) must NOT block day 31 (2027-01-25)
+  let state = mod.EMPTY_PROGRESS;
+  state = mod.applyCompletion(state, { puzzleId: 1, isToday: true, todayKey: "2026-12-26", won: true, tries: 1 });
+  assert.equal(mod.effectiveStreak(state, "2026-12-26"), 1);
+  assert.equal(mod.effectiveStreak(state, "2026-12-27"), 1);
+  // Missing a day immediately drops displayed/shared streak to 0
+  assert.equal(mod.effectiveStreak(state, "2026-12-28"), 0);
+  // Pre-solving tomorrow's puzzle (#2) from the archive must NOT block next-day daily credit
+  state = mod.applyCompletion(state, { puzzleId: 2, isToday: false, todayKey: "2026-12-26", won: true, tries: 2 });
+  assert.equal(mod.dailyRecordForDate(state, "2026-12-27", 2), null);
+  state = mod.applyCompletion(state, { puzzleId: 2, isToday: true, todayKey: "2026-12-27", won: true, tries: 1 });
+  assert.equal(mod.effectiveStreak(state, "2026-12-27"), 2);
+  // Simulate a 30-day streak ending 2027-01-24, then wrapping back to puzzle #1 on 2027-01-25 (Day 31)
+  const day30State = { ...state, streak: 30, bestStreak: 30, lastDailyDate: "2027-01-24" };
+  assert.equal(mod.dailyPuzzleIndex(new Date("2027-01-25T12:00:00Z")), 0); // puzzle #1 again
+  assert.equal(mod.dailyRecordForDate(day30State, "2027-01-25", 1), null, "Day 31 puzzle #1 must load fresh");
+  const day31State = mod.applyCompletion(day30State, {
+    puzzleId: 1,
+    isToday: true,
+    todayKey: "2027-01-25",
+    won: true,
+    tries: 1,
+  });
+  assert.equal(mod.effectiveStreak(day31State, "2027-01-25"), 31, "Day 31 completion must advance streak to 31");
+  assert.ok(mod.dailyRecordForDate(day31State, "2027-01-25", 1), "Day 31 completion recorded by date");
 });
 
 test("depth.ts sleeps once settled and removes continuous idle sine loop", async () => {

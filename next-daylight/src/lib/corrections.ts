@@ -744,6 +744,106 @@ export function isConsecutiveDay(prevDay: string, currentDay: string): boolean {
   return diff === 86_400_000;
 }
 
+export type PuzzleRecord = {
+  tries: number;
+  won: boolean;
+  date: string;
+};
+
+export type DailyRecord = {
+  puzzleId: number;
+  tries: number;
+  won: boolean;
+};
+
+export type SavedProgress = {
+  solved: Record<number, PuzzleRecord>;
+  dailyCompleted: Record<string, DailyRecord>;
+  streak: number;
+  bestStreak: number;
+  lastDailyDate: string;
+};
+
+export const EMPTY_PROGRESS: SavedProgress = {
+  solved: {},
+  dailyCompleted: {},
+  streak: 0,
+  bestStreak: 0,
+  lastDailyDate: "",
+};
+
+export function effectiveStreak(
+  progress: Pick<SavedProgress, "streak" | "lastDailyDate">,
+  todayKey: string,
+): number {
+  if (!progress.streak || !progress.lastDailyDate) return 0;
+  if (progress.lastDailyDate === todayKey || isConsecutiveDay(progress.lastDailyDate, todayKey)) {
+    return progress.streak;
+  }
+  return 0;
+}
+
+export function dailyRecordForDate(
+  progress: SavedProgress,
+  todayKey: string,
+  todayPuzzleId: number,
+): DailyRecord | null {
+  const byDate = progress.dailyCompleted[todayKey];
+  if (byDate) return byDate;
+  if (progress.lastDailyDate === todayKey) {
+    const legacy = progress.solved[todayPuzzleId];
+    if (legacy && legacy.date === todayKey) {
+      return { puzzleId: todayPuzzleId, tries: legacy.tries, won: legacy.won };
+    }
+  }
+  return null;
+}
+
+export function applyCompletion(
+  progress: SavedProgress,
+  opts: { puzzleId: number; isToday: boolean; todayKey: string; won: boolean; tries: number },
+): SavedProgress {
+  const { puzzleId, isToday, todayKey, won, tries } = opts;
+  const alreadyCompletedToday = Boolean(dailyRecordForDate(progress, todayKey, puzzleId));
+
+  let nextStreak = effectiveStreak(progress, todayKey);
+  let nextBest = progress.bestStreak;
+  let nextLastDaily = progress.lastDailyDate;
+  const nextDailyCompleted = { ...progress.dailyCompleted };
+
+  if (isToday && !alreadyCompletedToday) {
+    if (won) {
+      if (isConsecutiveDay(progress.lastDailyDate, todayKey)) {
+        nextStreak = progress.streak + 1;
+      } else {
+        nextStreak = 1;
+      }
+      nextBest = Math.max(progress.bestStreak, nextStreak);
+    } else {
+      nextStreak = 0;
+    }
+    nextLastDaily = todayKey;
+    nextDailyCompleted[todayKey] = { puzzleId, tries, won };
+  }
+
+  const prevSolved = progress.solved[puzzleId];
+  const nextSolved: Record<number, PuzzleRecord> = {
+    ...progress.solved,
+    [puzzleId]:
+      !prevSolved || (won && !prevSolved.won) || isToday
+        ? { tries, won, date: todayKey }
+        : prevSolved,
+  };
+
+  return {
+    solved: nextSolved,
+    dailyCompleted: nextDailyCompleted,
+    streak: nextStreak,
+    bestStreak: nextBest,
+    lastDailyDate: nextLastDaily,
+  };
+}
+
 export function buildShareCard(
   puzzle: CorrectionPuzzle,
   tries: number,

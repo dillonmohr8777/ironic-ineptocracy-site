@@ -28,8 +28,8 @@ const faqs: [string, string][] = [
     "Every puzzle comes directly from primary documents cited in the site's six Public Record dispatches: the U.S. Senate Historical Office, Supreme Court opinions, National Archives, KFF, HHS OIG, CMS, FEC campaign finance summaries, College Board SAT reports, state neural privacy statutes, and UNESCO.",
   ],
   [
-    "Does the correction desk track me or require an account?",
-    "No. Your daily streak and archive progress stay inside your own browser using first-party localStorage. There are no accounts, logins, or advertising trackers.",
+    "Do I need an account to save my streak?",
+    "No. Your daily streak and archive progress stay locally in your browser using first-party localStorage, with no account or login. On ironicineptocracy.com, the site uses Google Analytics to count page views and puzzle completions, with no ad trackers.",
   ],
 ];
 
