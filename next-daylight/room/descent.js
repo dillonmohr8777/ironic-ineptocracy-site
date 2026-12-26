@@ -52,8 +52,8 @@ export async function descent(low,centred=false){
   person.update(t,frame,x,look,day);
   drops.visible=!day&&p<.415;drops.material.uniforms.tick.value=t;
   drops.material.uniforms.a.value=(1-spill)*(day ? .18 : .47);
-  const arrival=1-smooth(.022,.191,p);
-  flag.visible=arrival>.001||exit>.001;
+  const arrival=0;
+  flag.visible=exit>.001;
   if(flag.visible){
     const s=arrival>0 ? (compact?1.15:centred?1.86:Math.max(1.85,aspect*1.48))
       : (compact ? .48:Math.min(1.32,aspect*.67))*(.57+.43*exit);

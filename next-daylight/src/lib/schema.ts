@@ -1,3 +1,4 @@
+import {art} from './editorial';
 import archive from "./archive.json";
 import cast from "./profiles.json";
 import { card, origin, site, summary } from "./publication";
@@ -74,7 +75,7 @@ type Essay = { title: string; slug: string; description: string; category: strin
 export function article(e: Essay, modified: string) {
   const url = `${origin}/dispatches/${e.slug}/`;
   return {
-    "@type": "Article", "@id": url + "#article", headline: e.title.slice(0, 110), author: { ...author }, publisher, url, mainEntityOfPage: url, description: e.description, image: [card.url],
+    "@type": "Article", "@id": url + "#article", headline: e.title.slice(0, 110), author: { ...author }, publisher, url, mainEntityOfPage: url, description: e.description, image: [origin+'/scenes/'+art[e.slug]+'.webp'],
     articleSection: e.category, wordCount: e.words, inLanguage: "en-US", datePublished: e.published ?? "2026-07-30T12:00:00Z", dateModified: modified, isPartOf: { "@id": websiteId },
     ...(e.sources?.length ? { citation: e.sources.map(s => ({ "@type": "CreativeWork", name: s.title, url: s.url, publisher: { "@type": "Organization", name: s.publisher } })) } : {}),
   };

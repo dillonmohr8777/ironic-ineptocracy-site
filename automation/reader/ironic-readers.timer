@@ -1,0 +1,7 @@
+[Unit]
+Description=Ironic reader requests and confirmed letters
+[Timer]
+OnCalendar=*-*-* 00..23:00/10:00 America/New_York
+Persistent=true
+[Install]
+WantedBy=timers.target

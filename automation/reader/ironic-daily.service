@@ -1,0 +1,11 @@
+[Unit]
+Description=Ironic daily audience, press and publication report
+After=network-online.target
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/.local/share/ironic-reader/automation/reader
+ExecStart=/usr/bin/python3 -B daily.py
+UMask=0077
+TimeoutStartSec=420
+NoNewPrivileges=yes

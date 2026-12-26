@@ -3,13 +3,12 @@ import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {chooseMode,installClock,type Selection} from '@/lib/worldMode';
 import {useSelection,useWorld} from '@/lib/useWorld';
-import {inbox} from '@/lib/contact';
 import {Icon} from './Icon';
 
 const pages=[
- ['Read','/read/'],['The book','/book/'],['Dossier','/dossier/'],['Characters','/characters/'],['Dispatches','/dispatches/'],['World','/world/'],['Themes','/themes/'],['Evidence room','/gallery/'],['Glossary','/glossary/'],['Questions','/faq/'],['Reader guide','/reader-guide/'],['Press','/press/'],['Author & contact','/author/']
+ ['Read','/read/'],['Play','/play/'],['The book','/book/'],['Dossier','/dossier/'],['Characters','/characters/'],['Dispatches','/dispatches/'],['World','/world/'],['Themes','/themes/'],['Gallery','/gallery/'],['Letters','/newsletter/'],['Glossary','/glossary/'],['Questions','/faq/'],['Reader guide','/reader-guide/'],['Press','/press/'],['Author & contact','/author/']
 ];
-function Brand(){return <a className="brand" href="/" aria-label="Dillon Mohr home"><span className="insignia" aria-hidden="true"><img alt="" width="46" height="32" src="/plates/logo.webp"/></span><span>Dillon Mohr</span></a>}
+function Brand(){return <a className="brand" href="/" aria-label="Dillon Mohr home"><span>Dillon Mohr</span></a>}
 // Save only an in-page link position, scoped to this history entry. Multiple
 // links can point at the same profile. Do not override native focus on BFCache.
 function useReaderReturn(){
@@ -49,7 +48,7 @@ export function Header(){
   <a className="skip" href="#main">Skip to content</a>
   <header className="mast"><div className="shell row">
     <Brand/>
-    <nav aria-label="Primary">{pages.slice(0,5).map(link)}</nav>
+    <nav aria-label="Primary">{[pages[0],pages[1],pages[2],pages[4],pages[5]].map(link)}</nav>
     <div className="tools">
      {path==='/'?<><div className="outfits" role="group" aria-label="Darnell’s outfit and lighting">
        <button type="button" aria-pressed={day} title="Day at Harvard" onClick={()=>chooseMode('daylight')}>Day</button>
@@ -61,14 +60,14 @@ export function Header(){
      <button className="menu" onClick={()=>menu.current?.showModal()} aria-haspopup="dialog" aria-label="Open index"><Icon name="menu"/><span>Index</span></button>
     </div>
     <dialog aria-label="Site index" ref={menu} onClick={e=>{if(e.target===menu.current)menu.current?.close()}}>
-      <div><div className="row"><span className="eyebrow">Public archive</span><button onClick={()=>menu.current?.close()} aria-label="Close index"><Icon name="close"/></button></div>
+      <div><div className="row"><span className="eyebrow">The Ironic Ineptocracy</span><button onClick={()=>menu.current?.close()} aria-label="Close index"><Icon name="close"/></button></div>
       <nav aria-label="All pages">{pages.map(link)}</nav></div>
     </dialog>
   </div></header>
  </>
 }
 export function Footer(){
- return <footer><div className="shell"><div className="row"><Brand/><a href={'mailto:'+inbox}>{inbox}</a></div><nav aria-label="Footer">{pages.map(([text,href])=><a key={href} href={href}>{text}</a>)}<a href="/feed.xml">RSS</a></nav><div className="meta">The Ironic Ineptocracy &nbsp; / &nbsp; A novel by Dillon Mohr</div></div></footer>
+ return <footer><div className="shell"><div className="row"><Brand/><a href="/author/#contact">Write to Dillon</a></div><nav aria-label="Footer">{pages.map(([text,href])=><a key={href} href={href}>{text}</a>)}<a href="/feed.xml">RSS</a></nav><div className="meta">The Ironic Ineptocracy &nbsp; / &nbsp; A novel by Dillon Mohr</div></div></footer>
 }
 export function Share(){
  const [status,set]=useState('Copy link');

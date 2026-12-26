@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none';connect-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;media-src blob: data:"><title>Two worlds | The Ironic Ineptocracy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10171b;color:#fff8e8;font:16px/1.42 -apple-system,BlinkMacSystemFont,Arial,sans-serif;touch-action:none;user-select:none;overflow:hidden;--gold:#ffd392;--glass:#10191deb}
+#screen,#game,#glass,#shade,#top,#popup,#boot{position:fixed;inset:0;width:100%;height:100%}
+#shade{box-shadow:inset 0 0 16vmax #06101593;pointer-events:none}
+#glass{pointer-events:none}button,a,input{font:inherit;touch-action:manipulation}button,a{border:1px solid #ffffff4a;cursor:pointer;color:inherit;background:#132029d9;padding:11px 17px;text-decoration:none;border-radius:4px}
+button:hover,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:active,button.down,.primary{background:var(--gold);color:#142126;border-color:transparent}
+button[disabled]{opacity:.47;pointer-events:none}#top{padding:max(env(safe-area-inset-top),18px) max(env(safe-area-inset-right),22px);height:fit-content;display:flex;justify-content:space-between;align-items:start;gap:12px;pointer-events:none}
+#tools{display:flex;gap:6px;pointer-events:auto}#mission{max-width:440px;background:linear-gradient(90deg,#081319ee,#0c141bd6);padding:12px 20px;border-left:3px solid var(--gold);font-size:17px;font-weight:600}
+small,.kicker{display:block;font:650 11px/1.55 -apple-system,Arial,sans-serif;color:var(--gold);letter-spacing:.14em;text-transform:uppercase}
+#popup,#boot{display:flex;align-items:center;padding:5vw;background:linear-gradient(90deg,#040e17ba,transparent);overflow:auto;touch-action:pan-y}
+#boot{background:radial-gradient(ellipse at 80% 80%,#4b3829,#091519 73%);z-index:7;justify-content:center;text-align:center}
+#boot[hidden],#popup[hidden],#touch[hidden],#top[hidden],#action[hidden],#radio[hidden]{display:none}
+#paper{width:min(510px,100%);max-height:100%;overflow:auto;background:#0b161bf0;border:1px solid #e4ceac4f;border-top:3px solid #eab36f;padding:clamp(18px,3.2vw,44px);box-shadow:0 22px 140px #0005}
+h1{font:400 clamp(33px,4.5vw,64px)/.99 Georgia,serif;letter-spacing:-.04em;margin:16px 0 20px;text-wrap:balance}
+p{margin:0 0 1.1em;line-height:1.5;color:#efece5}#paper section{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+#paper button,#paper a{font-weight:570}#paper .quiet{font-size:14px;color:#b9c6c9}
+#action,#radio{position:fixed;left:50%;transform:translateX(-50%);bottom:7%;max-width:55%;font-weight:640;text-align:center}
+#radio{bottom:17%;font-size:16px;background:#061319d9;padding:10px 17px;pointer-events:none;max-width:min(560px,65%);width:max-content}
+#action{box-shadow:0 0 24px #10151968}
+#touch{position:fixed;inset:auto 0 max(16px,env(safe-area-inset-bottom));padding:0 16px;pointer-events:none;display:flex;justify-content:space-between;align-items:end}
+#touch button{pointer-events:auto;touch-action:none;font-size:14px;min-width:56px;min-height:50px;padding:6px;background-color:#10212dc9;color:white}
+#touch .down{background:#8f5728}#joy{width:116px;height:116px;pointer-events:auto;border:1px solid #fff8;border-radius:50%;display:grid;place-items:center;background:#15262b88;touch-action:none}
+#joy i{display:block;width:49px;height:49px;border-radius:50%;background:#fff9e2b8;pointer-events:none}
+#puzzle{display:grid;gap:7px}#puzzle.pairs,#puzzle.grid{grid-template-columns:repeat(4,1fr)}#puzzle.grid{grid-template-columns:repeat(3,1fr)}
+#puzzle button{min-height:42px;padding:7px 9px}#puzzle label{display:grid;grid-template-columns:75px auto 60px;align-items:center;gap:10px;font-size:14px}
+#puzzle input{width:100%;accent-color:var(--gold)}#puzzle canvas{max-width:100%;background:#1e3038;width:100%}#note{color:var(--gold);font-size:14px;margin-top:11px}
+#journal{max-height:39vh;overflow:auto}#journal p{font-size:14px;border-top:1px solid #ffffff38;padding:9px 0;margin:0}#journal strong{color:var(--gold)}
+@media(max-width:680px),(max-height:510px){#top{padding:10px;gap:5px}#mission{padding:8px 10px;font-size:14px}small{font-size:9px}#tools button{padding:9px;font-size:13px;min-height:42px}#tools{gap:4px}#action{font-size:14px;padding:12px;bottom:148px;max-width:78%}#radio{font-size:14px;bottom:33%;max-width:88%}#paper{padding:18px}h1{margin:9px 0 13px}#popup{padding:12px}#paper button,#paper a{padding:10px 13px;font-size:15px}#touch{padding:0 10px}#joy{width:99px;height:99px}}
+@media(max-height:510px){#action{bottom:14px}#radio{bottom:75px;max-width:54%}#paper{width:560px}#paper p{font-size:15px;margin-bottom:9px}h1{font-size:30px}#paper section{margin-top:10px}}
+</style></head>
+<body><canvas id="game" aria-label="The Ironic Ineptocracy. Three dimensional game."></canvas><div id="shade"></div><canvas id="glass"></canvas>
+<div id="top" hidden><div id="mission"></div><div id="tools"><button id="log">Notes</button><button id="pause">Pause</button></div></div>
+<div id="radio" hidden role="status"></div><div id="touch" hidden><div id="joy"><i></i></div><div><button id="view">View</button> <button id="run">Run</button></div></div>
+<button id="action" class="primary" hidden></button>
+<div id="popup" hidden><div id="paper" role="dialog" aria-modal="true" aria-labelledby="title"></div></div>
+<div id="boot"><div><small>The Ironic Ineptocracy</small><h1 id="progress">Preparing the world</h1><p>Loading the characters, streets and light.</p></div></div>
+<!--bundle--></body></html>
