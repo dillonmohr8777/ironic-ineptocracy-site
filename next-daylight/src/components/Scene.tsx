@@ -138,7 +138,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
  const controls=isFile||rendered;
  return <figure className={'exhibit '+kind} data-ready={rendered}>
   <div className="model" role="img" aria-label={isFile?label+' / '+records[file]:label} ref={stage}>
-   {film?<picture><source media="(max-width:860px)" srcSet="/plates/opening-phone.webp"/><img src="/plates/opening-wide.webp" alt="" fetchPriority="high" draggable={false}/></picture>:<img src={isBust?'/relief/'+subject+'-c.webp':'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt="" fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>}
+   {film?<picture><source media="(max-width:860px)" srcSet="/plates/opening-phone.webp"/><img src="/plates/opening-wide.webp" alt="" fetchPriority="high" draggable={false}/></picture>:<img src={isBust?'/relief/'+subject+'-c.webp':'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt={isBust?label:''} fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>}
   </div>
   {!film&&<figcaption onKeyDown={e=>{if(controls&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}}>
    {controls&&<button type="button" aria-label={isFile?'Previous file':'Rotate left'} onClick={()=>step(-1)}><Icon name="left"/></button>}
