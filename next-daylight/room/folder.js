@@ -43,11 +43,11 @@ function documentMap(kind,id,headline) {
   g.font='bold 24px monospace';g.fillStyle=red;
   g.fillText(cover?'RESTRICTED CIRCULATION':kind==='memo'?'CORRESPONDENCE':'SUBJECT RECORD',70,189);
   g.fillStyle=ink;g.font='bold 84px Georgia,serif';
-  const lines=kind==='memo'?(headline||'The File Opens').split(' ').reduce((a,w)=>{
+  const lines=kind==='memo'?(headline||'Public Archive').split(' ').reduce((a,w)=>{
     if(a[a.length-1].length+w.length>18)a.push(w);else a[a.length-1]+=' '+w;return a;
   },['']).map(s=>s.trim()).slice(0,3):cover?(id===2?['Garnier','Dossier']:['Case File','Nº 017']):[['Darnell','Covington'],['Javon','Whitfield']][id];
   lines.forEach((line,i)=>g.fillText(line,65,285+i*86,kind==='memo'?1000:640));
-  g.font='bold 23px monospace';g.fillText(kind==='memo'?'DISPATCHES   /   DILLON MOHR':cover?'THE IRONIC INEPTOCRACY':id===0?'EAST ATLANTA    /    SAT 1600':'ROSEDALE    /    QUARTERBACK',70,lines.length===3?496:436);
+  g.font='bold 23px monospace';g.fillText(kind==='memo'?'THE IRONIC INEPTOCRACY':cover?'THE IRONIC INEPTOCRACY':id===0?'EAST ATLANTA    /    SAT 1600':'ROSEDALE    /    QUARTERBACK',70,lines.length===3?496:436);
   if(kind!=='memo') {
     g.fillStyle='#252018';g.fillRect(69,483,430,22);g.fillRect(514,483,83,22);
     g.translate(0,10);g.fillRect(69,515,255,21);g.fillRect(339,515,125,21);
@@ -131,7 +131,7 @@ export async function folder(kind,headline){
     paper(leaf,w,h,0,mat,.036);
     if(cover){
       mesh(leaf,new T.BoxGeometry(w,h,.034),edge,0,0,-.022);
-      tab(leaf,kind==='case'?'CASE 017':memo?'PRESS':'DG  /  04',-1.62,.017,'#a32015');
+      tab(leaf,kind==='case'?'CASE 017':memo?'ARCHIVE':'DG  /  04',-1.62,.017,'#a32015');
     } else tab(leaf,id?'02   JW':'01   DC',id?1.62:0,.014,id?'#92361c':'#36352e');
     if(!memo){
      const pic=paper(leaf,1.72,2.36,.089,photos[id===2?0:id],.058);
@@ -146,8 +146,8 @@ export async function folder(kind,headline){
    for(let i=1;i<layers.length;i++){
       const {pivot,leaf,angle}=layers[i],f=ease(2*progress-(2-i));
       pivot.rotation.x=f*2.67;
-      pivot.position.y=-h/2-f*.68;
-      pivot.visible=f<.995;
+      pivot.position.y=-h/2-2.8*ease((f-.69)/.26);
+      pivot.visible=f<.95;
       leaf.rotation.z=angle+.003*Math.sin(.8*t+i);
    }
  }};
