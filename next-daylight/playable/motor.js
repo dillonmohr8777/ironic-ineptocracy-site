@@ -285,9 +285,11 @@ export function meridian(color, utility) {
   const tailWashMat = lightPoolMaterial(0xff2a14, 0.34)
   const tailWash = new T.Mesh(new T.PlaneGeometry(3.4, 4.2).rotateX(-pi / 2), tailWashMat)
   tailWash.position.set(0, 0.056, -4.1)
+  tailWash.visible = false
   root.add(tailWash)
   root.userData.setLights = (beamOn, beamPower = 1, brakeOn = false) => {
     lightsGroup.visible = !!beamOn
+    tailWash.visible = !!beamOn || !!brakeOn
     coneMat.uniforms.opacity.value = 0.22 * beamPower
     poolMat.uniforms.opacity.value = 0.44 * beamPower
     tailWashMat.uniforms.opacity.value = brakeOn ? 0.68 : 0.28
