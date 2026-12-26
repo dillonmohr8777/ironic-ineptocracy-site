@@ -1,16 +1,20 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useRef, useEffect, useState, type FormEvent } from "react";
 import { collector } from "@/lib/contact";
 import { Icon } from "./Icon";
 export function DossierRequest() {
   const [status,set]=useState<"idle"|"sending"|"received"|"offline">("idle");
   const [ready,enable]=useState(false);useEffect(()=>enable(true),[]);
+  const pending=useRef(false);
   const jump="#dossier-reader";
   async function submit(e:FormEvent<HTMLFormElement>){
-    e.preventDefault(); if(status==="sending")return; const form=e.currentTarget;set("sending");
+    e.preventDefault();
+    if(pending.current)return;
+    pending.current=true;
+    const form=e.currentTarget;
+    set("sending");
     try {
       const url=new URL(location.href);
-      const q=url.searchParams;
       const payload=JSON.stringify({
         email:String(new FormData(form).get("email")).trim(),
         source:"public-archive",
@@ -25,6 +29,7 @@ export function DossierRequest() {
       if(!response.ok||(await response.json()).accepted!==true)throw Error("Request not accepted");
       form.reset();set("received");
     } catch { set("offline"); return; }
+    finally { pending.current=false; }
     try { window.gtag?.("event", "generate_lead", {event_category:"dossier",event_label:"garnier_dossier"}); }
     catch { /* Analytics does not change the receipt shown to the reader. */ }
   }
