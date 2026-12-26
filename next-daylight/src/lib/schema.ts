@@ -68,9 +68,29 @@ export function characterPage(c: { name: string; slug: string; role: string }, d
   };
 }
 export const authorPage = {
-  "@type": "ProfilePage", "@id": `${origin}/author/#profile`, url: `${origin}/author/`, dateCreated: "2026-07-30T12:00:00Z", dateModified: "2026-12-26T12:00:00Z", mainEntity: authorRef,
+  "@type": "ProfilePage", "@id": `${origin}/author/#profile`, url: `${origin}/author/`, name: `${archive.author} | ${site}`, inLanguage: "en-US",
+  isPartOf: { "@id": websiteId }, breadcrumb: { "@id": `${origin}/author/#breadcrumbs` },
+  dateCreated: "2026-07-30T12:00:00Z", dateModified: "2026-12-26T12:00:00Z", mainEntity: authorRef,
 };
 export const bookRef = { "@id": bookId };
+export function webPage(path: string, name: string, description: string) {
+  const url = origin + path;
+  return {
+    "@type": "WebPage", "@id": url, url, name, description, inLanguage: "en-US",
+    isPartOf: { "@id": websiteId }, about: bookRef, breadcrumb: { "@id": url + "#breadcrumbs" },
+  };
+}
+export function videoGame(description: string) {
+  const url = `${origin}/play/`;
+  return {
+    "@type": "VideoGame", "@id": `${url}#game`, name: site, url, description, inLanguage: "en-US",
+    author: { ...author }, publisher, about: bookRef, isPartOf: { "@id": websiteId },
+    breadcrumb: { "@id": `${url}#breadcrumbs` },
+    playMode: "SinglePlayer", gamePlatform: "Web browser", genre: ["Political satire", "Interactive fiction"],
+    image: { "@type": "ImageObject", url: `${origin}/playable/south.jpg`, width: 1440, height: 810, caption: "The road south in The Ironic Ineptocracy" },
+    isAccessibleForFree: true,
+  };
+}
 type Essay = { title: string; slug: string; description: string; category: string; words: number; published?: string; sources?: { title: string; publisher: string; url: string; date: string }[] };
 export function article(e: Essay, modified: string) {
   const url = `${origin}/dispatches/${e.slug}/`;

@@ -106,11 +106,12 @@ export default function Home(){
   <div className="strip" tabIndex={0} role="region" aria-label="Places in the novel, scroll sideways">{pages.world.places.map(x=><a key={x.id} href={'/world/#'+x.id}>{has(x.k)&&<Depth id={x.k} alt={x.h}/>}<h3>{x.h}</h3><p>{x.p[0]}</p></a>)}</div></section>
  <div className="shell">
   <section className="chapter"><Rule id="Dispatches">From the public record</Rule>
-   <div className="row heading"><h2>Politics, <em>with receipts.</em></h2><Action quiet href="/dispatches/">All dispatches</Action></div>
+   <div className="row heading"><h2>Politics, <em>with receipts.</em></h2><div className="actions"><Action quiet href="/correction/">Today’s Correction</Action><Action quiet href="/dispatches/">All dispatches</Action></div></div>
    <Articles limit={6} newest/></section>
  </div>
  <section className="spread shell flip"><div className="words"><Heading html={h.desk.h}/><Paragraphs p={h.desk.p}/><More link={h.desk.link}/></div><Plate id="archive"/></section>
   <section className="shell start"><h2>Where to <em>start.</em></h2><ol>
+  <li><a href="/correction/"><h3>One minute</h3><p>Today’s Correction. Spot one altered fact in a sourced public record, then check the primary citation.</p></a></li>
   <li><a href="/read/"><h3>Five minutes</h3><p>Nine lines from the novel, and where each one is standing when it happens.</p></a></li>
   <li><a href="/characters/darnell-covington/"><h3>Ten minutes</h3><p>Darnell’s file. Then Javon’s. They only make sense together.</p></a></li>
   <li><a href="/dossier/"><h3>Twenty minutes</h3><p>The Garnier Dossier, free, with a pencil. You’ll want to argue with it.</p></a></li></ol></section>

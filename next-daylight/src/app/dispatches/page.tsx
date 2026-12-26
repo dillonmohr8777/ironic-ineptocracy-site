@@ -14,7 +14,7 @@ export default function Dispatches(){
   <Rule id={essays.length+' essays'}>Field notes</Rule>
   <div className="split reverse">
    <div><h1>Dispatches<span>.</span></h1><p>Who gets left out of the record? Who gets to edit it? Short reads from Dillon Mohr. The political ones come with their sources attached.</p>
-   <Action href="/dispatches/the-file-opens/">Start with The File Opens</Action></div>
+   <div className="actions"><Action href="/dispatches/the-file-opens/">Start with The File Opens</Action><Action quiet href="/correction/">Try Today’s Correction</Action></div></div>
    <div className="still-life dispatch"><Plate id="philadelphia" priority/></div>
   </div>{groups.map(g=>essays.some(e=>e.category===g)&&<section className="chapter" key={g}><h2 className="hall">{g}</h2><Articles category={g}/></section>)}<ReaderForm/><Share/>
  </div>

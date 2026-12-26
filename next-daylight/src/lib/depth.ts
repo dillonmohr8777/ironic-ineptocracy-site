@@ -1,10 +1,13 @@
 // Depth pictures. Each one is a photograph on its own measured geometry.
 // Every picture on a page shares a single WebGL context and is copied to a plain
 // canvas, so a page can hold dozens of them without exhausting a phone.
+// Frames sleep once settled so visible pictures burn zero CPU while idle.
 export type Kind='portrait'|'scene';
 type Shape={vao:WebGLVertexArrayObject;buffers:(WebGLBuffer|null)[];seen:number;count:number;photo:WebGLTexture;detail:WebGLTexture|null;far:WebGLTexture|null;aspect:number};
 export type Handle={visible:(on:boolean)=>void;point:(x:number,y:number)=>void;stop:()=>void};
-type Item={id:string;kind:Kind;canvas:HTMLCanvasElement;paint:CanvasRenderingContext2D;on:boolean;x:number;y:number;tx:number;ty:number;scroll:number;seed:number;shape?:Shape;ready:()=>void;shown:boolean};
+type Item={id:string;kind:Kind;canvas:HTMLCanvasElement;paint:CanvasRenderingContext2D;on:boolean;x:number;y:number;tx:number;ty:number;scroll:number;dirty:boolean;shape?:Shape;ready:()=>void;shown:boolean};
+
+const SETTLE_EPS=0.0005;
 
 const vert=`#version 300 es
 layout(location=0) in vec3 p;uniform vec4 pose;uniform vec4 lens;uniform float layer;out vec2 v;out vec3 w;
@@ -34,11 +37,28 @@ void main(){
  }
  o=vec4(c*a,a);
 }`;
-let gl:WebGL2RenderingContext|null|undefined,screen:HTMLCanvasElement,program:WebGLProgram,at:Record<string,WebGLUniformLocation|null>={},tick=0;
+let gl:WebGL2RenderingContext|null|undefined,screen:HTMLCanvasElement,program:WebGLProgram,at:Record<string,WebGLUniformLocation|null>={},tick=0,listenersReady=false;
 const items=new Set<Item>(),shapes=new Map<string,Promise<Shape>>();
+
+function bump(){
+ let any=false;
+ for(const i of items){
+  if(i.on&&i.shape){i.dirty=true;any=true}
+ }
+ if(any)wake();
+}
+
+function attachGlobals(){
+ if(listenersReady||typeof window==='undefined')return;
+ listenersReady=true;
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)bump()});
+ window.addEventListener('scroll',bump,{passive:true});
+ window.addEventListener('resize',bump,{passive:true});
+}
 
 function start(){
  if(gl!==undefined)return gl;
+ attachGlobals();
  screen=document.createElement('canvas');screen.width=screen.height=16;
  gl=screen.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
  if(!gl)return gl=null;
@@ -79,18 +99,23 @@ function load(id:string,kind:Kind){
  })();shapes.set(id,p);p.catch(()=>shapes.delete(id))}
  return p;
 }
-function draw(now:number){
+function draw(){
  tick=0;const g=gl;if(!g)return;let busy=false;
  for(const i of items){
-  if(!i.on||!i.shape)continue;busy=true;
+  if(!i.on||!i.shape||(!i.dirty&&i.shown))continue;
   const {canvas:c,shape:s}=i,dpr=Math.min(devicePixelRatio||1,1.6),w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
   if(!w||!h)continue;
-  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const resized=c.width!==w||c.height!==h;
+  if(resized){c.width=w;c.height=h}
   if(screen.width<w||screen.height<h){screen.width=Math.max(screen.width,w);screen.height=Math.max(screen.height,h)}
-  const box=c.getBoundingClientRect(),travel=(box.top+box.height/2)/innerHeight-.5;
-  i.x+=(i.tx-i.x)*.07;i.y+=(i.ty-i.y)*.07;i.scroll+=(travel-i.scroll)*.12;
-  const reach=i.kind==='portrait'?1:.62,t=now/1000+i.seed;
-  const yaw=reach*(i.x*.13+.028*Math.sin(t*.55)),pitch=reach*(i.y*.07+i.scroll*.11+.012*Math.sin(t*.43));
+  const box=c.getBoundingClientRect(),travel=Math.max(-1,Math.min(1,(box.top+box.height/2)/Math.max(1,innerHeight)-.5));
+  if(!i.shown){i.scroll=travel;i.x=i.tx;i.y=i.ty}
+  else{i.x+=(i.tx-i.x)*.12;i.y+=(i.ty-i.y)*.12;i.scroll+=(travel-i.scroll)*.14}
+  const settled=Math.abs(i.tx-i.x)<SETTLE_EPS&&Math.abs(i.ty-i.y)<SETTLE_EPS&&Math.abs(travel-i.scroll)<SETTLE_EPS;
+  if(settled){i.x=i.tx;i.y=i.ty;i.scroll=travel;i.dirty=false}
+  else{i.dirty=true;busy=true}
+  const reach=i.kind==='portrait'?1:.62;
+  const yaw=reach*(i.x*.13),pitch=reach*(i.y*.07+i.scroll*.11);
   const frame=h/w,cover=frame>s.aspect?frame/s.aspect:1,zoom=(i.kind==='portrait'?1.035:1.09)*cover;
   g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
   g.uniform4f(at.pose,yaw,pitch,0,0);g.uniform4f(at.lens,1,s.aspect,zoom,zoom/frame);
@@ -114,19 +139,24 @@ function tidy(){
  }
 }
 function wake(){if(!tick&&!document.hidden)tick=requestAnimationFrame(draw)}
-if(typeof document!=='undefined')document.addEventListener('visibilitychange',wake);
 
 export function mount(canvas:HTMLCanvasElement,id:string,kind:Kind,ready:()=>void):Handle|null{
  if(!start()||typeof DecompressionStream==='undefined')return null;
  const paint=canvas.getContext('2d');if(!paint)return null;
- const i:Item={id,kind,canvas,paint,on:false,x:0,y:0,tx:0,ty:0,scroll:0,seed:[...id].reduce((s,c)=>s+c.charCodeAt(0),0)%11,ready,shown:false};
+ const i:Item={id,kind,canvas,paint,on:false,x:0,y:0,tx:0,ty:0,scroll:0,dirty:true,ready,shown:false};
  items.add(i);
  return {
   visible(on){
    i.on=on;
-   if(!on){if(i.shape)i.shape.seen=performance.now();tidy();return}
-   if(i.shape)wake();else load(id,kind).then(s=>{if(items.has(i)){i.shape=s;wake()}}).catch(()=>{});
+   if(!on){i.dirty=false;if(i.shape)i.shape.seen=performance.now();tidy();return}
+   i.dirty=true;
+   if(i.shape)wake();else load(id,kind).then(s=>{if(items.has(i)){i.shape=s;i.dirty=true;if(i.on)wake()}}).catch(()=>{});
   },
-  point(x,y){i.tx=x;i.ty=y},stop(){i.on=false;items.delete(i)},
+  point(x,y){
+   if(Math.abs(i.tx-x)<SETTLE_EPS&&Math.abs(i.ty-y)<SETTLE_EPS)return;
+   i.tx=x;i.ty=y;i.dirty=true;
+   if(i.on&&i.shape)wake();
+  },
+  stop(){i.on=false;i.dirty=false;items.delete(i)},
  };
 }

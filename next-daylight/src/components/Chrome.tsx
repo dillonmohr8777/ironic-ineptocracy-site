@@ -6,7 +6,7 @@ import {useSelection,useWorld} from '@/lib/useWorld';
 import {Icon} from './Icon';
 
 const pages=[
- ['Read','/read/'],['Play','/play/'],['The book','/book/'],['Dossier','/dossier/'],['Characters','/characters/'],['Dispatches','/dispatches/'],['World','/world/'],['Themes','/themes/'],['Gallery','/gallery/'],['Letters','/newsletter/'],['Glossary','/glossary/'],['Questions','/faq/'],['Reader guide','/reader-guide/'],['Press','/press/'],['Author & contact','/author/']
+ ['Read','/read/'],['Play','/play/'],['The book','/book/'],['Dossier','/dossier/'],['Characters','/characters/'],['Dispatches','/dispatches/'],['Today’s Correction','/correction/'],['World','/world/'],['Themes','/themes/'],['Gallery','/gallery/'],['Letters','/newsletter/'],['Glossary','/glossary/'],['Questions','/faq/'],['Reader guide','/reader-guide/'],['Press','/press/'],['Author & contact','/author/']
 ];
 function Brand(){return <a className="brand" href="/" aria-label="Dillon Mohr home"><span>Dillon Mohr</span></a>}
 // Save only an in-page link position, scoped to this history entry. Multiple
