@@ -15,12 +15,20 @@ export function DossierRequest() {
     set("sending");
     try {
       const url=new URL(location.href);
+      // Keep campaign labels separate from the page URL and discard address-like values.
+      function campaign(key:string) {
+        const value=url.searchParams.get(key);
+        return value && /^[a-z0-9][a-z0-9._ -]{0,79}$/i.test(value) ? value : null;
+      }
       const payload=JSON.stringify({
         email:String(new FormData(form).get("email")).trim(),
         source:"public-archive",
         project:"The Ironic Ineptocracy",
         consent:"garnier-dossier-v1",
         pageUrl:url.origin+url.pathname,
+        utmSource:campaign('utm_source'),
+        utmMedium:campaign('utm_medium'),
+        utmCampaign:campaign('utm_campaign'),
       });
       const response=await fetch(collector+"/api/dossier-leads",{
         method:"POST",headers:{"Content-Type":"application/json"},body:payload,
