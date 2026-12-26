@@ -1261,6 +1261,8 @@ export function highway(stage, foreign, index) {
   }
   const player = cityCar(foreign ? 0x4b5040 : 0x183049, foreign)
   scene.add(player)
+  const playerPools = player.userData.groundPools
+  if (playerPools) scene.add(playerPools)
   const nightDrive = index === 1
   if (player.userData.setLights) player.userData.setLights(true, nightDrive ? 1.35 : 0.45, false)
   const tail = new T.PointLight(0xff3618, 2.2, 4.2)
@@ -1301,6 +1303,10 @@ export function highway(stage, foreign, index) {
       player.rotation.y = a.yaw + pi - s.steer * 0.132
       player.rotation.z = 0.042 * s.steer
       player.rotation.x = s.brake ? 0.028 : s.speed > 2 ? -0.011 : 0
+      if (playerPools) {
+        playerPools.position.set(a.x, 0.036, a.z)
+        playerPools.rotation.set(0, player.rotation.y, 0)
+      }
       player.userData.roll(s.d, s.steer)
       if (player.userData.setLights) player.userData.setLights(true, nightDrive ? 1.35 : 0.45, !!s.brake)
       tail.intensity = s.brake ? 11 : 2.2

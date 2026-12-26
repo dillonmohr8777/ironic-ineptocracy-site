@@ -269,8 +269,6 @@ export function meridian(color, utility) {
   coneGeo.translate(0, -8.25, 0)
   coneGeo.rotateX(-pi / 2)
   const coneMat = beamMaterial(0xffe9c2, 0.24)
-  const poolGeo = new T.PlaneGeometry(6.8, 22)
-  poolGeo.rotateX(-pi / 2)
   const poolMat = lightPoolMaterial(0xffe1b4, 0.52)
   for (const s of sides) {
     const beam = new T.Mesh(coneGeo, coneMat)
@@ -278,17 +276,22 @@ export function meridian(color, utility) {
     beam.rotation.x = 0.055
     lightsGroup.add(beam)
   }
+  // Keep ground-projected light pools in a yaw-only group so pitch/roll never clip them into the road.
+  const groundPools = new T.Group()
   // rotateX(-pi/2) faces +Y up; rotateY(pi) places uv.y=0 at the bumper end fading toward +Z.
   const roadPool = new T.Mesh(new T.PlaneGeometry(6.8, 22).rotateX(-pi / 2).rotateY(pi), poolMat)
   roadPool.position.set(0, 0.055, 13.0)
-  lightsGroup.add(roadPool)
+  roadPool.visible = false
   const tailWashMat = lightPoolMaterial(0xff2a14, 0.34)
   const tailWash = new T.Mesh(new T.PlaneGeometry(3.4, 4.2).rotateX(-pi / 2), tailWashMat)
   tailWash.position.set(0, 0.056, -4.1)
   tailWash.visible = false
-  root.add(tailWash)
+  groundPools.add(roadPool, tailWash)
+  root.add(groundPools)
+  root.userData.groundPools = groundPools
   root.userData.setLights = (beamOn, beamPower = 1, brakeOn = false) => {
     lightsGroup.visible = !!beamOn
+    roadPool.visible = !!beamOn
     tailWash.visible = !!beamOn || !!brakeOn
     coneMat.uniforms.opacity.value = 0.22 * beamPower
     poolMat.uniforms.opacity.value = 0.44 * beamPower
