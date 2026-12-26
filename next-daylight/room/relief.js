@@ -71,7 +71,7 @@ void main(){
 }`;
 const frag=`
 varying vec2 v;varying vec3 n,eye,wpos;varying float heat,stretch,fall;
-uniform sampler2D photo,detail;uniform float t,face,day,gild,plate;uniform vec2 cursor;uniform mat3 normalMatrix;
+uniform sampler2D photo,detail;uniform float t,face,day,gild,plate,landing;uniform vec2 cursor;uniform mat3 normalMatrix;
 float hash(vec2 p){return fract(sin(dot(p,vec2(45.768,32.414)))*47127.17);}
 float soft(vec3 d,vec3 c,float w){return smoothstep(w,1.,dot(d,normalize(c)));}
 vec3 room(vec3 r){
@@ -112,7 +112,14 @@ void main(){
  vec3 gold=metal*(room(R)+vec3(.05,.03,.012)+.16*lit*lit)+vec3(1.,.86,.6)*pow(max(dot(R,key),0.),60.)*1.4;
  gold+=rgb*metal*.22*(1.-smoothstep(.1,.5,fall));
  float turn=smoothstep(.006,.085,fall+.012*sin(v.x*70.+v.y*31.));
- c=mix(c,wax,liquid);c=mix(c,gold,turn);
+ // A hot edge travels down the jaw. The metal brightens where the liquid narrows.
+ float front=gild-.30 + .028*sin(24.*v.x)+.026*cos(v.x*53.+v.y*6.);
+ float rim=exp(-abs(v.y-front)*100.);
+ turn=max(turn,smoothstep(-.025,.035,front-v.y));
+ gold+=vec3(.39,.155,.018)*(.4+.6*fres);
+ c=mix(c,wax,liquid);c=mix(c,gold,turn)+rim*vec3(.65,.33,.06);
+ // Hand off the moving surface to the individual flows above the backbone.
+ a*=smoothstep(landing-.12,landing+.42,wpos.y);
  // Skin that has been pulled thin opens up instead of smearing.
  float finger=.55+.9*(.5+.5*sin(v.x*118.+3.*sin(v.y*9.)))*(.6+.4*sin(v.x*41.+1.7));
  a*=1.-smoothstep(3.4,8.,stretch*finger);
@@ -146,7 +153,7 @@ export async function relief(id,{low=false,melt=false,backdrop=true}={}){
  for(let i=0;i<p.count;i++){const u=uv.getX(i),y=1-uv.getY(i);p.setXYZ(i,(u-.5)*W,(.5-y)*H,shape.at(u,y)*W)}
  geo.computeVertexNormals();
  const uniforms={photo:{value:photo},detail:{value:detail},t:{value:0},cursor:{value:new T.Vector2()},day:{value:0},face:{value:1},
-  breath:{value:0},gild:{value:0},plate:{value:0},melt:{value:0},frames:{value:flow?.n??1},
+  breath:{value:0},gild:{value:0},landing:{value:-12},plate:{value:0},melt:{value:0},frames:{value:flow?.n??1},
   cells:{value:new T.Vector2(flow?.w??1,flow?.h??1)},flow:{value:flow?.texture??null},start:{value:0},span:{value:.5},warm:{value:.12}};
  const surface=new T.Mesh(geo,new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,transparent:true,side:T.DoubleSide,
   defines:flow?{MELT:1,SPAN:SPAN.toFixed(2)}:{}}));

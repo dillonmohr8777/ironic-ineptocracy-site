@@ -37,3 +37,30 @@ test('the excerpt stays in reach on short screens and from old bookmarks', async
     await page.locator('a#reader:focus').waitFor({timeout: 5000});
   }
 });
+
+test('the melt has a direct scene and an on-demand film when motion is off', async t => {
+  const base = new URL(process.env.READER_URL || 'http://127.0.0.1:3000');
+  assert.equal(base.protocol, 'http:');
+  assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname));
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport: {width:390, height:844}, reducedMotion:'reduce'});
+  let movieRequests = 0;
+  await page.route('**/*', route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.pathname.endsWith('.mp4')) movieRequests++;
+    return request.method()==='GET' && url.origin===base.origin ? route.continue() : route.abort();
+  });
+  await page.goto(base.origin+'/#melt');
+  const link = page.locator('a.watch');
+  assert.equal(await link.count(), 1);
+  assert.equal(await link.getAttribute('href'), '/video/darnell-melt.mp4');
+  assert.equal(movieRequests, 0);
+  assert.equal(await page.locator('.film canvas').count(), 0);
+  const scene = await page.locator('#melt .frame').boundingBox();
+  assert.ok(scene && scene.y >= 0 && scene.y < 844);
+  const src = await link.getAttribute('href');
+  const file = await page.request.get(base.origin+src,{maxRedirects:0});
+  assert.ok(file.ok());
+  assert.equal((await file.body()).subarray(4,8).toString(), 'ftyp');
+});

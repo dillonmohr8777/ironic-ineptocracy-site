@@ -9,6 +9,7 @@ import "./fonts.css";
 import "./archive.css";
 import "./film.css";
 import "./buildout.css";
+import "./story.css";
 import { beforePaint } from "@/lib/worldMode";
 export const metadata: Metadata = {
   metadataBase: new URL(origin), ...edition("/", homeTitle, summary),
