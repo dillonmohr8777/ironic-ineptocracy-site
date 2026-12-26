@@ -1,0 +1,48 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { assets } from './bundle-game.mjs'
+import { worlds } from '../playable/worlds.js'
+const file = (path) => readFile(new URL('../' + path, import.meta.url))
+test('the two independent campaigns keep complete chapters and original save identifiers', () => {
+  assert.deepEqual(
+    worlds.map((w) => w.key),
+    ['south', 'distance'],
+  )
+  assert.deepEqual(
+    worlds.map((w) => w.stages.length),
+    [10, 10],
+  )
+  assert.deepEqual(
+    worlds.map((w) => w.stages.flatMap((s) => s.goals).length),
+    [31, 37],
+  )
+  assert.deepEqual(
+    worlds.map((w) => w.stages.filter((s) => s.length).length),
+    [3, 2],
+  )
+})
+test('mesh is 16-bit geometry and every index is in range', async () => {
+  const { triangles, count, landmarks, targets } = JSON.parse(await file('playable/geometry/head.json'))
+  const data = await file('playable/geometry/head.bin')
+  const vertices = triangles * 3
+  assert.equal(
+    data.length,
+    2 * (vertices + count * 3 * landmarks.length + targets.reduce((n, t) => n + 4 * t, 0)),
+  )
+  for (let i = 0; i < vertices; i++) assert.ok(data.readUInt16LE(i * 2) < count)
+  for (let offset = 2 * (vertices + count * 3 * landmarks.length); offset < data.length; offset += 8)
+    assert.ok(data.readUInt16LE(offset) < count)
+})
+test('production always builds the game from source and only includes the declared surfaces', async () => {
+  const shell = (await file('playable/field.html')).toString()
+  assert.ok(shell.length < 30000 && shell.includes('<!--bundle-->'))
+  const game = (await file('public/playable/worlds.html')).toString()
+  const pack = JSON.parse(game.match(/id="materials">([^<]+)<\/script>/)[1])
+  assert.deepEqual(Object.keys(pack), assets)
+  for (const name of assets)
+    assert.deepEqual(Buffer.from(pack[name], 'base64'), await file('playable/surfaces/' + name))
+  assert.ok(!/window\.playtest|window\.testGame|<script [^>]*src=/.test(game))
+  assert.ok(game.includes("connect-src 'none'"))
+  for (const w of worlds) assert.ok(game.includes(w.title))
+})
