@@ -1,5 +1,6 @@
 import {Rule,Articles,Action} from '@/components/Publication';
-import {Scene} from '@/components/Scene';
+import {Plate} from '@/components/Long';
+import {ReaderForm} from '@/components/ReaderForm';
 import {Share} from '@/components/Chrome';
 import {edition} from '@/lib/publication';
 import {StructuredData} from '@/components/StructuredData';
@@ -14,7 +15,7 @@ export default function Dispatches(){
   <div className="split reverse">
    <div><h1>Dispatches<span>.</span></h1><p>Who gets left out of the record? Who gets to edit it? Short reads from Dillon Mohr. The political ones come with their sources attached.</p>
    <Action href="/dispatches/the-file-opens/">Start with The File Opens</Action></div>
-   <Scene kind="memo" priority headline="Dispatches" label="A stack of typed dispatches"/>
-  </div>{groups.map(g=>essays.some(e=>e.category===g)&&<section className="chapter" key={g}><h2 className="hall">{g}</h2><Articles category={g}/></section>)}<Share/>
+   <div className="still-life dispatch"><Plate id="philadelphia" priority/></div>
+  </div>{groups.map(g=>essays.some(e=>e.category===g)&&<section className="chapter" key={g}><h2 className="hall">{g}</h2><Articles category={g}/></section>)}<ReaderForm/><Share/>
  </div>
 }

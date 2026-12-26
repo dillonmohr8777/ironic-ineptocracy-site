@@ -4,10 +4,10 @@ const app = new URL('../',import.meta.url);
 const load=async file=>JSON.parse(await readFile(new URL(`src/lib/${file}.json`,app),'utf8'));
 const [cast,essays,archive]=await Promise.all(['profiles','dispatches','archive'].map(load));
 const base=archive.origin;
-const sections=['book','read','themes','world','dossier','gallery','glossary','faq','press','author','reader-guide','characters','dispatches'];
+const sections=['play','newsletter','book','read','themes','world','dossier','gallery','glossary','faq','press','author','reader-guide','characters','dispatches'];
 export const paths=['/',...sections.map(s=>'/'+s+'/'),...cast.map(c=>'/characters/'+c.slug+'/'),...essays.map(e=>'/dispatches/'+e.slug+'/')];
 export const artwork=['case','case1','case2','ribbons','memo','dossier','flag','logo','portrait','helix','opening-wide','opening-phone','melt-1','melt-2','opening-wide-night','opening-phone-night','melt-1-night','helix-night'];
-export const assets=['video/darnell-melt.mp4','video/darnell-melt.webp','video/darnell-melt-night.mp4','video/darnell-melt-night.webp','robots.txt','sitemap.xml','feed.xml','llms.txt','llms-full.txt','a7c9e2d4f6814b03b1e5a9c7d2f8460b.txt','images/social/case-017.png','favicon.ico','favicon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','_headers','reading-room.js',...artwork.map(s=>'plates/'+s+'.webp')];
+export const assets=['playable/worlds.html','playable/preview.mp4',...['yard','south','night','inside','distance','coast','woods'].map(k=>'playable/'+k+'.jpg'),'video/darnell-melt.mp4','video/darnell-melt.webp','video/darnell-melt-night.mp4','video/darnell-melt-night.webp','robots.txt','sitemap.xml','feed.xml','llms.txt','llms-full.txt','a7c9e2d4f6814b03b1e5a9c7d2f8460b.txt','images/social/case-017.png','favicon.ico','favicon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','_headers','reading-room.js',...artwork.map(s=>'plates/'+s+'.webp')];
 // Portraits and scenes ship as sets, so a photograph never arrives without its geometry.
 export const media=(await Promise.all(['relief','scenes'].map(async d=>(await readdir(new URL('public/'+d+'/',app)).catch(()=>[])).filter(f=>/^[a-z-]+(-[cnb])?\.webp$|^[a-z-]+\.bin$/.test(f)).map(f=>d+'/'+f)))).flat();
 const edited='2026-12-26';
@@ -28,10 +28,10 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
 
 The novel is in revision. The draft is about 99,000 words and there is no release date. Every character is fictional.
 An ineptocracy is a system of government in which the least capable people lead.
-Everything here is free to read without registration. Contact: ${archive.inbox}
+Everything here is free to read without registration. Contact Dillon at ${base}/author/#contact
 
 ## Start here
-${list([link('/book/','The book','what it is about, how it reads and where it stands'),link('/read/','Selected lines','nine short quotations with context'),link('/dossier/','The Garnier Dossier','a free seven page file on the billionaire in the novel'),link('/themes/','Themes','excellence as a target, war as a product, memory as jurisdiction, loyalty as a trap'),link('/faq/','Questions and answers','short answers about the plot, people, title and status'),link('/glossary/','Glossary','ineptocracy, kakistocracy, plutocracy and nine more, with origins'),link('/world/','The world','the places in the novel'),link('/reader-guide/','Reader guide','for book clubs and classrooms'),link('/gallery/','Evidence room','portraits and scenes'),link('/press/','Press room','book facts and contact'),link('/author/','Dillon Mohr','the author')])}
+${list([link('/play/','Play','two free browser game previews'),link('/newsletter/','Letters','confirm by email to get letters from Dillon'),link('/book/','The book','what it is about, how it reads and where it stands'),link('/read/','Selected lines','nine short quotations with context'),link('/dossier/','The Garnier Dossier','a free seven page file on the billionaire in the novel'),link('/themes/','Themes','excellence as a target, war as a product, memory as jurisdiction, loyalty as a trap'),link('/faq/','Questions and answers','short answers about the plot, people, title and status'),link('/glossary/','Glossary','ineptocracy, kakistocracy, plutocracy and nine more, with origins'),link('/world/','The world','the places in the novel'),link('/reader-guide/','Reader guide','for book clubs and classrooms'),link('/gallery/','Gallery','portraits and scenes'),link('/press/','Press room','book facts and contact'),link('/author/','Dillon Mohr','the author')])}
 
 ## Characters
 ${list(cast.map(c=>link('/characters/'+c.slug+'/',c.name,files[c.slug].answer)))}

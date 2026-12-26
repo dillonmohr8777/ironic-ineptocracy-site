@@ -1,3 +1,5 @@
+import {Worlds} from '@/components/Worlds';
+import {ReaderForm} from '@/components/ReaderForm';
 import {Icon} from "@/components/Icon";
 import {WatchMelt} from '@/components/WatchMelt';
 import {Scene} from '@/components/Scene';
@@ -22,7 +24,7 @@ export default function Home(){
      <h1>The <em>Ironic</em>{' '}<br/>Ineptocracy</h1>
      <p className="tag">Failure isn’t an accident. It’s policy.</p>
      <p className="pitch">Darnell Covington scored a perfect 1600. Harvard noticed. So did a man with thirty-three passports.</p>
-     <div className="actions"><Action id="reader" href="/read/">Read an excerpt</Action><WatchMelt/></div>
+     <div className="actions"><Action id="reader" href="/read/">Read an excerpt</Action><WatchMelt/></div><div className="game-entry"><a href="/play/">Play the game</a></div>
     </div>
     <a href="#melt" className="continue"><Icon name="right" size={17}/>Go to the melt</a>
    </section>
@@ -96,6 +98,7 @@ export default function Home(){
    <Action href="/dossier/">Read the free Garnier Dossier</Action></section>
  </div>
  <section className="spread shell"><div className="words"><Heading html={h.president.h}/><Paragraphs p={h.president.p}/><More link={h.president.link}/></div><Plate id="podium"/></section>
+ <section className="shell invitation"><Rule id="Game preview">Play the story</Rule><Worlds compact/></section>
  <section className="lines"><div className="shell"><Heading html={h.lines.h}/>{h.lines.items.map(([t,who])=><blockquote key={t}>“{t}”{who&&<cite>{who}</cite>}</blockquote>)}<Action quiet href="/read/">More lines from the novel</Action></div></section>
  <section className="shell belief"><div className="row heading"><h2>What it’s <em>arguing with.</em></h2><Action quiet href="/themes/">All five themes</Action></div>
   <div className="tenets">{pages.themes.items.map(x=><a key={x.id} href={'/themes/#'+x.id}><h3>{x.h}</h3><p>{x.p[0]}</p></a>)}</div></section>
@@ -111,5 +114,5 @@ export default function Home(){
   <li><a href="/read/"><h3>Five minutes</h3><p>Nine lines from the novel, and where each one is standing when it happens.</p></a></li>
   <li><a href="/characters/darnell-covington/"><h3>Ten minutes</h3><p>Darnell’s file. Then Javon’s. They only make sense together.</p></a></li>
   <li><a href="/dossier/"><h3>Twenty minutes</h3><p>The Garnier Dossier, free, with a pencil. You’ll want to argue with it.</p></a></li></ol></section>
- <div className="shell"><Questions items={h.faqs} title="Questions people ask"/></div></>
+ <div className="shell"><ReaderForm/><Questions items={h.faqs} title="Questions people ask"/></div></>
 }

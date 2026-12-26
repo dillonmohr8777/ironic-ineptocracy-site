@@ -259,13 +259,9 @@ footer .row>a:last-child{font-size:.92rem}
  :root{--text:black!important;--paper:white!important;--body:black!important;--fade:#333!important;--accent:#801005!important}
  .leaf{break-inside:avoid;box-shadow:none}
 }
-.insignia{display:block;position:relative;flex:none;overflow:hidden}
-@keyframes linen{from{background-position:0 0}to{background-position:100% 0}}
 @keyframes raise{from{transform:perspective(900px) translateY(12px) rotateX(-4deg)}}
 @keyframes lower{to{transform:translateY(-8px) scale(.994)}}
 @media(prefers-reduced-motion:no-preference){
- html[data-motion=running] .mast .insignia img{visibility:hidden}
- html[data-motion=running] .mast .insignia{background:url('/plates/ribbons.webp') no-repeat 0 0/2500% 100%;animation:linen 2.8s steps(24) infinite alternate}
  html[data-motion=running] .mast{view-transition-name:masthead}
  html[data-motion=running] .exhibit:first-of-type .model{transform-style:preserve-3d}
  html[data-motion=running] .interior .split>.exhibit .model,html[data-motion=running] .case .model{view-transition-name:plate}
