@@ -9,13 +9,15 @@ function ease(a,b,x){
 export function opticalAxis(compact,centred){
  return compact||centred ? .5 : .739;
 }
-export function verticalPose(p,aspect,compact,centred=false){
+export function verticalPose(p,aspect,compact,centred=false,viewportHeight=900){
  const phone=compact&&!centred;
- const unit=phone ? Math.min(.53,aspect*1.32) : centred ? 1.07 : Math.min(1,aspect*1.04);
+ // In phone landscape the film occupies the right column below a 54px mast.
+ const short=!centred&&viewportHeight<=510;
+ const unit=phone ? Math.min(short ? .81 : .53,aspect*1.32) : centred ? 1.07 : Math.min(1,aspect*1.04);
  const reveal=ease(.015,.204,p),spill=ease(.255,.415,p),sink=ease(.51,.585,p);
  const dive=ease(.626,.699,p),macro=ease(.702,.841,p),exit=ease(.845,.987,p);
  const height=mix(phone?11.45:11.95,4.32,reveal)*unit*(1-.09*spill);
- const crown=(phone?2.18:centred?2.59:2.11)-.07*reveal;
+ const crown=(short?Math.min(2,3-6*68/viewportHeight):phone?2.18:centred?2.59:2.11)-.07*reveal;
  const scale=unit*(.93+1.38*dive+.82*macro);
  // Invert each cell's release clock after its flight so its arrival is continuous.
  const amount=Math.pow(Math.max(0,Math.min(1,(p-.245-.064)/.325)),1/.49);

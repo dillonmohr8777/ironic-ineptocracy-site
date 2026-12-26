@@ -43,9 +43,9 @@ export async function descent(low,centred=false){
    paint.push([o.material,o.material.color.clone(),o.material.opacity]);
   }
  });
- return {group,close:person.close,update(t,p,x,y,mode,aspect,small,look){
+ return {group,close:person.close,update(t,p,x,y,mode,aspect,small,look,h){
   const day=mode==='daylight';
-  const frame=verticalPose(p,aspect,small,centred);
+  const frame=verticalPose(p,aspect,small,centred,h);
   frame.turn+=.126*Math.sin(.72*t)+.18*x+.52*look+frame.dive*.32*Math.sin(.43*t);
   const {compact,spill,exit}=frame;
   air.update(t,p,x,y,mode);

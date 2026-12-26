@@ -142,3 +142,16 @@ test('changing outfit keeps the scroll position and respects reduced motion with
   await page.locator('.film img[src$="opening-wide-night.webp"]').waitFor({state:'attached'});
   assert.equal(await page.locator('.film canvas').count(),0);
 });
+
+test('the head clears the fixed header in a short landscape column',async()=>{
+  const {verticalPose}=await import('../room/vertical.mjs');
+  for(const [w,h] of [[568,320],[740,360],[896,414]]){
+    const compact=w<=860;
+    for(const progress of [0,.23,.48]){
+      const {crown,height}=verticalPose(progress,w*(compact ? .42 : 1)/h,compact,false,h);
+      // Allow the forehead to project in front of the body plane.
+      const top=h*(.5-crown/(6*(1-.007*height)));
+      assert.ok(top>54,'head meets the header at '+w+' x '+h);
+    }
+  }
+});

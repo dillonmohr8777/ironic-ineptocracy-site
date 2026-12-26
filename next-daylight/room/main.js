@@ -76,7 +76,7 @@ export async function createRoom(canvas,{kind,headline,low,still,centred=false,s
         camera.setViewOffset(w,h,(.5-centre)*w,0,w,h);
         lensX=centre;
       }
-      study.update(time,p,x,y,mode,camera.aspect,w<861,yaw);
+      study.update(time,p,x,y,mode,camera.aspect,w<861,yaw,h);
     }else if(portrait){
       group.rotation.set(y*.1,.035*drift+x*.2+yaw*.36,.004*Math.sin(time*.58));
       group.position.y=-.02-.3*zoom+.01*Math.sin(time*1.32);
