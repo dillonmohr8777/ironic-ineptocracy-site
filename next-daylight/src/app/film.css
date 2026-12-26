@@ -195,3 +195,6 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
  .projection{position:absolute;top:0;left:0;right:0}
  .reel{margin-top:0}
 }
+/* Keep the first frame underneath the opaque stage during GPU startup.
+   WebKit may update the picture before compositing the first canvas. */
+.projection .film[data-ready=true] .model picture img{opacity:1}
