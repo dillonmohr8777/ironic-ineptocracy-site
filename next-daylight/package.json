@@ -2,22 +2,27 @@
   "name": "ineptocracy-public-archive",
   "private": true,
   "scripts": {
-    "build": "node --test scripts/edition.test.mjs && next build && node scripts/edition-files.mjs && node scripts/finish-export.mjs",
-    "dev": "next dev",
+    "build": "node --test scripts/edition.test.mjs && node scripts/bundle-room.mjs && next build && node scripts/edition-files.mjs && node scripts/render-plates.mjs && node scripts/finish-export.mjs",
+    "dev": "node scripts/bundle-room.mjs && node scripts/render-plates.mjs dev && next dev",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "16.4.6",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "0.180.0"
   },
   "devDependencies": {
-    "typescript": "~5.9.3",
+    "@sparticuz/chromium": "143.0.4",
+    "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.66.1",
+    "sharp": "0.35.5",
     "tailwindcss": "^4",
-    "@tailwindcss/postcss": "^4"
+    "typescript": "~5.9.3"
   },
   "engines": {
     "node": ">=20.9.0"

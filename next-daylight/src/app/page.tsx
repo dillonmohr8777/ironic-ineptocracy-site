@@ -43,6 +43,6 @@ export default function Home(){
  <div className="split reverse"><div><h2>The Garnier <em>Dossier.</em></h2>
  <p>One man owns a car company, a bank and a piece of technology he sells as mercy. Which one would you trust him with?</p>
  <Action href="/dossier/">Read the free dossier</Action></div>
- <Scene kind="dossier" label="Dijon Garnier"/></div></section>
+ <Scene kind="dossier" label="The Garnier Dossier in a sealed folder"/></div></section>
  </div></>
 }

@@ -1,4 +1,3 @@
-import {portraits} from '@/lib/portraits';
 import {notFound} from 'next/navigation';
 import profiles from '@/lib/profiles.json';
 import {StructuredData} from '@/components/StructuredData';
@@ -22,10 +21,10 @@ export async function generateMetadata(params:P){
 export default async function Profile(params:P){
  const {p,path,i}=await find(params),next=profiles[(i+1)%profiles.length];
  return <div className="shell interior">
-  <StructuredData value={graph({'@type':'ProfilePage',url:origin+path,mainEntity:{...characterRef(p),description:p.lead,image:origin+portraits[i]}},breadcrumbs(path,['Characters','/characters/'],[p.name,path]))}/>
+  <StructuredData value={graph({'@type':'ProfilePage',url:origin+path,mainEntity:{...characterRef(p),description:p.lead,image:origin+'/plates/bust'+i+'.webp'}},breadcrumbs(path,['Characters','/characters/'],[p.name,path]))}/>
   <Rule id={'Subject 0'+(i+1)+' / 07'}><a href="/characters/">Character index</a></Rule>
   <div className="split portrait">
-   <Scene kind={'bust'+i} priority label={i===4?'The Capitol':p.name}/>
+   <Scene kind={'bust'+i} priority label={'Bronze sculpture of '+p.name}/>
    <article><span className="eyebrow">{p.role} &nbsp; / &nbsp; {p.where}</span><h1>{p.name}<span>.</span></h1>
     <p className="tag">{p.lead}</p>{p.about.map(t=><p key={t}>{t}</p>)}
     {p.line&&<blockquote>“{p.line}”</blockquote>}
