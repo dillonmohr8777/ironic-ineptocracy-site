@@ -1,15 +1,15 @@
 'use client';
 import {useEffect,useRef} from 'react';
-import {usePaused} from '@/lib/useWorld';
+import {usePaused,useWorld} from '@/lib/useWorld';
 import {Icon} from './Icon';
 
 // Drive the same camera as normal scrolling. Wheel, touch, pointer or keyboard
 // input immediately gives control back to the reader.
 export function WatchMelt(){
- const paused=usePaused();
+ const paused=usePaused(),day=useWorld()==='daylight';
  const cancel=useRef<(()=>void)|undefined>(undefined);
  useEffect(()=>()=>cancel.current?.(),[paused]);
- return <a className="text-action watch" href="/video/darnell-melt.mp4" onClick={event=>{
+ return <a className="text-action watch" href={day?'/video/darnell-melt.mp4':'/video/darnell-melt-night.mp4'} onClick={event=>{
    if(paused||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
    const reel=document.getElementById('story'),end=document.getElementById('anatomy');
    if(!reel||!end||!reel.querySelector('.film[data-ready=true]'))return;

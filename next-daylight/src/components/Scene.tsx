@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {usePaused} from '@/lib/useWorld';
+import {usePaused,useWorld} from '@/lib/useWorld';
 import {currentMode,observeWorld} from '@/lib/worldMode';
 import {Icon} from './Icon';
 
@@ -24,7 +24,7 @@ const links=['/book/','/characters/darnell-covington/','/characters/javon-whitfi
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 
 export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{kind:string;label:string;headline?:string;subject?:string;priority?:boolean}){
- const stage=useRef<HTMLDivElement>(null), paused=usePaused();
+ const stage=useRef<HTMLDivElement>(null), paused=usePaused(),night=useWorld()!=='daylight';
  const isFile=kind==='case', isBust=kind==='portrait',film=kind==='film';
  const [file,select]=useState(0),[rendered,show]=useState(false);
  const [expanded,expand]=useState(false);
@@ -54,7 +54,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
   let disposed=false,worker:Worker|undefined,engine:Engine|undefined,visible=false,started=false,watchdog=0;
   let canvas:HTMLCanvasElement;
   let x=0,y=0;
-  const state=():State=>({active:visible&&!document.hidden,w:host.clientWidth,h:host.clientHeight,dpr:Math.max(devicePixelRatio||1,host.clientWidth<500?1.6:1),mode:film && document.documentElement.dataset.selection==='auto' ? 'dusk' : currentMode(),x,y,...pose.current});
+  const state=():State=>({active:visible&&!document.hidden,w:host.clientWidth,h:host.clientHeight,dpr:Math.max(devicePixelRatio||1,host.clientWidth<500?1.6:1),mode:film&&currentMode()!=='daylight'?'midnight':currentMode(),x,y,...pose.current});
   function sync(){
     if(disposed)return;
     const s=state();
@@ -143,9 +143,11 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
   }
  },[paused,kind,headline,subject,isFile,isBust,film]);
  const controls=isFile||rendered;
+ const suffix=night?'-night':'';
+ const description=film?(night?'Darnell wears a military uniform and black goggles. ':'Darnell wears a Harvard sweatshirt and carries a bookbag. ')+label:label;
  return <figure className={'exhibit '+kind} data-ready={rendered}>
-  <div className="model" role="img" aria-label={isFile?label+' / '+records[file]:label} ref={stage}>
-   {film?<picture><source media="(max-width:860px)" srcSet="/plates/opening-phone.webp"/><img src="/plates/opening-wide.webp" alt="" fetchPriority="high" draggable={false}/></picture>:<img src={isBust?'/relief/'+subject+'-c.webp':'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt={isBust?label:''} fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>}
+  <div className="model" role="img" aria-label={isFile?label+' / '+records[file]:description} ref={stage}>
+   {film?<picture><source media="(max-width:860px)" srcSet={'/plates/opening-phone'+suffix+'.webp'}/><img src={'/plates/opening-wide'+suffix+'.webp'} alt="" fetchPriority="high" draggable={false}/></picture>:<img src={isBust?'/relief/'+subject+'-c.webp':'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt={isBust?label:''} fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>}
   </div>
   {!film&&<figcaption onKeyDown={e=>{if(controls&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}}>
    {controls&&<button type="button" aria-label={isFile?'Previous file':'Rotate left'} onClick={()=>step(-1)}><Icon name="left"/></button>}

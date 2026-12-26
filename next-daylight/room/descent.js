@@ -1,12 +1,10 @@
 import * as T from 'three';
-import {relief} from './relief';
-import {pour} from './pour';
+import {figure} from './figure';
 import {atmosphere} from './atmosphere';
-import {verticalPose,mix} from './vertical.mjs';
+import {verticalPose} from './vertical.mjs';
 import {standard} from './standard';
 
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
-const tau=2*Math.PI;
 function rain(low){
  let seed=73;
  const rnd=()=> (seed=Math.imul(seed,16807)>>>0)/4294967296;
@@ -33,10 +31,10 @@ function rain(low){
 // One tracking shot. Keep the sitter, the two streams and the completed
 // molecule in the same local coordinates for both directions of scrolling.
 export async function descent(low,centred=false){
- const group=new T.Group(),person=await relief('darnell-b',{low,melt:true,backdrop:false});
- const air=atmosphere(),cloth=standard(false,low),drops=rain(low),metal=pour(person,low);
- const actor=person.group,flag=cloth.group;
- group.add(air.group,actor,flag,drops,metal.group);
+ const group=new T.Group(),person=await figure(low);
+ const air=atmosphere(),cloth=standard(false,low),drops=rain(low);
+ const actor=person.mesh,flag=cloth.group;
+ group.add(air.group,actor,flag,drops);
  const paint=[];
  flag.traverse(o=>{
   if(o.isMesh&&o.material?.color){
@@ -45,29 +43,15 @@ export async function descent(low,centred=false){
    paint.push([o.material,o.material.color.clone(),o.material.opacity]);
   }
  });
- return {group,close:person.close,update(t,p,x,y,mode,aspect,small,look){
+ return {group,close:person.close,update(t,p,x,y,mode,aspect,small,look,h){
   const day=mode==='daylight';
-  const frame=verticalPose(p,aspect,small,centred);
+  const frame=verticalPose(p,aspect,small,centred,h);
   frame.turn+=.126*Math.sin(.72*t)+.18*x+.52*look+frame.dive*.32*Math.sin(.43*t);
-  const {melt,compact,close,spill,unit,exit}=frame;
+  const {compact,spill,exit}=frame;
   air.update(t,p,x,y,mode);
-  const breath=.5-.5*Math.cos(t*tau/4.57);
-  actor.visible=p<.617;
-  if(actor.visible){
-    actor.scale.setScalar(frame.headScale+.003*breath);
-    actor.position.set(0,frame.headY+.009*Math.sin(t*1.38),.27*close);
-    actor.rotation.set(y*.043+.003*Math.sin(t*.88),.017+.017*Math.sin(t*.64)+x*.092+look*.26-.041*close,0);
-    person.uniforms.landing.value=mix(compact ? -.68 : -3.42,frame.top-.026*unit,smooth(.096,.263,p));
-    person.uniforms.drain.value=frame.sink;
-    person.uniforms.angle.value=frame.turn;
-    person.uniforms.feed.value=smooth(.117,.267,p);
-    person.uniforms.neck.value=frame.top;
-    person.uniforms.unit.value=frame.scale;
-    person.update(t,x,y,day,{melt:Math.min(melt,.791),opacity:1-smooth(.597,.617,p),gild:smooth(.211,.637,p)*.987+.28*smooth(.518,.586,p)});
-  }
-  drops.visible=p<.3;drops.material.uniforms.tick.value=t;
+  person.update(t,frame,x,look,day);
+  drops.visible=!day&&p<.415;drops.material.uniforms.tick.value=t;
   drops.material.uniforms.a.value=(1-spill)*(day ? .18 : .47);
-  metal.update(t,frame);
   const arrival=1-smooth(.022,.191,p);
   flag.visible=arrival>.001||exit>.001;
   if(flag.visible){

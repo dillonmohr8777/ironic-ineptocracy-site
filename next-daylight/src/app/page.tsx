@@ -14,7 +14,7 @@ export default function Home(){
  return <>
  <StructuredData value={graph(website,book,author,faqPage('/',h.faqs.map(([q,a])=>({q,a}))))}/>
  <div className="sequence" id="story">
-   <div className="projection"><Scene kind="film" label="Darnell looks out through the rain. His portrait melts into liquid gold from the jaw up. The gold runs down from his face, twists into two vertical strands of DNA and gives way to a bleeding flag." priority/></div>
+   <div className="projection"><Scene kind="film" label="The camera pulls back to show Darnell from head to toe. His whole body melts from his shoes up into red and blue strands of DNA joined by white rungs. The double helix grows straight down and gives way to a bleeding American flag." priority/></div>
    <div className="reel">
    <section className="beat lead" id="darnell">
     <div className="frame">

@@ -3,11 +3,11 @@
 import * as T from 'three';
 
 export const SPAN=4.48,ASPECT=1.25; // world width of a portrait, height / width
-async function bytes(url){
+export async function bytes(url){
  const r=await fetch(url,{credentials:'omit'});if(!r.ok)throw Error('Missing '+url);
  return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
-async function picture(url,srgb=true){
+export async function picture(url,srgb=true){
  const r=await fetch(url,{credentials:'omit'});if(!r.ok)throw Error('Missing '+url);
  const b=await createImageBitmap(await r.blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});
  const t=new T.Texture(b);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=4;

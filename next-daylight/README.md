@@ -12,4 +12,6 @@ The static edition does not transmit or retain email addresses. To enable reques
 
 All portraits, film, voices and score use local assets. The character record and four public screenplay extracts are drawn from the previous public archive. Unpublished biometric values are shown as N/F rather than assigned a fictional score. The geographic graphic uses simplified public US state boundaries (PublicaMundi MappingAPI / US states GeoJSON), with an explicitly editorial route overlay.
 
-Accessibility includes a visible motion switch, reduced-motion print frame, off-screen rendering suspension, keyboard roster navigation, native dialog and popover, and native form validation.
+Day shows Darnell at Harvard with his bookbag. Night shows him in uniform with black goggles. The homepage follows the local clock until a reader chooses a mode. The site honors the device motion preference and offers matching stills and on-demand films.
+
+Accessibility includes off-screen rendering suspension, keyboard roster navigation, native dialog and popover, and native form validation.

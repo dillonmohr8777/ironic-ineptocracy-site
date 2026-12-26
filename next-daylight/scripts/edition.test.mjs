@@ -29,5 +29,5 @@ test('no living politician, party or billionaire is named in the book copy',asyn
 test('every portrait and scene ships with its geometry',()=>{
   for(const f of media.filter(f=>f.startsWith('relief/')&&f.endsWith('-c.webp')))for(const s of ['-n.webp','-b.webp','-z.bin'])assert.ok(media.includes(f.replace('-c.webp',s)),f+s);
   for(const f of media.filter(f=>f.startsWith('scenes/')&&f.endsWith('.webp')))assert.ok(media.includes(f.replace('.webp','-z.bin')),f);
-  assert.ok(media.includes('relief/melt.bin')&&media.includes('relief/melt-s.bin'));
+  for(const name of ['harvard','military'])assert.ok(media.includes('relief/darnell-'+name+'.webp'));
 });
