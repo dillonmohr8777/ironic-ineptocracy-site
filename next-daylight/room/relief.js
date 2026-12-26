@@ -45,7 +45,7 @@ export async function meltdown(url){
 }
 const vert=`
 precision highp sampler2DArray;
-uniform float breath,melt,frames,span,start,warm;uniform vec2 cells;uniform sampler2DArray flow;
+uniform float breath,melt,frames,feed,neck,unit,angle,drain;uniform vec2 cells;uniform sampler2DArray flow;
 varying vec2 v;varying vec3 n,eye,wpos;varying float heat,stretch,fall;
 vec4 cell(vec2 c,float f){float a=floor(f),b=min(a+1.,frames-1.);vec2 q=(c+.5)/cells;return mix(texture(flow,vec3(q,a)),texture(flow,vec3(q,b)),f-a);}
 void main(){
@@ -67,11 +67,23 @@ void main(){
  q.z+=breath*.03*(1.-smoothstep(.24,.5,uv.y))*(1.-heat);
  q.y+=breath*.016*(1.-smoothstep(.09,.47,uv.y))*(1.-heat);
  n=normalize(normalMatrix*nn);
- vec4 w=modelMatrix*vec4(q,1.);wpos=w.xyz;vec4 mv=viewMatrix*w;eye=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;
+ vec4 w=modelMatrix*vec4(q,1.);
+#ifdef MELT
+ // Gather the simulated lower jaw into the two gold outlets. Deform in world
+ // space so the profile stays joined to the helix as the camera moves.
+ // The last molten cap drains into the same outlets instead of leaving
+ // a transparent shell above the molecule as the camera moves down.
+ w.y=mix(w.y,neck+.08*unit,drain);
+ float gathered=feed*(1.-smoothstep(.02,.74,(w.y-neck)/unit));
+ gathered=mix(gathered,1.,drain*drain);
+ float rail=2.*smoothstep(.479,.521,v.x)-1.;
+ w.xz=mix(w.xz,rail*.525*unit*vec2(cos(angle),sin(angle)),gathered);
+#endif
+ wpos=w.xyz;vec4 mv=viewMatrix*w;eye=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;
 }`;
 const frag=`
 varying vec2 v;varying vec3 n,eye,wpos;varying float heat,stretch,fall;
-uniform sampler2D photo,detail;uniform float t,face,day,gild,plate,landing;uniform vec2 cursor;uniform mat3 normalMatrix;
+uniform sampler2D photo,detail;uniform float t,face,day,gild,plate,landing,unit,feed;uniform vec2 cursor;uniform mat3 normalMatrix;
 float hash(vec2 p){return fract(sin(dot(p,vec2(45.768,32.414)))*47127.17);}
 float soft(vec3 d,vec3 c,float w){return smoothstep(w,1.,dot(d,normalize(c)));}
 vec3 room(vec3 r){
@@ -119,7 +131,13 @@ void main(){
  gold+=vec3(.39,.155,.018)*(.4+.6*fres);
  c=mix(c,wax,liquid);c=mix(c,gold,turn)+rim*vec3(.65,.33,.06);
  // Hand off the moving surface to the individual flows above the backbone.
- a*=smoothstep(landing-.12,landing+.42,wpos.y);
+ float ripple=.085*sin(27.*v.x+1.4)+.025*sin(79.*v.x-2.1);
+ a*=smoothstep(-.012,.195,(wpos.y-landing)/unit+1.06*ripple);
+ a*=smoothstep(.0,.13,v.y-.223*feed+.28*ripple*feed);
+ // Open the underside between the two streams as the jaw separates.
+ float cleft=1.-smoothstep(.19,.61,(wpos.y-landing)/unit+.8*ripple);
+ a*=1.-feed*cleft*(1.-smoothstep(.014,.076,abs(v.x-.5)));
+ c=mix(c,gold,smoothstep(.0,.72,feed)*(1.-smoothstep(.0,.56,(wpos.y-landing)/unit)));
  // Skin that has been pulled thin opens up instead of smearing.
  float finger=.55+.9*(.5+.5*sin(v.x*118.+3.*sin(v.y*9.)))*(.6+.4*sin(v.x*41.+1.7));
  a*=1.-smoothstep(3.4,8.,stretch*finger);
@@ -154,7 +172,7 @@ export async function relief(id,{low=false,melt=false,backdrop=true}={}){
  geo.computeVertexNormals();
  const uniforms={photo:{value:photo},detail:{value:detail},t:{value:0},cursor:{value:new T.Vector2()},day:{value:0},face:{value:1},
   breath:{value:0},gild:{value:0},landing:{value:-12},plate:{value:0},melt:{value:0},frames:{value:flow?.n??1},
-  cells:{value:new T.Vector2(flow?.w??1,flow?.h??1)},flow:{value:flow?.texture??null},start:{value:0},span:{value:.5},warm:{value:.12}};
+  cells:{value:new T.Vector2(flow?.w??1,flow?.h??1)},flow:{value:flow?.texture??null},feed:{value:0},neck:{value:0},unit:{value:1},angle:{value:0},drain:{value:0}};
  const surface=new T.Mesh(geo,new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,transparent:true,side:T.DoubleSide,
   defines:flow?{MELT:1,SPAN:SPAN.toFixed(2)}:{}}));
  surface.renderOrder=2;surface.frustumCulled=false;group.add(surface);

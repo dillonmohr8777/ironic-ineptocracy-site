@@ -26,7 +26,6 @@ body:has(.sequence) .mast .menu{gap:8px}
 .sequence #melt{scroll-margin-top:calc(-20svh - var(--head))}
 .sequence .beat:focus{outline:none}
 :root[data-selection] .sequence .projection:before{background:linear-gradient(90deg,var(--shade),color-mix(in srgb,var(--shade) 94%,transparent) 30%,transparent 57%)}
-:root[data-selection] .sequence[data-beat=chain] .projection:before{background:linear-gradient(270deg,var(--shade),color-mix(in srgb,var(--shade) 93%,transparent) 30%,transparent 58%)}
 :root[data-selection=auto] .projection .film picture img{mask-image:none}
 .sequence .projection:after{background:linear-gradient(0deg,var(--shade),transparent 12%,transparent 89%,var(--shade))}
 @media(min-width:861px) and (max-height:765px){
@@ -46,11 +45,11 @@ body:has(.sequence) .mast .menu{gap:8px}
  .sequence .beat:not(.lead){padding:53svh var(--side) 9svh}
  .sequence .beat p:not(.tag){max-width:29em;line-height:1.4}
  .sequence .beat:not(.lead) .frame{isolation:isolate}
- .sequence .beat:not(.lead) .frame:before{content:"";position:absolute;z-index:-1;inset:-12svh calc(-1 * var(--side)) -10svh;background:linear-gradient(transparent,var(--shade) 30%,var(--shade));pointer-events:none}
- :root[data-selection] .sequence .projection:before,:root[data-selection] .sequence[data-beat] .projection:before{
+ .sequence .beat:not(.lead) .frame:before{content:"";position:absolute;z-index:-1;inset:-12svh calc(-1 * var(--side)) -10svh;background:linear-gradient(transparent,var(--shade) 28%,var(--shade) 78%,transparent);pointer-events:none}
+ :root[data-selection] .sequence .projection:before{
   background:linear-gradient(0deg,var(--shade),var(--shade) 31%,transparent 50%)}
  .sequence #melt{scroll-margin-top:calc(-30svh - var(--head))}
- .sequence .beat.other br{display:none}
+ .sequence #anatomy br{display:none}
 }
 @media(max-width:530px){
  .sequence .beat h1{font-size:15.2vw}
@@ -68,11 +67,19 @@ body:has(.sequence) .mast .menu{gap:8px}
 }
 @media(min-width:531px) and (max-width:960px) and (max-height:510px){
  .sequence .beat.lead h1{font-size:clamp(2rem,10.5svh,3.5rem)}
+ .sequence .beat:not(.lead){padding:calc(var(--head) + 12px) var(--side) 5svh;align-items:center;min-height:120svh}
+ .sequence .beat:not(.lead) .frame{width:56%;max-width:25rem}
+ .sequence .beat:not(.lead) .frame:before{display:none}
+ .sequence .beat:not(.lead) h2{font-size:min(6.3vw,10svh);margin:.27em 0}
+ .sequence .beat:not(.lead) p{font-size:.97rem;margin:.36em 0;line-height:1.32}
+ .sequence .beat:not(.lead) .text-action{font-size:.9rem}
+ .sequence #melt{min-height:135svh;scroll-margin-top:calc(-18svh - var(--head))}
+ .sequence .beat:not(.lead) br{display:none}
  .sequence .beat.lead p.pitch{font-size:1rem;line-height:1.3;margin:.45em 0 .65em}
  .sequence .lead .watch{min-height:44px;padding:10px 14px}
  .sequence .lead .actions{gap:10px}
- :root[data-selection] .sequence .projection:before,:root[data-selection] .sequence[data-beat] .projection:before{
-  background:linear-gradient(90deg,var(--shade) 48%,color-mix(in srgb,var(--shade) 89%,transparent) 61%,transparent 81%)}
+ :root[data-selection] .sequence .projection:before{
+  background:linear-gradient(90deg,var(--shade) 39%,color-mix(in srgb,var(--shade) 94%,transparent) 55%,transparent 71%)}
 }
 
 /* Keep the same anchor and section geometry with or without WebGL. */
@@ -81,17 +88,20 @@ body:has(.sequence) .mast .menu{gap:8px}
  top:calc(20svh + var(--head));height:calc(100svh - var(--head));
  mask-image:linear-gradient(0deg,transparent,#000 17%,#000 87%,transparent);
 }
-@media(min-width:861px){
- .sequence:not(:has(.film[data-ready=true])) #promise:before{transform:scaleX(-1)}
-}
 @media(max-width:860px){
  .sequence:not(:has(.film[data-ready=true])) #melt:before{
    top:calc(30svh + var(--head));height:59svh;background-size:auto 100%;background-position:center top;
    mask-image:linear-gradient(0deg,transparent,#000 14%,#000 96%,transparent)
  }
 }
-.sequence:not(:has(.film[data-ready=true])) #price:before{background-image:url('/plates/helix.webp');background-size:36% auto}
+.sequence:not(:has(.film[data-ready=true])) :is(#anatomy,#price):before{background-image:url('/plates/helix.webp');background-size:36% auto}
 .sequence:not(:has(.film[data-ready=true])) #standard:before{background-image:url('/plates/flag.webp');background-size:47% auto}
 @media(max-width:860px){
- .sequence:not(:has(.film[data-ready=true])) :is(#price,#standard):before{background-size:auto 43%}
+ .sequence:not(:has(.film[data-ready=true])) :is(#anatomy,#price,#standard):before{background-size:auto 43%}
+}
+
+@media(min-width:531px) and (max-width:960px) and (max-height:510px){
+ .sequence:not(:has(.film[data-ready=true])) #melt:before{
+   top:calc(18svh + var(--head));height:calc(100svh - var(--head));background-position:95% center;background-size:auto 100%;
+ }
 }

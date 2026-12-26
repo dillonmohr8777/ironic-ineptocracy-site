@@ -14,7 +14,7 @@ export default function Home(){
  return <>
  <StructuredData value={graph(website,book,author,faqPage('/',h.faqs.map(([q,a])=>({q,a}))))}/>
  <div className="sequence" id="story">
-   <div className="projection"><Scene kind="film" label="Darnell looks out through the rain. His portrait melts into liquid gold from the jaw up. The gold runs down his cheeks onto a rotating double helix of DNA, and the helix gives way to a bleeding flag." priority/></div>
+   <div className="projection"><Scene kind="film" label="Darnell looks out through the rain. His portrait melts into liquid gold from the jaw up. The gold runs down from his face, twists into two vertical strands of DNA and gives way to a bleeding flag." priority/></div>
    <div className="reel">
    <section className="beat lead" id="darnell">
     <div className="frame">
@@ -26,7 +26,7 @@ export default function Home(){
     </div>
     <a href="#melt" className="continue"><Icon name="right" size={17}/>Go to the melt</a>
    </section>
-   <section className="beat other" id="promise">
+   <section className="beat" id="promise">
     <div className="frame">
      <span className="eyebrow">What they see</span>
      <h2>1600.</h2>
@@ -48,7 +48,7 @@ export default function Home(){
      <p>A country can admire a kid and strip him for parts in the same week. What runs off him is worth something. Ask who gets to keep it.</p>
     </div>
    </section>
-   <section className="beat other" id="anatomy" tabIndex={-1}>
+   <section className="beat" id="anatomy" tabIndex={-1}>
     <div className="frame">
      <span className="eyebrow">Anatomy</span>
      <h2>Anatomy of a{' '}<br/><em>broken capitalist</em>{' '}<br/>society.</h2>
@@ -64,7 +64,7 @@ export default function Home(){
      <Action quiet href="/themes/">What the book is about</Action>
     </div>
    </section>
-   <section className="beat other" id="standard">
+   <section className="beat" id="standard">
     <div className="frame">
      <span className="eyebrow">The bleeding standard</span>
      <h2>One B.{' '}<br/><em>In history.</em></h2>

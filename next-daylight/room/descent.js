@@ -2,7 +2,7 @@ import * as T from 'three';
 import {relief} from './relief';
 import {pour} from './pour';
 import {atmosphere} from './atmosphere';
-import {helix} from './helix';
+import {verticalPose,mix} from './vertical.mjs';
 import {standard} from './standard';
 
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
@@ -29,79 +29,58 @@ function rain(low){
  streaks.renderOrder=8;streaks.frustumCulled=false;
  return streaks;
 }
-// The same time is used for camera, surface simulation and metal transfer.
-// Keep the jaw and both rails in view for two full passages of the story.
-const pace=[[0,0],[.055,.055],[.154,.31],[.235,.465],[.31,.54],[.42,.595],[.49,.64],[.534,.713],[.56,.826],[.60,.976],[.63,1]];
-function along(path,p){
- for(let i=1;i<path.length;i++){
-   const [a,x]=path[i-1],[b,y]=path[i];
-   if(p<=b)return x+(y-x)*(p-a)/(b-a);
- }
- return 1;
-}
-const mix=T.MathUtils.lerp;
-export async function descent(low){
- const group=new T.Group(),person=await relief('darnell-b',{low,melt:true,backdrop:false}),air=atmosphere(),chain=helix(low),cloth=standard(false,low);
- const drops=rain(low),metal=pour(person,chain,low);
- const actor=person.group,dna=chain.group,flag=cloth.group;
- group.add(air.group,actor,dna,flag,drops,metal.group);
+
+// One tracking shot. Keep the sitter, the two streams and the completed
+// molecule in the same local coordinates for both directions of scrolling.
+export async function descent(low,centred=false){
+ const group=new T.Group(),person=await relief('darnell-b',{low,melt:true,backdrop:false});
+ const air=atmosphere(),cloth=standard(false,low),drops=rain(low),metal=pour(person,low);
+ const actor=person.group,flag=cloth.group;
+ group.add(air.group,actor,flag,drops,metal.group);
  const paint=[];
- flag.traverse(o=>{if(o.isMesh&&o.material?.color)paint.push([o.material,o.material.color.clone()])});
+ flag.traverse(o=>{
+  if(o.isMesh&&o.material?.color){
+   o.material.transparent=true;
+   o.renderOrder=-2;
+   paint.push([o.material,o.material.color.clone(),o.material.opacity]);
+  }
+ });
  return {group,close:person.close,update(t,p,x,y,mode,aspect,small,look){
-  const day=mode==='daylight',melt=along(pace,p);
-  const phone=small;
-  const zoom=smooth(.035,.149,p)*(1-smooth(.167,.297,p));
-  const spill=smooth(.158,.338,p),pouring=smooth(.196,.318,p);
-  const finish=smooth(.512,.615,p),turn=smooth(.51,.676,p);
-  const study=smooth(.687,.81,p),last=smooth(.835,.97,p);
-  const side=1-2*zoom-2*turn+2*study-2*last;
-  const anchor=phone?0:6*aspect*.233;
-  const center=anchor*side;
-  const mobileScale=Math.min(1,aspect/.46);
-  const breathe=.5-.5*Math.cos(t*tau/4.57);
-  const stageScale=phone?Math.min(.71,aspect*1.41):Math.min(1.035,aspect*.67);
-  const castScale=phone ? 0.506*mobileScale:Math.min(.91,aspect*.63);
-  const scale=mix(stageScale,castScale,spill)+.003*breathe;
+  const day=mode==='daylight';
+  const frame=verticalPose(p,aspect,small,centred);
+  frame.turn+=.126*Math.sin(.72*t)+.18*x+.52*look+frame.dive*.32*Math.sin(.43*t);
+  const {melt,compact,close,spill,unit,exit}=frame;
   air.update(t,p,x,y,mode);
-  actor.visible=p<.612;
+  const breath=.5-.5*Math.cos(t*tau/4.57);
+  actor.visible=p<.617;
   if(actor.visible){
-    const actorY=phone?mix(.53,1.18,spill):mix(-.417,.265,spill);
-    actor.scale.setScalar(scale*(1+.245*zoom));
-    actor.position.set(center-.08*zoom+.012*Math.sin(.69*t),actorY-.32*zoom+.014*Math.sin(t*1.38),.46*zoom);
-    actor.rotation.set(y*.077+.004*Math.sin(t*.88),.015+.024*Math.sin(t*.64)+x*.128+look*.31-.23*zoom,.018*zoom);
-    person.uniforms.landing.value=mix(-7,phone ? 0.265:-1.01,pouring)+.23*finish;
-    person.update(t,x,y,day,{melt,opacity:1-smooth(.547,.602,p),gild:smooth(.243,.596,p)*.91});
+    actor.scale.setScalar(frame.headScale+.003*breath);
+    actor.position.set(0,frame.headY+.009*Math.sin(t*1.38),.27*close);
+    actor.rotation.set(y*.043+.003*Math.sin(t*.88),.017+.017*Math.sin(t*.64)+x*.092+look*.26-.041*close,0);
+    person.uniforms.landing.value=mix(compact ? -.68 : -3.42,frame.top-.026*unit,smooth(.096,.263,p));
+    person.uniforms.drain.value=frame.sink;
+    person.uniforms.angle.value=frame.turn;
+    person.uniforms.feed.value=smooth(.117,.267,p);
+    person.uniforms.neck.value=frame.top;
+    person.uniforms.unit.value=frame.scale;
+    person.update(t,x,y,day,{melt:Math.min(melt,.791),opacity:1-smooth(.597,.617,p),gild:smooth(.211,.637,p)*.987+.28*smooth(.518,.586,p)});
   }
-  drops.visible=p<.32;drops.material.uniforms.tick.value=t;
-  drops.material.uniforms.a.value=(1-spill)*(day ? 0.18:.47);
-
-  // The helix enters at full width from directly below the sitter. The camera
-  // follows the falling metal down, past the upper strand and into a macro view.
-  dna.visible=p>.172&&p<.974;
-  if(dna.visible){
-    const contact=phone ? 0.485*mobileScale:Math.min(.84,aspect*.565);
-    const macro=phone?Math.min(.93,aspect*1.64):Math.min(1.36,aspect*.88);
-    const radius=mix(contact,macro,turn)*(1+.18*study);
-    dna.scale.setScalar(radius);
-    const bed=phone ? 0.045:-1.56;
-    const base=mix(-4.74,bed,pouring);
-    dna.position.set(center,mix(base,phone ? 0.93:-.28,turn)+.095*Math.sin(t*.47)*turn+.37*study+4.95*last,
-      .37+.5*turn+.54*study-.6*last);
-    // Rotate the entire axis in screen space. Axial spin stays in the inner rig.
-    dna.rotation.set(-.067+y*.093+turn*.14,x*.085+look*.15,-1.375-.053*Math.sin(.48*t)+1.81*turn-.68*study+.64*last);
-    chain.update(t,p);
-  }
-  metal.update(t,p,melt,phone ? 0.69:1);
-
-  const arrival=1-smooth(.016,.156,p);
-  flag.visible=arrival>.001||last>.001;
+  drops.visible=p<.3;drops.material.uniforms.tick.value=t;
+  drops.material.uniforms.a.value=(1-spill)*(day ? .18 : .47);
+  metal.update(t,frame);
+  const arrival=1-smooth(.022,.191,p);
+  flag.visible=arrival>.001||exit>.001;
   if(flag.visible){
-    const s=arrival*(phone?1.15:Math.max(1.85,aspect*1.52))+(phone ? 0.48:Math.min(1.32,aspect*.67))*last;
+    const s=arrival>0 ? (compact?1.15:centred?1.86:Math.max(1.85,aspect*1.48))
+      : (compact ? .48:Math.min(1.32,aspect*.67))*(.57+.43*exit);
     flag.scale.setScalar(s);
-    flag.position.set((phone?0:6*aspect*.39*side)*arrival-anchor*last, (phone ? 0.68:0)+.24*arrival+.061*Math.sin(t*.7)-1.8*(1-last)*(1-arrival),-3.22+3.35*last);
-    flag.rotation.set(.03+y*.28,-.48+.19*last+x*.18+look*.32,.34-.21*last);
-    cloth.update(t,.28+.2*Math.abs(x)+.22*last);
-    for(const [m,color] of paint)m.color.copy(color).multiplyScalar((day ? 0.43:.092)+last*.87);
+    flag.position.set(0,(compact ? .68:0)+.21*arrival+.061*Math.sin(t*.7)-(exit>0 ? 1.8*(1-exit) : 0),-3.22+3.35*exit);
+    flag.rotation.set(.03+y*.28,-.48+.19*exit+x*.18+look*.32,.34-.21*exit);
+    cloth.update(t,.28+.2*Math.abs(x)+.22*exit);
+    for(const [m,color,opacity] of paint){
+      m.color.copy(color).multiplyScalar((day ? .43 : .092)+exit*.87);
+      m.opacity=opacity*(arrival+exit);
+    }
   }
  }};
 }

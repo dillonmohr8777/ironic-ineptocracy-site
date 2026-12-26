@@ -6,11 +6,13 @@ import {standard} from './standard';
 import {relief} from './relief';
 import {descent} from './descent';
 import {helix} from './helix';
+import {opticalAxis} from './vertical.mjs';
 
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
-export async function createRoom(canvas,{kind,headline,low,still,subject='darnell-b',phase=1.32},emit){
+export async function createRoom(canvas,{kind,headline,low,still,centred=false,subject='darnell-b',phase=1.32},emit){
   const portrait=kind==='portrait',film=kind==='film',isHelix=kind==='helix',isFlag=kind==='flag'||kind==='logo';
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:still||(!low&&!film),powerPreference:'low-power',preserveDrawingBuffer:!!still});
+  let lensX;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.1,60);
   const key=new T.DirectionalLight(0xffeddd,2.12),fill=new T.HemisphereLight(0xfff4ea,0xa9b6d2,1.34),rim=new T.DirectionalLight(0xffb78b,3);
   key.position.set(-3.6,5.4,6.5);rim.position.set(4,2,-3);
@@ -24,7 +26,7 @@ export async function createRoom(canvas,{kind,headline,low,still,subject='darnel
     key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.00027;key.shadow.normalBias=.013;
     key.shadow.camera.updateProjectionMatrix();
   }
-  const study=portrait?await relief(subject,{low}):film?await descent(low):isHelix?helix():isFlag?standard(kind==='logo',low):await folder(kind,headline);
+  const study=portrait?await relief(subject,{low}):film?await descent(low,centred):isHelix?helix():isFlag?standard(kind==='logo',low):await folder(kind,headline);
   const {group}=study;
   scene.add(group);
   const releaseLight=studio(group);
@@ -52,7 +54,7 @@ export async function createRoom(canvas,{kind,headline,low,still,subject='darnel
     const s=Math.min(limit/Math.max(w,h),target.dpr,still?3:1.75)*scale;
     const width=Math.max(1,Math.round(w*s)),height=Math.max(1,Math.round(h*s));
     if(canvas.width!==width||canvas.height!==height){
-      renderer.setSize(width,height,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+      renderer.setSize(width,height,false);camera.aspect=w/h;camera.updateProjectionMatrix();lensX=undefined;
     }
     for(const k of Object.keys(pose))pose[k]+=(target[k]-pose[k])*(draws===0||still?1:1-Math.exp(-dt*7));
     const {x,y,progress:p,yaw,zoom}=pose;
@@ -68,14 +70,19 @@ export async function createRoom(canvas,{kind,headline,low,still,subject='darnel
     camera.position.z=frustum/(2*Math.tan(camera.fov*Math.PI/360))*(1-(portrait?.3:.14)*zoom-(kind==='case'?.059*p:0));
     if(film){
       camera.position.z=10;
-      if(camera.fov!==33.398){camera.fov=33.398;camera.updateProjectionMatrix()}
+      const centre=opticalAxis(w<861,centred);
+      if(lensX!==centre){
+        camera.fov=33.398;
+        camera.setViewOffset(w,h,(.5-centre)*w,0,w,h);
+        lensX=centre;
+      }
       study.update(time,p,x,y,mode,camera.aspect,w<861,yaw);
     }else if(portrait){
       group.rotation.set(y*.1,.035*drift+x*.2+yaw*.36,.004*Math.sin(time*.58));
       group.position.y=-.02-.3*zoom+.01*Math.sin(time*1.32);
       study.update(time,x,y,day);
     }else if(isHelix){
-      group.rotation.set(.09+y*.12,x*.21+yaw*.64+time*.11,.31);
+      group.rotation.set(0,x*.21+yaw*.64+time*.11,0);
       study.update(time,p);
     }else if(isFlag){
       group.rotation.set(-.03+y*.15,x*.29+yaw-.16+.056*drift,.055);
