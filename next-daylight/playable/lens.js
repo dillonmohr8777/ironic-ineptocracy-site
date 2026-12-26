@@ -75,13 +75,13 @@ void main(){
  float shade=mix(contact(z,scatter*6.28),1.,smoothstep(.3,3.,iris*abs(z-focus)/max(.001,z)));
  vec3 hdr=depthLens(z,scatter*6.28)*shade;
  vec3 glow=texture2D(halation,coord).rgb;
- hdr+=glow*.105;
+ hdr+=glow*.135;
  // A copper shoulder with cooler reflected sky in shaded areas.
  float y=luma(hdr);
- hdr=mix(vec3(y),hdr,.94);
- hdr*=mix(vec3(.87,.993,1.13),vec3(1.08,1.,.93),smoothstep(.045,.92,y));
+ hdr=mix(vec3(y),hdr,.97);
+ hdr*=mix(vec3(.86,.99,1.14),vec3(1.1,1.01,.92),smoothstep(.04,.88,y));
  vec2 off=coord-.5;
- hdr*=exposure*max(.65,1.02-dot(off,off)*.58);
+ hdr*=exposure*max(.68,1.03-dot(off,off)*.54);
  gl_FragColor=vec4(max(vec3(0.),hdr),1.0);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
