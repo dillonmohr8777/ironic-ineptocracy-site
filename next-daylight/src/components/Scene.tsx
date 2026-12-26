@@ -1,0 +1,149 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {usePaused} from '@/lib/useWorld';
+import {currentMode,observeWorld} from '@/lib/worldMode';
+import {Icon} from './Icon';
+
+type State={active:boolean;mode:string;w:number;h:number;dpr:number;progress:number;x:number;y:number;yaw:number;zoom:number};
+type Engine={set:(state:State)=>void;stop:()=>void};
+type Report={type:string;scale:number;draws:number};
+type Start=(c:HTMLCanvasElement,opts:{kind:string;headline?:string;low:boolean},emit:(r:Report)=>void)=>Promise<Engine>;
+declare global {interface Window {createReadingRoom?: Start}}
+let loading:Promise<Start>|undefined;
+const bundle='/reading-room.js';
+function mainRenderer(){
+ if(!loading)loading=new Promise<Start>((resolve,reject)=>{
+  const script=document.createElement('script');script.src=bundle;
+  script.onload=()=>window.createReadingRoom?resolve(window.createReadingRoom):reject();
+  script.onerror=()=>{loading=undefined;reject()};document.head.appendChild(script)
+ });
+ return loading;
+}
+const records=['Case 017','Darnell Covington','Javon Whitfield'];
+const links=['/book/','/characters/darnell-covington/','/characters/javon-whitfield/'];
+const clamp=(n:number)=>Math.min(1,Math.max(0,n));
+
+export function Scene({kind,label,headline,priority=false}:{kind:string;label:string;headline?:string;priority?:boolean}){
+ const stage=useRef<HTMLDivElement>(null), paused=usePaused();
+ const isFile=kind==='case', isBust=kind==='portrait',film=kind==='film';
+ const [file,select]=useState(0),[rendered,show]=useState(false);
+ const [expanded,expand]=useState(false);
+ const pose=useRef({yaw:0,zoom:0,progress:0});
+ const repaint=useRef(()=>{});
+ const manual=useRef(false);
+ function step(direction:number){
+   manual.current=true;
+   if(isFile){
+     const n=(Math.round(pose.current.progress*2)+direction+3)%3;
+     pose.current.progress=n/2;select(n);
+   }else pose.current.yaw+=direction*(isBust?.58:.19);
+   if(!isFile)pose.current.yaw=Math.max(-1,Math.min(1,pose.current.yaw));
+   repaint.current();
+ }
+ useEffect(()=>{
+  const host=stage.current!;
+  if(paused||document.documentElement.dataset.motion==='paused'||!window.IntersectionObserver||!window.ResizeObserver)return;
+  let disposed=false,worker:Worker|undefined,engine:Engine|undefined,visible=false,started=false,watchdog=0;
+  let canvas:HTMLCanvasElement;
+  let x=0,y=0;
+  const state=():State=>({active:visible&&!document.hidden,w:host.clientWidth,h:host.clientHeight,dpr:Math.max(devicePixelRatio||1,host.clientWidth<500?1.6:1),mode:currentMode(),x,y,...pose.current});
+  function sync(){
+    if(disposed)return;
+    const s=state();
+    host.dataset.active=String(s.active);
+    if(s.active&&!started){started=true;start()}
+    worker?.postMessage(s);engine?.set(s);
+  }
+  repaint.current=sync;
+  function reset(){window.clearTimeout(watchdog);worker?.terminate();worker=undefined;engine?.stop();engine=undefined;canvas?.remove();host.dataset.renderer='poster';show(false)}
+  function fresh(){canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');host.appendChild(canvas)}
+  function frame(r:Report){
+    if(disposed)return;
+    if(r.type==='lost'){if(worker)fallback();else reset();return}
+    window.clearTimeout(watchdog);
+    host.dataset.renderer=worker?'worker':'main';
+    host.dataset.quality=String(r.scale);host.dataset.frames=String(r.draws);show(true)
+  }
+  const low=(navigator.hardwareConcurrency||4)<=4||innerWidth<640||((navigator as Navigator & {deviceMemory?:number}).deviceMemory??8)<=4;
+  const opts={kind,headline,low};
+  async function fallback(){
+    if(disposed)return;
+    reset();fresh();
+    try{
+      const create=await mainRenderer();
+      if(disposed)return;
+      const local=await create(canvas,opts,frame);
+      if(disposed){local.stop();return}
+      engine=local;sync();
+    }catch{if(!disposed)reset()}
+  }
+  function start(){
+    fresh();
+    if(!window.Worker||!canvas.transferControlToOffscreen){fallback();return}
+    try{
+      worker=new Worker(bundle);worker.onmessage=e=>frame(e.data);
+      worker.onerror=e=>{e.preventDefault();fallback()};
+      const off=canvas.transferControlToOffscreen();
+      worker.postMessage({canvas:off,options:opts},[off]);
+      watchdog=window.setTimeout(()=>{if(visible&&!document.hidden&&worker)fallback()},10000);
+    }catch{fallback()}
+  }
+  const path=host.closest<HTMLElement>('.opening');
+  function scroll(){
+    if(!visible)return;
+    if(film){
+      const sequence=host.closest<HTMLElement>('.sequence');
+      if(sequence){
+        const r=sequence.getBoundingClientRect();
+        pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
+        const value=pose.current.progress;sequence.dataset.beat=value<.25?'person':value<.75?'chain':'flag';
+      }
+    }else if(isFile&&path&&!manual.current){
+      const r=path.getBoundingClientRect(),run=r.height-(path.firstElementChild as HTMLElement).offsetHeight;
+      if(run>50){
+       const f=clamp(-r.top/run);
+       const p=.5*clamp((f-.035)/.34)+.5*clamp((f-.55)/.34);
+       pose.current.progress=p;select(Math.round(p*2));
+      }
+    } else if(!isFile) {
+      const r=host.getBoundingClientRect();pose.current.progress=clamp((innerHeight-r.top)/(innerHeight+r.height))
+    }
+    sync()
+  }
+  const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)scroll();else sync()});observer.observe(host);
+  const size=new ResizeObserver(()=>{if(visible)scroll();else sync()});size.observe(host);
+  const off=observeWorld(sync);
+  let down:number|undefined,prev=0;
+  function startDrag(e:PointerEvent){down=prev=e.clientX;host.setPointerCapture(e.pointerId)}
+  function move(e:PointerEvent){
+    const r=host.getBoundingClientRect();
+    if(down!==undefined&&(isBust||film))pose.current.yaw=Math.max(-1,Math.min(1,pose.current.yaw+(e.clientX-prev)*3/r.width));
+    prev=e.clientX;
+    x=clamp((e.clientX-r.left)/r.width)*2-1;y=clamp((e.clientY-r.top)/r.height)*2-1;
+    sync()
+  }
+  function leave(){x=0;y=0;sync()}
+  function up(e:PointerEvent){
+    if(e.type==='pointerup'&&down!==undefined&&isFile&&Math.abs(e.clientX-down)>36)step(e.clientX<down?1:-1);
+    down=undefined;leave()
+  }
+  host.addEventListener('pointerdown',startDrag);host.addEventListener('pointermove',move);host.addEventListener('pointerleave',leave);host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
+  window.addEventListener('scroll',scroll,{passive:true});document.addEventListener('visibilitychange',sync);
+  return ()=>{
+    disposed=true;off();observer.disconnect();size.disconnect();reset();repaint.current=()=>{};
+    host.removeEventListener('pointerdown',startDrag);host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',up);host.removeEventListener('pointercancel',up);
+    window.removeEventListener('scroll',scroll);document.removeEventListener('visibilitychange',sync)
+  }
+ },[paused,kind,headline,isFile,isBust,film]);
+ const controls=isFile||rendered;
+ return <figure className={'exhibit '+kind} data-ready={rendered}>
+  <div className="model" role="img" aria-label={isFile?label+' / '+records[file]:label} ref={stage}>
+   {film?<picture><source media="(max-width:860px)" srcSet="/plates/opening-phone.webp"/><img src="/plates/opening-wide.webp" alt="" fetchPriority="high" draggable={false}/></picture>:<img src={'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt="" fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>}
+  </div>
+  {!film&&<figcaption onKeyDown={e=>{if(controls&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}}>
+   {controls&&<button type="button" aria-label={isFile?'Previous file':'Rotate left'} onClick={()=>step(-1)}><Icon name="left"/></button>}
+   {isFile?<a aria-live="polite" href={links[file]}><span>0{file+1} / 03</span> {records[file]} <Icon name="up" size={14}/></a>:rendered?<button className="closeup" aria-pressed={expanded} onClick={()=>{pose.current.zoom=expanded?0:1;expand(!expanded);repaint.current()}}>{expanded?'Full view':'Closer look'}</button>:<span>Still study</span>}
+   {controls&&<button type="button" aria-label={isFile?'Next file':'Rotate right'} onClick={()=>step(1)}><Icon name="right"/></button>}
+  </figcaption>}
+ </figure>
+}

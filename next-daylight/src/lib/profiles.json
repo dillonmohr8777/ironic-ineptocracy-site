@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Darnell Covington",
+    "role": "The Valedictorian",
+    "slug": "darnell-covington",
+    "where": "East Atlanta",
+    "lead": "Darnell got one B in his life. It was in history.",
+    "about": [
+      "He learned calculus at thirteen. At seventeen he’s valedictorian of a private school where half a percent of the students are Black. He took the SAT the morning after losing his grandmother. He scored 1600.",
+      "He reads Vonnegut. He throws up when he’s nervous. At graduation, he can place every parent in the room except one."
+    ],
+    "line": "Ironic how small our dorm is."
+  },
+  {
+    "name": "Javon Whitfield",
+    "role": "The Quarterback",
+    "slug": "javon-whitfield",
+    "where": "Rosedale, Mississippi",
+    "lead": "Fifty-seven Division I offers. He picked Harvard.",
+    "about": [
+      "The quarterback is six foot five, 242 pounds and valedictorian of his class. He shares three hundred square feet with another valedictorian.",
+      "Javon wants to be Mississippi’s first Black senator since 1881. He has remarkably little faith in the government he wants to join."
+    ],
+    "line": ""
+  },
+  {
+    "name": "Alec Daheim",
+    "role": "The Operative",
+    "slug": "alec-daheim",
+    "where": "Philadelphia",
+    "lead": "A man with thirty-three passports and a weakness for extra innings.",
+    "about": [
+      "Alec finished Yale in three years. He has green eyes, a pilot’s license and a job with the CIA.",
+      "Following a teenager into a Philadelphia bar is easy. Staying focused through the thirteenth inning of a Phillies game proves more difficult."
+    ],
+    "line": ""
+  },
+  {
+    "name": "Dijon Garnier",
+    "role": "The Architect",
+    "slug": "dijon-garnier",
+    "where": "Private holdings",
+    "lead": "The richest man alive is a terrible public speaker.",
+    "about": [
+      "Born in France, Dijon Garnier owns Tecca, NeuroClick and BankIt. Give him an audience and he struggles. Give him a market and he knows exactly where to start.",
+      "He approaches politics the way he approaches a product launch. By the time you can buy it, you’ve already been sold."
+    ],
+    "line": "Any good marketer knows you have to convince the consumer before they buy the product."
+  },
+  {
+    "name": "Ronald McNulty",
+    "role": "The President",
+    "slug": "ronald-mcnulty",
+    "where": "Public office",
+    "lead": "Six bankruptcies. One presidency.",
+    "about": [
+      "Ronald McNulty loves a podium and hates losing. His favorite subject is winning.",
+      "Put him next to a man who could buy the room and watch where the microphones point."
+    ],
+    "line": "He likes winners."
+  },
+  {
+    "name": "Avigail",
+    "role": "The Gatekeeper",
+    "slug": "avigail",
+    "where": "Front desk",
+    "lead": "A hotel clerk with green eyes and the final word on vacancies.",
+    "about": [
+      "Avigail has a desk, a clock and a short answer for anyone expecting an exception.",
+      "For the next six hours, the person behind that counter has all the authority she needs."
+    ],
+    "line": "There are no rooms for the next six hours. Come back later."
+  },
+  {
+    "name": "Dre Cole",
+    "role": "The Prodigy",
+    "slug": "dre-cole",
+    "where": "Cornell",
+    "lead": "Javon’s best friend can find anyone.",
+    "about": [
+      "Dre Cole is a computer science student at Cornell. He’s the hacker Javon wants on the other end of the phone.",
+      "Being good at finding people has a downside. Your friends know exactly who to call."
+    ],
+    "line": "What you need, fool, why are you always bothering me?"
+  }
+]

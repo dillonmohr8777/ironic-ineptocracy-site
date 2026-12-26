@@ -3,10 +3,10 @@ import archive from "./archive.json";
 
 export const { origin, title: site } = archive;
 export const homeTitle = `${site} | The Public Archive`;
-export const summary = "Enter Dillon Mohr’s satirical political thriller through ten subject files, nine dispatches, four cold opens, and the Garnier Dossier.";
+export const summary = "Read lines from Dillon Mohr’s dark political satire, meet two Harvard roommates under observation and open the free Garnier Dossier.";
 export const card = {
-  url: `${origin}/images/social/ineptocracy-og.png`, width: 1200, height: 630,
-  alt: "The Ironic Ineptocracy: The Bleeding Standard on alabaster paper",
+  url: `${origin}/images/social/case-017.png`, width: 1200, height: 630,
+  alt: "The Ironic Ineptocracy: Darnell Covington in the rain",
 };
 export const published = "2026-07-30T12:00:00Z";
 export const modified = "2026-11-27T12:00:00Z";
@@ -20,7 +20,7 @@ export function edition(path: string, title: string, description: string, articl
     alternates: { canonical: url, types: { "application/rss+xml": `${origin}/feed.xml` } },
     openGraph: {
       siteName: site, locale: "en_US", title: full, description, url, images: [card],
-      ...(article ? { type: "article", authors: [archive.author], publishedTime: published, modifiedTime: modified, tags: keywords } : { type: "website" }),
+      ...(article ? { type: "article", authors: [archive.author], tags: keywords } : { type: "website" }),
     },
     twitter: { card: "summary_large_image", title: full, description, images: [card] },
   };
