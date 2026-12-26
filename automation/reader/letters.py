@@ -1,4 +1,4 @@
-"""Delivery for Ironic's requested copies and confirmed letters only. Never imports prospect lists."""
+"""Delivery for Ironic's requested copies, confirmed letters and the author's inquiry alerts only. Never imports prospect lists."""
 import os, json, pathlib, subprocess, re, sys, fcntl, hashlib, datetime
 from desk import desk
 
@@ -47,9 +47,15 @@ def render(row):
     if row['type']=='letter':text+='\n\nUnsubscribe or decline this request\n'+stop
     return {'recipient_email':addr,'subject':subject,'body':text,'is_html':False,'include_signature':False},state
 
+def notice(row):
+    # Alerts the author account about an inquiry. The sender's words are quoted, never run or answered.
+    owner=json.loads((PRIVATE/'identity.json').read_text())['sender'].lower()
+    text='A new '+row['type']+' inquiry arrived on the site.\n\nFrom: '+row['addr']+'\nSource: '+str(row.get('source'))+'\n\n'+row['body']
+    return {'recipient_email':owner,'subject':'New Ironic '+row['type']+' inquiry','body':text,'is_html':False,'include_signature':False},'archived'
+
 def delivery(row):
-    payload,after=render(row)
-    addr=row['addr']
+    payload,after=notice(row) if row['type'] in ('reader','press') else render(row)
+    addr=payload['recipient_email']
     if not permitted(addr):return 'blocked'
     if row['state'] in ('first','second'):
         # Any response or delivery problem pauses the series until manual review.
@@ -85,8 +91,8 @@ def run():
         for row in pending:
             p=PRIVATE/('note-'+row['id']+'.json')
             if not p.exists():p.write_text(json.dumps({k:row[k] for k in ['addr','type','body','stamp']},ensure_ascii=False))
-            if desk('claim',id=row['id'],state='new')['claimed']:desk('finish',id=row['id'],state='archived')
-    send=[r for r in rows if r['type'] in ('file','letter')]
+    # An inquiry is archived only after its alert to the author has a read-back receipt.
+    send=pending+[r for r in rows if r['type'] in ('file','letter')]
     if send:
         sender_ready()
         for row in send:

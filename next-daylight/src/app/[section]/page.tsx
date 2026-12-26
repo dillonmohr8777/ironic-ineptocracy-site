@@ -127,7 +127,7 @@ export default async function Section(p:Params){
    {section==='faq'&&<><h1>Questions, <em>answered.</em></h1><p className="intro">{pages.faq.intro}</p>{pages.faq.groups.map((g,i)=><Questions key={g.h} title={g.h} items={g.items} id={'group-'+(i+1)}/>)}</>}
    {!long&&<><div className="split reverse"><div><Head name={section}/></div>{section==='dossier'?<Scene kind="dossier" priority label="The Garnier Dossier" headline={title}/>:<div className={'still-life '+section}><Plate id={scenes[section]} priority/></div>}</div><Body name={section}/></>}
    {section!=='faq'&&faqs.length>0&&<Questions items={faqs}/>}
-   {section==='press'&&<ReaderForm type="press"/>}{section==='author'&&<ReaderForm type="reader"/>}
+   {(section==='press'||section==='faq')&&<ReaderForm type="press"/>}{section==='author'&&<ReaderForm type="reader"/>}
    {section==='world'&&<Action href="/play/">Play both worlds</Action>}
    {['book','read','dossier'].includes(section)&&<ReaderForm/>}
    <Share/>
