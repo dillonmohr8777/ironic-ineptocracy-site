@@ -12,7 +12,57 @@ const chromed = finish(0xd9d7c8, 0.25, 0.82, 2.36)
 const black = finish(0x14191d, 0.74, 0.1)
 const trim = finish(0x283036, 0.29, 0.52, 2)
 const tire = finish(0x161617, 0.91)
-const white = new T.MeshBasicMaterial({ color: new T.Color(3.45, 2.56, 1.73) })
+const white = new T.MeshBasicMaterial({ color: new T.Color(3.8, 2.9, 2.05) })
+
+function beamMaterial(color, opacity = 0.22) {
+  return new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    side: T.DoubleSide,
+    uniforms: { color: { value: new T.Color(color) }, opacity: { value: opacity } },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vN, vV;
+      void main(){
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.);
+        vN = normalize(normalMatrix * normal);
+        vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 color;
+      uniform float opacity;
+      varying vec2 vUv;
+      varying vec3 vN, vV;
+      void main(){
+        float along = vUv.y;
+        float fade = smoothstep(0.0, 0.16, along) * pow(max(0.0, 1.0 - along), 1.35);
+        float edge = pow(abs(dot(normalize(vN), normalize(vV))), 0.9);
+        gl_FragColor = vec4(color, opacity * fade * edge);
+      }`,
+  })
+}
+function lightPoolMaterial(color, opacity = 0.36) {
+  return new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    uniforms: { color: { value: new T.Color(color) }, opacity: { value: opacity } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `
+      uniform vec3 color;
+      uniform float opacity;
+      varying vec2 vUv;
+      void main(){
+        vec2 q = (vUv - vec2(0.5, 0.06)) * vec2(2.0, 1.08);
+        float r = length(q);
+        float a = smoothstep(1.0, 0.04, r) * smoothstep(0.0, 0.12, vUv.y);
+        gl_FragColor = vec4(color, opacity * a);
+      }`,
+  })
+}
 
 function parts(parent) {
   const byMaterial = new Map()
@@ -165,8 +215,22 @@ export function meridian(color, utility) {
   slab(black, 0, 0.824, -2.266, 1.597, 0.132, 0.119, 0.034)
   slab(body, 0, 0.941, -2.099, 1.769, 0.078, 0.21, 0.032)
   slab(trim, 0, 0.559, 2.26, 1.56, 0.292, 0.101, 0.05)
+  // Rear window frame trim, defroster glass strip, center brake lamp & dual chrome exhausts
+  slab(trim, 0, 1.24, -1.24, 1.38, 0.05, 0.05, 0.015)
+  slab(finish(0xee2412, 0.2, 0.1), 0, 1.39, -0.89, 0.34, 0.028, 0.04, 0.008)
+  const chmsl = new T.Mesh(
+    new T.BoxGeometry(0.32, 0.024, 0.02),
+    new T.MeshBasicMaterial({ color: new T.Color(1.4, 0.08, 0.04) }),
+  )
+  chmsl.position.set(0, 1.39, -0.915)
+  root.add(chmsl)
+  for (const side of sides) {
+    slab(chromed, side * 0.48, 0.33, -2.31, 0.095, 0.055, 0.14, 0.018)
+    slab(finish(0xc62415, 0.25, 0.25), side * 0.72, 0.42, -2.315, 0.18, 0.034, 0.024, 0.006)
+  }
   ground(root, 2.81, 5.36)
   const hubs = []
+  const pivots = []
   for (let s of sides) {
     slab(black, s * 0.838, 1.174, -0.216, 0.045, 0.519, 0.104, 0.017, 0, 0, s * 0.25)
     slab(chromed, s * 0.857, 0.984, -0.247, 0.023, 0.028, 2.53)
@@ -177,10 +241,13 @@ export function meridian(color, utility) {
     for (let k = 0; k < 4; k++) slab(trim, s * 0.447, 0.471 + k * 0.052, 2.321, 0.52, 0.019, 0.035)
     for (let z of [-1.462, 1.417]) {
       ring(black, s * 0.935, 0.391, z, 0.385, 0.042, 1)
+      const steerPivot = new T.Group()
+      steerPivot.position.set(0.9 * s, 0.378, z)
+      root.add(steerPivot)
+      if (z > 0) pivots.push(steerPivot)
       const h = new T.Group(),
         p = parts(h)
-      root.add(h)
-      h.position.set(0.9 * s, 0.378, z)
+      steerPivot.add(h)
       p.drum(tire, 0, 0, 0, 0.373, 0.225, 1)
       p.drum(trim, s * 0.113, 0, 0, 0.261, 0.021, 1)
       p.ring(chromed, s * 0.126, 0, 0, 0.236, 0.012, 1)
@@ -194,8 +261,41 @@ export function meridian(color, utility) {
     }
   }
   flush()
-  root.userData.roll = (d) => {
+  // Optional volumetric headlight cones & rear brake puddle wash (toggled by highway/night scenes)
+  const lightsGroup = new T.Group()
+  lightsGroup.visible = false
+  root.add(lightsGroup)
+  const coneGeo = new T.ConeGeometry(2.75, 16.5, 18, 1, true)
+  coneGeo.translate(0, -8.25, 0)
+  coneGeo.rotateX(-pi / 2)
+  const coneMat = beamMaterial(0xffe9c2, 0.24)
+  const poolGeo = new T.PlaneGeometry(6.8, 22)
+  poolGeo.rotateX(-pi / 2)
+  const poolMat = lightPoolMaterial(0xffe1b4, 0.52)
+  for (const s of sides) {
+    const beam = new T.Mesh(coneGeo, coneMat)
+    beam.position.set(s * 0.58, 0.72, 2.3)
+    beam.rotation.x = 0.055
+    lightsGroup.add(beam)
+  }
+  // PlaneGeometry rotated -pi/2 maps uv.y=0 to +Z (far) and uv.y=1 to -Z (bumper); flip Z via +pi/2 rotation!
+  const roadPool = new T.Mesh(new T.PlaneGeometry(6.8, 22).rotateX(pi / 2), poolMat)
+  roadPool.position.set(0, 0.055, 13.0)
+  lightsGroup.add(roadPool)
+  const tailWashMat = lightPoolMaterial(0xff2a14, 0.34)
+  const tailWash = new T.Mesh(new T.PlaneGeometry(3.4, 4.2).rotateX(-pi / 2), tailWashMat)
+  tailWash.position.set(0, 0.056, -4.1)
+  root.add(tailWash)
+  root.userData.setLights = (beamOn, beamPower = 1, brakeOn = false) => {
+    lightsGroup.visible = !!beamOn
+    coneMat.uniforms.opacity.value = 0.22 * beamPower
+    poolMat.uniforms.opacity.value = 0.44 * beamPower
+    tailWashMat.uniforms.opacity.value = brakeOn ? 0.68 : 0.28
+    chmsl.material.color.setRGB(brakeOn ? 4.8 : 1.35, brakeOn ? 0.24 : 0.07, brakeOn ? 0.1 : 0.03)
+  }
+  root.userData.roll = (d, steer = 0) => {
     for (let h of hubs) h.rotation.x = d / 0.37
+    for (let pv of pivots) pv.rotation.y = -steer * 0.38
   }
   return root
 }
