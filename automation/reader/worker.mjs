@@ -51,6 +51,7 @@ export class ReaderDesk{
   if(action==='finish'&&['held','archived','sent','waiting','first','second','subscribed','uncertain'].includes(state)){
    return json({done:!!this.run("UPDATE inbox SET state=?,stamp=? WHERE id=? AND state='sending' RETURNING id",state,now,id)[0]})
   }
+  if(action==='pending')return json({valid:!!this.run("SELECT id FROM inbox WHERE id=? AND state='sending'",id)[0]})
   if(action==='suppress')return json({stopped:!!this.run("UPDATE inbox SET state='stopped',body='',stamp=? WHERE id=? RETURNING id",now,id)[0]})
   return json({},400)
  }
@@ -58,7 +59,7 @@ export class ReaderDesk{
  if(req.method==='GET')return page(yes?'Confirm your place':'Leave the list',yes?'Get three notes about the book and game, then occasional news from Dillon. You can leave at any time.':'Stop future letters about The Ironic Ineptocracy.',yes?'Send me the letters':'Unsubscribe')
  if(req.method!=='POST'||(await req.formData()).get('intent')!=='yes')return json({},400)
  if(!yes){this.run("UPDATE inbox SET state='stopped',body='',stamp=? WHERE optout=?",now,code);return page('Unsubscribed','No further letters will be sent.')}
- const result=this.run("UPDATE inbox SET state='confirmed',stamp=? WHERE type='letter' AND state IN ('waiting','sending') AND opt=? AND created>? RETURNING id",now,code,now-7*day)
+ const result=this.run("UPDATE inbox SET state='confirmed',stamp=? WHERE type='letter' AND state='waiting' AND opt=? AND created>? RETURNING id",now,code,now-7*day)
  return result.length?page('You’re on the list','The first note is about the moment two students decide to drive south.'):page('This link is no longer active','If you confirmed earlier, your choice is saved.')
  }
  async alarm(){

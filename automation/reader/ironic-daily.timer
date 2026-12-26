@@ -1,0 +1,7 @@
+[Unit]
+Description=Ironic daily audience and publication check
+[Timer]
+OnCalendar=*-*-* 09:40:00 America/New_York
+Persistent=true
+[Install]
+WantedBy=timers.target
