@@ -26,9 +26,9 @@ export function WatchMelt(){
    const run=reel.offsetHeight-(reel.querySelector<HTMLElement>('.projection')?.offsetHeight??innerHeight);
    const destination=reel.getBoundingClientRect().top+scrollY+run*.67;
    function advance(now:number){
-     const t=Math.min(1,Math.max(0,(now-start)/8500));
-     // Slow the camera as the gold reaches the helix, then follow it down.
-     const f=t<.45 ? t : t<.76 ? .45+(t-.45)*.685 : .66235+(t-.76)*1.406875;
+     const t=Math.min(1,Math.max(0,(now-start)/9500));
+     // Follow the descending edge, then glide to a stop on the upright strands.
+     const f=t+t*t*(1-t);
      window.scrollTo({top:from+(destination-from)*f,behavior:'instant'});
      if(t<1)id=requestAnimationFrame(advance);
      else{stop();end?.focus({preventScroll:true})}

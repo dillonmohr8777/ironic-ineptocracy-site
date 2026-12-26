@@ -29,10 +29,10 @@ try{
   const dpr=process.env.ROOM_SUPERSAMPLE==='2'&&code!=='logo'?2:1;
   const data=await page.evaluate(async({code,w,h,phase,x,dpr})=>{
     const canvas=document.createElement('canvas');
-    const kind=/^(opening|melt)-/.test(code)?'film':code.startsWith('case')?'case':code;
+    const kind=code==='helix'||/^(opening|melt)-/.test(code)?'film':code.startsWith('case')?'case':code;
     let ok=false;
-    const room=await window.createReadingRoom(canvas,{kind,still:true,low:false,phase},r=>{ok=r.type==='frame'});
-    room.set({w,h,active:true,dpr,x,progress:code==='case1'?.5:code==='case2'?1:code==='melt-1'?.3:code==='melt-2'?.49:0});
+    const room=await window.createReadingRoom(canvas,{kind,centred:code==='helix',still:true,low:false,phase},r=>{ok=r.type==='frame'});
+    room.set({w,h,active:true,dpr,x,progress:code==='case1'?.5:code==='case2'?1:code==='melt-1' ? .35 : code==='melt-2' ? .48 : code==='helix' ? .67 : 0});
     if(!ok)throw Error('No frame for '+code);
     const result=canvas.toDataURL('image/png').split(',')[1];
     room.stop();canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();

@@ -104,9 +104,6 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
       if(sequence){
         const r=sequence.getBoundingClientRect();
         pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
-        const value=pose.current.progress;
-        const right=(value>.082&&value<.228)||(value>.575&&value<.747)||value>.9;
-        sequence.dataset.beat=right?'chain':'person';
       }
     }else if(isFile&&path&&!manual.current){
       const r=path.getBoundingClientRect(),run=r.height-(path.firstElementChild as HTMLElement).offsetHeight;

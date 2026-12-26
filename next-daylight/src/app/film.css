@@ -35,7 +35,6 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
 .projection{position:sticky;top:0;height:var(--filmHeight);background:radial-gradient(ellipse at 80% 40%,var(--desk),var(--shade) 60%);overflow:clip;z-index:0}
 .projection:before,.projection:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2}
 .projection:before{background:linear-gradient(90deg,var(--shade) 0%,color-mix(in srgb,var(--shade) 80%,transparent) 32%,transparent 64%)}
-.sequence[data-beat=chain] .projection:before{background:linear-gradient(270deg,var(--shade),color-mix(in srgb,var(--shade) 81%,transparent) 27%,transparent 61%)}
 .projection:after{background:linear-gradient(0deg,var(--shade),transparent 21%,transparent 86%,color-mix(in srgb,var(--shade) 54%,transparent))}
 .projection .film,.projection .model{height:100%;width:100%;max-height:none;max-width:none;aspect-ratio:auto;overflow:hidden}
 .projection .model img{object-fit:contain;object-position:96% 100%;height:91%;top:9%;filter:none}
@@ -47,14 +46,11 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
 .beat.lead{width:100%;max-width:none;margin:0}
 .beat.lead .frame{max-width:min(55vw,885px)}
 .beat.lead{min-height:max(100svh,704px)}
-.beat.other{justify-content:flex-end}
-.beat.other .frame{max-width:min(42vw,710px)}
 .beat:last-child{min-height:max(100svh,700px)}
 .beat .eyebrow{font-size:clamp(.75rem,.9vw,1rem);letter-spacing:.23em;gap:19px}
 .beat h1{font-size:clamp(4.7rem,8.95vw,10.9rem);letter-spacing:-.074em;line-height:1.015;margin:.22em 0 .27em;font-weight:440;word-spacing:.044em}
 .beat h1 em{font-weight:410;letter-spacing:-.081em}
 .beat h2{font-size:clamp(3.5rem,6.35vw,8.2rem);line-height:1.035;margin:.3em 0 .4em;letter-spacing:-.067em}
-.beat.other h2{font-size:clamp(3.25rem,5.1vw,6.5rem)}
 .beat h2 em{color:var(--accent);font-weight:420}
 .beat .tag{font-size:clamp(1.46rem,2.11vw,2.52rem);line-height:1.3;letter-spacing:-.042em}
 .beat p:not(.tag),.first .pitch{font-size:clamp(1.07rem,1.32vw,1.45rem);max-width:25em;line-height:1.55;font-weight:400;letter-spacing:.006em;color:var(--body);text-wrap:pretty;margin:1.12em 0 1.75em}
@@ -95,7 +91,6 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
  :root[data-motion=running] .action{transition:transform .3s ease,filter .3s ease}
  :root[data-motion=running] .action:hover{transform:translateY(-2px)}
  :root[data-motion=running] .model canvas{transition:opacity .72s ease-out}
- :root[data-motion=running] .beat:target .frame{animation:raise .45s ease-out}
 }
 @media(max-width:1100px){
  .mast nav{gap:1.35vw;font-size:.85rem}
@@ -108,13 +103,12 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
 @media(max-width:860px){
  :root{--head:70px;--side:6vw}
  .mode select,.menu{font-size:.86rem}
- .projection:before,.sequence[data-beat=chain] .projection:before{background:linear-gradient(0deg,var(--shade) 0%,var(--shade) 29%,color-mix(in srgb,var(--shade) 95%,transparent) 39%,transparent 62%)}
  .projection:after{background:linear-gradient(180deg,color-mix(in srgb,var(--shade) 74%,transparent),transparent 18%)}
  .projection .model img{object-position:center top;top:5%;height:65%}
  .beat,.beat.lead,.beat:last-child{min-height:100svh;padding:47svh var(--side) 7svh;align-items:flex-end}
- .beat .frame,.beat.lead .frame,.beat.other .frame{max-width:100%;width:100%}
+ .beat .frame,.beat.lead .frame{max-width:100%;width:100%}
  .beat h1{font-size:min(15.6vw,11.5svh);line-height:1.03;margin:.2em 0 .23em;letter-spacing:-.067em}
- .beat h2,.beat.other h2{font-size:min(10.3vw,7.6svh)}
+ .beat h2{font-size:min(10.3vw,7.6svh)}
  /* Keep the premise and reading link together on narrow screens. */
  .beat.lead .tag{display:none}
  .beat.lead{padding:38svh var(--side) 4svh}
@@ -180,21 +174,18 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
 .sequence:not(:has(.film[data-ready=true])) .beat:not(.lead):before{
  display:block;content:"";position:absolute;z-index:-1;inset:0;background:var(--paper) url('/plates/flag.webp') no-repeat 96% center / 49% auto;
 }
-.sequence:not(:has(.film[data-ready=true])) .beat.other:before{background-image:url('/plates/helix.webp');background-position:10% center;background-size:36% auto}
 @media(max-width:860px){
  .sequence:not(:has(.film[data-ready=true])) .beat:not(.lead):before{background-position:center 5%;background-size:auto 43%}
 }
 .projection .film picture img{object-fit:cover;object-position:70% center;width:100%;height:100%;top:0}
 :root[data-mode=daylight] .projection .film picture img{mask-image:linear-gradient(90deg,transparent 27%,#000 75%)}
 :root[data-mode=daylight] .projection:before{background:linear-gradient(90deg,var(--shade) 19%,color-mix(in srgb,var(--shade) 92%,transparent) 43%,transparent 65%)}
-:root[data-mode=daylight] .sequence[data-beat=chain] .projection:before{background:linear-gradient(270deg,var(--shade) 19%,color-mix(in srgb,var(--shade) 92%,transparent) 43%,transparent 65%)}
 :root[data-mode=daylight] body:has(.sequence) .mast{background:linear-gradient(to bottom,var(--shade) 28%,color-mix(in srgb,var(--shade) 80%,transparent))}
 :root:not([data-mode=daylight]) .projection:before{background:linear-gradient(90deg,var(--shade),color-mix(in srgb,var(--shade) 89%,transparent) 34%,transparent 65%)}
-:root:not([data-mode=daylight]) .sequence[data-beat=chain] .projection:before{background:linear-gradient(270deg,var(--shade),color-mix(in srgb,var(--shade) 84%,transparent) 34%,transparent 65%)}
 @media(max-width:860px){
  .projection .film picture img{object-position:50% 24%}
  :root[data-mode=daylight] .projection .film picture img{mask-image:linear-gradient(0deg,transparent 20%,#000 80%)}
- :root[data-mode] .sequence .projection:before,:root[data-mode] .sequence[data-beat] .projection:before{background:linear-gradient(0deg,var(--shade) 0%,var(--shade) 31%,color-mix(in srgb,var(--shade) 94%,transparent) 41%,transparent 62%)}
+ :root[data-mode] .sequence .projection:before{background:linear-gradient(0deg,var(--shade) 0%,var(--shade) 31%,color-mix(in srgb,var(--shade) 94%,transparent) 41%,transparent 62%)}
 }
 @media(max-width:860px) and (min-aspect-ratio: .58){
  .projection .film picture img{object-fit:contain;object-position:center top;height:90%}
@@ -224,7 +215,7 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
  .beat.lead .actions{gap:14px}
  .beat.lead .continue{display:none}
  .projection .film picture img{object-position:96% 14%;object-fit:contain;height:100%}
- :root[data-mode] .sequence .projection:before,:root[data-mode] .sequence[data-beat] .projection:before{
+ :root[data-mode] .sequence .projection:before{
   background:linear-gradient(90deg,var(--shade) 48%,color-mix(in srgb,var(--shade) 92%,transparent) 63%,transparent 79%)
  }
 }
