@@ -9,7 +9,7 @@ import {helix} from './helix';
 import {opticalAxis} from './vertical.mjs';
 
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
-export async function createRoom(canvas,{kind,headline,low,still,centred=false,subject='darnell-b',phase=1.32},emit){
+export async function createRoom(canvas,{kind,headline,low,still,centred=false,subject='darnell-b',phase=1.32,steady=false},emit){
   const portrait=kind==='portrait',film=kind==='film',isHelix=kind==='helix',isFlag=kind==='flag'||kind==='logo';
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:still||(!low&&!film),powerPreference:'low-power',preserveDrawingBuffer:!!still});
   let lensX;
@@ -26,7 +26,7 @@ export async function createRoom(canvas,{kind,headline,low,still,centred=false,s
     key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.00027;key.shadow.normalBias=.013;
     key.shadow.camera.updateProjectionMatrix();
   }
-  const study=portrait?await relief(subject,{low}):film?await descent(low,centred):isHelix?helix():isFlag?standard(kind==='logo',low):await folder(kind,headline);
+  const study=portrait?await relief(subject,{low}):film?await descent(low,centred,{still,steady}):isHelix?helix():isFlag?standard(kind==='logo',low):await folder(kind,headline);
   const {group}=study;
   scene.add(group);
   const releaseLight=studio(group);
@@ -46,7 +46,7 @@ export async function createRoom(canvas,{kind,headline,low,still,centred=false,s
     if(!still&&elapsed>0){
       quick=elapsed<42?quick+1:0;
       if(quick>145&&scale<1){scale=Math.min(1,scale+.075);quick=0}
-      slow=elapsed>150?slow+4:elapsed>58?slow+1:Math.max(0,slow-1);
+      slow=elapsed>150?slow+4:elapsed>(film?47:58)?slow+1:Math.max(0,slow-1);
       if(slow>=8&&scale>.56){scale=Math.max(.55,scale*.78);slow=0}
     }
     const {w,h,mode}=target;
@@ -92,7 +92,11 @@ export async function createRoom(canvas,{kind,headline,low,still,centred=false,s
       group.position.set(-.08+.15*p,.02+.044*drift+.14*Math.sin(2*Math.PI*p),0);
       study.update(time,p);
     }
-    renderer.render(scene,camera);draws++;
+    if(film)study.render(renderer,scene,camera,w,h,width,height);
+    else renderer.render(scene,camera);
+    draws++;
+    // The close shot is prepared once the opening is on screen.
+    if(film&&!still&&draws===3)study.prepare(renderer,scene,width,height).catch(()=>{});
     if(draws===1||now-since>1800){since=now;emit({type:'frame',scale,draws,width,height})}
     if(!still)tick=raf(frame);
   }
@@ -101,7 +105,7 @@ export async function createRoom(canvas,{kind,headline,low,still,centred=false,s
     scene.traverse(m=>{m.geometry?.dispose();for(const mat of [m.material].flat()){mat?.map?.dispose();mat?.dispose()}});
     releaseLight();key.shadow.dispose();renderer.dispose();
   }
-  function frame(now){try{draw(now)}catch{stop();emit({type:'lost'})}}
+  function frame(now){try{draw(now)}catch(error){stop();emit({type:'lost',reason:String(error?.message??error).slice(0,200)})}}
   canvas.addEventListener('webglcontextlost',()=>{if(!closed){stop();emit({type:'lost'})}},{once:true});
   return {stop, set(data){
     const active=target.active;

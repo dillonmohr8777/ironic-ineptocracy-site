@@ -2,11 +2,12 @@
 import {useEffect,useRef,useState} from 'react';
 import {usePaused,useWorld} from '@/lib/useWorld';
 import {currentMode,observeWorld} from '@/lib/worldMode';
+import {captions,closeness,surrounded} from '../../room/take.mjs';
 import {Icon} from './Icon';
 
 type State={active:boolean;mode:string;w:number;h:number;dpr:number;progress:number;x:number;y:number;yaw:number;zoom:number};
 type Engine={set:(state:State)=>void;stop:()=>void};
-type Report={type:string;scale:number;draws:number};
+type Report={type:string;scale:number;draws:number;reason?:string};
 type Start=(c:HTMLCanvasElement,opts:{kind:string;headline?:string;subject?:string;low:boolean},emit:(r:Report)=>void)=>Promise<Engine>;
 declare global {interface Window {createReadingRoom?: Start}}
 let loading:Promise<Start>|undefined;
@@ -53,7 +54,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
   if(paused||document.documentElement.dataset.motion==='paused'||!window.IntersectionObserver||!window.ResizeObserver)return;
   let disposed=false,worker:Worker|undefined,engine:Engine|undefined,visible=false,started=false,watchdog=0;
   let canvas:HTMLCanvasElement;
-  let x=0,y=0;
+  let x=0,y=0,shade='';
   const state=():State=>({active:visible&&!document.hidden,w:host.clientWidth,h:host.clientHeight,dpr:Math.max(devicePixelRatio||1,host.clientWidth<500?1.6:1),mode:film&&currentMode()!=='daylight'?'midnight':currentMode(),x,y,...pose.current});
   function sync(){
     if(disposed)return;
@@ -97,13 +98,23 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     }catch{fallback()}
   }
   const path=host.closest<HTMLElement>('.opening');
+  const timed=!!globalThis.CSS?.supports('(animation-timeline:scroll()) and (animation-range:0% 100%)');
   function scroll(){
     if(!visible)return;
     if(film){
       const sequence=host.closest<HTMLElement>('.sequence');
       if(sequence){
         const r=sequence.getBoundingClientRect();
-        pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
+        const p=pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
+        // The shade that keeps the words readable lifts while the lens is close.
+        const near=closeness(p).toFixed(3);
+        if(near!==shade){shade=near;host.closest<HTMLElement>('.projection')?.style.setProperty('--near',near)}
+        const root=document.documentElement.dataset;
+        if(surrounded(p)!==(root.shot==='inside')){if(surrounded(p))root.shot='inside';else delete root.shot}
+        if(!timed){
+         const words=captions(p);
+         sequence.querySelectorAll<HTMLElement>('.close .frame').forEach((f,i)=>{f.style.opacity=words[i].toFixed(2)});
+        }
       }
     }else if(isFile&&path&&!manual.current){
       const r=path.getBoundingClientRect(),run=r.height-(path.firstElementChild as HTMLElement).offsetHeight;
@@ -138,6 +149,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
   window.addEventListener('scroll',scroll,{passive:true});document.addEventListener('visibilitychange',sync);
   return ()=>{
     disposed=true;off();observer.disconnect();size.disconnect();reset();repaint.current=()=>{};
+    if(film)delete document.documentElement.dataset.shot;
     host.removeEventListener('pointerdown',startDrag);host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',up);host.removeEventListener('pointercancel',up);
     window.removeEventListener('scroll',scroll);document.removeEventListener('visibilitychange',sync)
   }

@@ -12,6 +12,7 @@ import "./buildout.css";
 import "./story.css";
 import "./worlds.css";
 import "./editorial-tools.css";
+import "./one-cell.css";
 import { beforePaint } from "@/lib/worldMode";
 
 const rawGsc = (process.env.NEXT_PUBLIC_GSC_VERIFICATION ?? process.env.GSC_VERIFICATION_TOKEN ?? "").trim();

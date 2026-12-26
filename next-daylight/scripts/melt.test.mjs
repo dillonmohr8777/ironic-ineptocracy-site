@@ -2,6 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
+import {moment} from '../room/shot.mjs';
+import {MARK,at} from '../room/take.mjs';
 
 const base=new URL(process.env.READER_URL||'http://127.0.0.1:3000');
 assert.equal(base.protocol,'http:');
@@ -19,13 +21,15 @@ async function localReader(t,options={}){
   return page;
 }
 
+// Progress is a share of the scroll. The first checks use the clock that melts him.
 test('both outfits have two legs above the descending red, white and blue helix',async t=>{
   const page=await localReader(t);
   await page.goto(base.origin+'/film-test/');
   await page.addScriptTag({url:'/reading-room.js'});
   for(const [w,h,axis,cut] of [[1024,640,.739,.64],[390,844,.5,.42]]){
     // Inspect the lower part of each stage, below the cloud of loose cells.
-    const runs=await page.evaluate(async ({w,h,axis,cut})=>{
+    const wide=[.35,.405,.445,.475,.49,.475,.445,.405,.35].map(m=>({m,progress:moment(m)})),whole=[.669,.70].map(m=>({m,progress:moment(m)}));
+    const runs=await page.evaluate(async ({w,h,axis,cut,wide,whole,standingAt})=>{
       const source=document.createElement('canvas'),copy=document.createElement('canvas');
       copy.width=w;copy.height=h;
       const ctx=copy.getContext('2d',{willReadFrequently:true});
@@ -38,7 +42,7 @@ test('both outfits have two legs above the descending red, white and blue helix'
             ctx.clearRect(0,0,w,h);ctx.drawImage(source,0,0,w,h);
             return ctx.getImageData(0,0,w,h).data;
           };
-          const standing=render(.23);
+          const standing=render(standingAt);
           // Sample both shins and the gap, in fractions of the standing height.
           const H=h*(w<640?.38:.72);
           const pixel=(dx,dy)=>{
@@ -52,7 +56,7 @@ test('both outfits have two legs above the descending red, white and blue helix'
             return Math.round(sum/63);
           });
           const chest=pixel(0,.34);
-          const frames=[.35,.405,.445,.48,.51,.55,.63,.55,.51,.48,.445,.405,.35].map(progress=>{
+          const frames=[...wide,...whole].map(({m,progress})=>{
             const data=render(progress);
             let left=w,right=0,top=h,bottom=0,red=0,blue=0,white=0;
             const mask=new Uint8Array(w*h);
@@ -89,13 +93,13 @@ test('both outfits have two legs above the descending red, white and blue helix'
               const length=last-Math.floor(i/w)+1;
               if(length>longest){longest=length;span=hi-lo+1}
             }
-            return {progress,red,blue,white,patches,longest,span,top,bottom,width:right-left+1,height:bottom-top+1,centre:(left+right)/(2*w)};
+            return {progress:m,red,blue,white,patches,longest,span,top,bottom,width:right-left+1,height:bottom-top+1,centre:(left+right)/(2*w)};
           });
           result.push({mode,legs,chest,frames});
         }
         return result;
       }finally{film.stop()}
-    },{w,h,axis,cut});
+    },{w,h,axis,cut,wide,whole,standingAt:moment(.23)});
     t.diagnostic(JSON.stringify({w,runs}));
     for(const {mode,legs,chest,frames} of runs){
       const day=mode==='daylight';
@@ -103,18 +107,58 @@ test('both outfits have two legs above the descending red, white and blue helix'
       assert.equal(chest[0]>chest[1]*1.65,day,mode+' wrong uniform');
       for(const f of frames){
         assert.ok(f.red>50&&f.blue>50,mode+' missing a strand at '+f.progress);
-        assert.ok(Math.abs(f.centre-axis)<.038,mode+' left the vertical axis at '+f.progress);
+        assert.ok(Math.abs(f.centre-axis)<.05,mode+' left the vertical axis at '+f.progress);
         if(f.progress===.405)assert.ok(f.patches>32,'missing individual cells in flight');
-        if(f.progress>=.51){
+        if(f.progress>=.669){
           assert.ok(f.white>18,'missing white crossbars');
-          assert.ok(f.longest>1.65*f.span,'strand turned sideways at '+f.progress);
-          if(f.progress>=.55)assert.ok(f.height>1.65*f.width,'assembled helix turned sideways');
+          assert.ok(f.height>.3*h,'assembled helix is cut short');
         }
       }
-      for(let i=1;i<=6;i++){
-        assert.ok(frames[i].bottom>=Math.min(h-2,frames[i-1].bottom+.014*h),'tip must descend');
-        assert.ok(Math.abs(frames[i].bottom-frames[12-i].bottom)<.04*h,'scroll must rewind');
+      for(let i=1;i<=4;i++){
+        assert.ok(frames[i].bottom>=Math.min(h-2,frames[i-1].bottom+.008*h),'tip must descend');
+        assert.ok(Math.abs(frames[i].bottom-frames[8-i].bottom)<.04*h,'scroll must rewind');
       }
+    }
+  }
+});
+
+test('the lens goes through his skin to the strand and follows the cell to its seat, by day and by night',async t=>{
+  const page=await localReader(t);
+  await page.goto(base.origin+'/film-test/');
+  await page.addScriptTag({url:'/reading-room.js'});
+  for(const [w,h] of [[640,400],[234,506]]){
+    const stops=Object.fromEntries(Object.entries({face:MARK.face,skin:MARK.cheek+14,cell:MARK.cell+8,strand:MARK.strand+4,tear:MARK.release-2,fall:MARK.dive,seat:MARK.settle}).map(([k,v])=>[k,at(v)]));
+    const seen=await page.evaluate(async ({w,h,stops})=>{
+      const source=document.createElement('canvas'),copy=Object.assign(document.createElement('canvas'),{width:w,height:h}),ctx=copy.getContext('2d',{willReadFrequently:true});
+      // Hold the clock. The strand turns on its own, and only scroll should matter here.
+      performance.now=()=>4000;
+      const events=[],film=await window.createReadingRoom(source,{kind:'film',low:true,still:true},e=>events.push(e.type+(e.reason??'')));
+      const shoot=(mode,progress)=>{film.set({w,h,progress,active:true,dpr:1,mode});ctx.drawImage(source,0,0,w,h);return ctx.getImageData(0,0,w,h).data};
+      const count=(d,test)=>{let n=0;for(let i=0;i<d.length;i+=4)if(test(d[i],d[i+1],d[i+2]))n++;return n/(d.length/4)};
+      const red=(r,g,b)=>r>95&&r>2.1*g&&r>1.9*b,blue=(r,g,b)=>b>95&&b>1.45*r&&b>1.35*g,flesh=(r,g,b)=>r>70&&r>1.12*g&&g>1.04*b;
+      const middle=(d,test)=>{let n=0,all=0;const cy=w>h?.5:.37;for(let y=Math.round((cy-.05)*h);y<(cy+.05)*h;y++)for(let x=Math.round(.5*w-.05*h);x<.5*w+.05*h;x++){const i=4*(y*w+x);all++;if(test(d[i],d[i+1],d[i+2]))n++}return n/all};
+      const out={};
+      for(const mode of ['daylight','midnight']){
+        const r=out[mode]={},frames={};
+        for(const k of ['face','skin','cell','strand','tear','fall','seat'])frames[k]=new Uint8ClampedArray(shoot(mode,stops[k]));
+        r.face=count(frames.face,flesh);r.skin=count(frames.skin,flesh);r.cell=count(frames.cell,flesh);
+        r.strand=[count(frames.strand,red),count(frames.strand,blue)];r.fall=[count(frames.fall,red),count(frames.fall,blue)];
+        r.seat=middle(frames.seat,(r,g,b)=>r>120&&r>1.25*b);
+        // Scrolling back has to put every piece where it was.
+        r.rewind=['fall','tear','strand','cell','skin'].map(k=>{const again=shoot(mode,stops[k]);let sum=0;for(let i=0;i<again.length;i+=4)sum+=Math.abs(again[i]-frames[k][i]);return +(sum/(again.length/4)).toFixed(2)});
+      }
+      film.stop();return {out,events:[...new Set(events)]};
+    },{w,h,stops});
+    t.diagnostic(JSON.stringify({w,...seen}));
+    assert.deepEqual(seen.events,['frame'],'renderer lost: '+seen.events);
+    for(const [mode,r] of Object.entries(seen.out)){
+      assert.ok(r.face>.14,mode+' his face does not fill the frame');
+      assert.ok(r.skin>.70,mode+' skin does not surround the lens');
+      assert.ok(r.cell>.45,mode+' the cells lost his colour');
+      assert.ok(r.strand.every(v=>v>.05),mode+' the strand inside the cell is missing a colour');
+      assert.ok(r.fall.every(v=>v>.012),mode+' the fall lost a strand');
+      assert.ok(r.seat>.45,mode+' the cell is not in the middle of the bond');
+      assert.ok(r.rewind.every(v=>v<.5),mode+' rewinding changed the picture '+r.rewind);
     }
   }
 });

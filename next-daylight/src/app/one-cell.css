@@ -1,0 +1,83 @@
+/* One continuous shot: three passages of scroll with a caption that holds still
+   while the lens goes into his skin, through a cell and down the strand.
+   The heights are the same numbers as PASSAGE in room/take.mjs. */
+.projection:before,.projection:after{opacity:calc(1 - var(--near,0))}
+.projection:after{opacity:calc(1 - .72*var(--near,0))}
+.sequence .beat.close{align-items:flex-end;min-height:max(210svh,1352px);padding:var(--head) var(--side) 0}
+.sequence #bond{min-height:max(240svh,1546px)}
+.sequence .beat.close .frame{position:sticky;bottom:10svh;max-width:min(35vw,600px);isolation:isolate}
+.sequence .beat.close h2{font-size:clamp(2.7rem,4.15vw,5.7rem);line-height:1.04;margin:.28em 0 .34em}
+.sequence .beat.close p:not(.tag){font-size:clamp(1.05rem,1.2vw,1.35rem);max-width:25em;margin:0}
+/* Inside him the words are lit against the picture, whatever the hour outside. */
+.sequence :is(#cell,#inside){--text:#fffaf0;--body:#f6eadb;--accent:#ffc78a;--fade:#eadbc8}
+.sequence .beat.close .frame:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;inset:-15svh -13vw -10svh calc(-1*var(--side));
+ background:radial-gradient(ellipse 88% 92% at 12% 74%,var(--dim),transparent 76%);
+}
+.sequence :is(#cell,#inside){--dim:#170b04d9}
+:root[data-mode]:not([data-mode=daylight]) .sequence .close{--dim:#02060fdb}
+.sequence #bond{--dim:color-mix(in srgb,var(--shade) 82%,transparent)}
+.sequence :is(#cell,#inside) .frame{color:var(--text);text-shadow:0 1px 18px #1206009c}
+/* The masthead gives up its bar while the picture is all skin. */
+body:has(.sequence) .mast{transition:background-color .5s ease}
+body:has(.sequence) .mast:before{content:"";position:absolute;inset:0 0 -34px;z-index:-1;pointer-events:none;background:linear-gradient(#140903c9,#14090366 58%,transparent);opacity:0;transition:opacity .5s ease}
+:root[data-shot=inside][data-selection] body:has(.sequence) .mast{background:transparent;--text:#fffaf0;--body:#f6eadb;--fade:#eadbc8;--accent:#ffc78a;--gold:#ffc78a;--rule:#fff3e02e;color:var(--text)}
+:root[data-shot=inside] body:has(.sequence) .mast .tools{color:var(--text)}
+:root[data-shot=inside] body:has(.sequence) .mast:before{opacity:1}
+:root[data-shot=inside][data-mode]:not([data-mode=daylight]) body:has(.sequence) .mast:before{background:linear-gradient(#02060fd9,#02060f70 58%,transparent)}
+
+/* Captions arrive and leave with the part of the shot they belong to. Scene.tsx
+   does the same from captions() in take.mjs where scroll timelines are missing. */
+@supports ((animation-timeline:scroll()) and (animation-range:0% 100%)){
+ @media(prefers-reduced-motion:no-preference){
+  .sequence .beat.close{view-timeline:--shot block}
+  .sequence .beat.close .frame{
+   animation:caption-in linear both,caption-out linear forwards;
+   animation-timeline:--shot;animation-range:var(--in),var(--out);
+  }
+  .sequence #cell{--in:contain 36% contain 54%;--out:contain 92% exit 10%}
+  .sequence #inside{--in:contain 6% contain 26%;--out:contain 92% exit 14%}
+  .sequence #bond{--in:contain 58% contain 74%;--out:exit 8% exit 34%}
+ }
+}
+@keyframes caption-in{from{opacity:0;translate:0 26px}}
+@keyframes caption-out{to{opacity:0;translate:0 -18px}}
+
+@media(max-width:860px){
+ .sequence .beat.close{min-height:200svh;padding:var(--head) var(--side) 0}
+ .sequence #bond{min-height:228svh}
+ .sequence .beat.close .frame{bottom:5svh;max-width:100%}
+ .sequence .beat.close h2{font-size:min(10.4vw,7.2svh)}
+ .sequence .beat.close p:not(.tag){font-size:1.06rem;line-height:1.42}
+ .sequence .beat.close .frame:before{
+  inset:-17svh calc(-1*var(--side)) -6svh;background:linear-gradient(transparent,var(--dim) 46%)
+ }
+}
+@media(min-width:531px) and (max-width:960px) and (max-height:510px){
+ .sequence .beat.close{min-height:201svh;align-items:flex-end;padding:calc(var(--head) + 8px) var(--side) 0}
+ .sequence #bond{min-height:231svh}
+ .sequence .beat.close .frame{width:50%;max-width:22rem;bottom:5svh}
+ .sequence .beat.close .frame:before{display:block;inset:-10svh -12vw -6svh calc(-1*var(--side));background:radial-gradient(ellipse 90% 96% at 10% 76%,var(--dim),transparent 78%)}
+ .sequence .beat.close h2{font-size:min(5.6vw,10svh)}
+ .sequence .beat.close p:not(.tag){font-size:.95rem}
+}
+
+/* Without motion, scripts or a renderer the shot is three stills. */
+.sequence:not(:has(.film[data-ready=true])) .beat.close:before{background:var(--shade)}
+.sequence:has(.film .model[data-renderer=poster]) :is(#cell,#inside,#bond),:root:not([data-mode]) .sequence :is(#cell,#inside,#bond),:root[data-motion=paused] .sequence :is(#cell,#inside,#bond){
+ min-height:max(118svh,760px);align-items:flex-end;padding-bottom:12svh
+}
+.sequence:has(.film .model[data-renderer=poster]) .close .frame,:root:not([data-mode]) .sequence .close .frame,:root[data-motion=paused] .sequence .close .frame{position:relative;bottom:auto}
+.sequence:has(.film .model[data-renderer=poster]) .beat.close:before,:root:not([data-mode]) .sequence .beat.close:before,:root[data-motion=paused] .sequence .beat.close:before{
+ background:var(--shade) var(--still) no-repeat center / cover
+}
+.sequence #cell{--still:url('/plates/cell-1.webp')}
+.sequence #inside{--still:url('/plates/cell-2.webp')}
+.sequence #bond{--still:url('/plates/cell-3.webp')}
+:root[data-mode]:not([data-mode=daylight]) .sequence #cell{--still:url('/plates/cell-1-night.webp')}
+:root[data-mode]:not([data-mode=daylight]) .sequence #inside{--still:url('/plates/cell-2-night.webp')}
+:root[data-mode]:not([data-mode=daylight]) .sequence #bond{--still:url('/plates/cell-3-night.webp')}
+@media(prefers-reduced-motion:reduce){
+ body:has(.sequence) .mast,body:has(.sequence) .mast:before{transition:none}
+ .sequence .beat.close .frame{animation:none!important;opacity:1!important;translate:none!important}
+}
