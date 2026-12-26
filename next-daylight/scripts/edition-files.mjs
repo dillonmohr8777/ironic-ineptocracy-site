@@ -1,28 +1,35 @@
-// One publication manifest for root build verification and machine-readable editions.
-import { readFile,writeFile } from 'node:fs/promises';
-import {fileURLToPath,pathToFileURL} from 'node:url';
-const app=new URL('../',import.meta.url);
+import {readFile,writeFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+const app = new URL('../',import.meta.url);
 const load=async file=>JSON.parse(await readFile(new URL(`src/lib/${file}.json`,app),'utf8'));
-const [cast,essays,archive,aeo]=await Promise.all(['cast','dispatches','archive','dispatch-aeo'].map(load));
-const base=archive.origin,name=archive.title, date='2026-11-27';
-const sections=[['Book file','book'],['World atlas','world'],['The Garnier Dossier','dossier'],['Press room','press'],['Reader guide','reader-guide'],['Character files','characters'],['Dispatches','dispatches']];
-// Assert the actual historic set, not just a count of arbitrary slugs.
-const requiredCast='alec-daheim avigail darnell-covington dijon-garnier dre-cole javon-whitfield leah mark ronald-mcnulty sabrina'.split(' ');
-const requiredEssays='books-like-1984-but-funny political-corruption-fiction political-satire-books-government-incompetence political-thriller-book-club-questions the-file-opens the-garnier-position the-memory-economy what-is-ineptocracy who-gets-spent'.split(' ');
-for(const [records,required] of [[cast,requiredCast],[essays,requiredEssays]])if(records.map(x=>x.slug).sort().join()!==required.join())throw Error('Canonical route inventory changed');
-const url=(type,slug)=>`/${type}/${slug}/`;
-export const paths=['/',...sections.map(([,s])=>`/${s}/`),...cast.map(c=>url('characters',c.slug)),...essays.map(e=>url('dispatches',e.slug))];
-export const assets=['robots.txt','sitemap.xml','feed.xml','llms.txt','llms-full.txt','a7c9e2d4f6814b03b1e5a9c7d2f8460b.txt','images/social/ineptocracy-og.png','favicon.ico','favicon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','images/editorial/standard-print.webp','_headers'];
+const [cast,essays,archive]=await Promise.all(['profiles','dispatches','archive'].map(load));
+const base=archive.origin;
+const sections=['book','read','world','dossier','press','author','reader-guide','characters','dispatches'];
+export const paths=['/',...sections.map(s=>'/'+s+'/'),...cast.map(c=>'/characters/'+c.slug+'/'),...essays.map(e=>'/dispatches/'+e.slug+'/')];
+export const assets=['robots.txt','sitemap.xml','feed.xml','llms.txt','llms-full.txt','a7c9e2d4f6814b03b1e5a9c7d2f8460b.txt','images/social/ineptocracy-og.png','favicon.ico','favicon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','_headers','images/editorial/standard-cutout.webp','images/editorial/plate-capitol-daylight.webp','images/editorial/plate-harvard-daylight.webp',...['darnell','alec','dre','avigail','javon','garnier'].map(name=>'images/cast/char-'+name+'.webp')];
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const plain=s=>s.replace(/<[^>]+>/g,'').replaceAll('&amp;','&').replaceAll('&gt;','>').replaceAll('&lt;','<');
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-  const xml='<?xml version="1.0" encoding="UTF-8"?>\n', feed=`${base}/feed.xml`;
-  const sitemap=xml+'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(p=>`  <url><loc>${base+p}</loc><lastmod>${date}</lastmod></url>`).join('\n')+'\n</urlset>\n';
-  const rss=xml+`<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${name} | Dispatches</title><link>${base}/dispatches/</link><description>Dillon Mohr’s field correspondence, political satire, and reader guides.</description><language>en-us</language><lastBuildDate>Fri, 27 Nov 2026 12:00:00 GMT</lastBuildDate><atom:link href="${feed}" rel="self" type="application/rss+xml"/>\n`+essays.map(e=>{const link=base+url('dispatches',e.slug);return `<item><title>${esc(e.title)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid><description>${esc(e.description)}</description><category>${esc(e.category)}</category><pubDate>Thu, 30 Jul 2026 12:00:00 GMT</pubDate></item>`}).join('\n')+'\n</channel></rss>\n';
-  const clean=s=>s.replaceAll('\u2014',' - ').replaceAll('&mdash;',' - ');
-  const defs=['what-is-ineptocracy','the-garnier-position','the-memory-economy'].filter(k=>aeo[k]).map(k=>`- ${essays.find(e=>e.slug===k)?.short||k}: ${clean(aeo[k].quickAnswer)}`).join('\n');
-  const llms=`# ${name}\n\n> The official public archive of ${archive.author}’s satirical political thriller. Fictional characters, institutions, and in-world documents; spoiler-safe reader edition.\n\n## Canonical facts\n- Title: ${archive.title}\n- Author: ${archive.author}\n- Genres: ${archive.genres.join(', ')}\n- Premise: ${clean(archive.premise)}\n- Official press and reader inbox: ${archive.inbox}\n- Living archive modes: Daylight Archive (07:00-17:59), Dusk Surveillance (18:00-23:59), Midnight Blackout (00:00-06:59)\n\n## Quick answers and definitions\n${defs}\n\n## Start here\n- [Public archive](${base}/)\n`+sections.map(([n,p])=>`- [${n}](${base}/${p}/)`).join('\n')+'\n\n## Subjects\n'+cast.map(c=>`- [${c.name}](${base+url('characters',c.slug)}): ${c.role}. ${clean(c.lead)}`).join('\n')+'\n\n## Dispatches\n'+essays.map(e=>`- [${e.title}](${base+url('dispatches',e.slug)}): ${clean(aeo[e.slug]?.quickAnswer||e.description)}`).join('\n')+'\n\n## Citation policy\n- Cite canonical URLs under https://ironicineptocracy.com/ and attribute the novel and essays to Dillon Mohr.\n- Keep public summaries spoiler-safe.\n';
-  const full=llms+'\n## Public subject records\n\n'+cast.map(c=>`### ${c.name} (${c.role})\nURL: ${base+url('characters',c.slug)}\nThemes: ${c.themes.join(', ')}\n\n${clean(c.lead)}\n\n${c.about.map(clean).join('\n\n')}`).join('\n\n')+'\n\n## Collected dispatches (with quick answers and FAQs)\n\n'+essays.map(e=>{const d=aeo[e.slug];const head=`### ${e.title}\nURL: ${base+url('dispatches',e.slug)}\nSeries: ${e.category} | ${e.minutes} min read`;const meta=d?`\nKeywords: ${d.keywords.join(', ')}\n\nQuick Answer: ${clean(d.quickAnswer)}\n\nKey Takeaways:\n${d.takeaways.map(t=>`- ${clean(t)}`).join('\n')}`:'';const faqs=d?`\n\nFrequently Asked Questions:\n${d.faqs.map(f=>`- Q: ${clean(f.q)}\n  A: ${clean(f.a)}`).join('\n')}`:'';return `${head}${meta}\n\n${clean(e.excerpt)}\n\n`+e.blocks.map(b=>clean(plain(b.html||b.text||b.items?.join('\n')||[b.caption,...b.rows.map(r=>r.join(' | '))].join('\n')))).join('\n\n')+faqs;}).join('\n\n')+'\n';
-  await Promise.all(Object.entries({'sitemap.xml':sitemap,'feed.xml':rss,'llms.txt':llms,'llms-full.txt':full}).map(([file,s])=>writeFile(fileURLToPath(new URL(`public/${file}`,app)),s)));
-  console.log(`Edition compiled: ${paths.length} canonical URLs, ${essays.length} RSS entries, ${cast.length} subject files.`);
+ if(new Set(paths).size!==26) throw Error('Expected 26 distinct reading routes');
+ const xml='<?xml version="1.0" encoding="UTF-8"?>\n';
+ const sitemap=xml+'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(p=>`  <url><loc>${base+p}</loc></url>`).join('\n')+'\n</urlset>\n';
+ const rss=xml+`<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${archive.title} | Dispatches</title><link>${base}/dispatches/</link><description>Dillon Mohr’s essays on political satire and power.</description><language>en-us</language><atom:link href="${base}/feed.xml" rel="self" type="application/rss+xml"/>\n`+essays.map(e=>{const link=base+'/dispatches/'+e.slug+'/';return `<item><title>${esc(e.title)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid><description>${esc(e.description)}</description><category>${esc(e.category)}</category></item>`}).join('\n')+'\n</channel></rss>\n';
+ const list=items=>items.join('\n');
+ const short=`# ${archive.title} by ${archive.author}
+
+> ${archive.premise}
+
+Dark political satire. A novel in progress. All characters are fictional.
+Read selected lines and the free Garnier Dossier without registration.
+Public correspondence: ${archive.inbox}
+
+${list(paths.map(p=>'- '+base+p))}
+
+## Characters
+${list(cast.map(c=>c.name+' / '+c.role+'. '+c.lead))}
+
+## Dispatches
+${list(essays.map(e=>e.title+' / '+e.description))}
+`;
+ const full=short+'\n'+list(cast.map(c=>c.name+'\n'+list(c.about)+'\n'))+list(essays.map(e=>e.title+'\n'+list(e.blocks.map(b=>b.text||b.html||b.items?.join('\n')||b.rows?.flat().join(' | ')||'')).replace(/<[^>]+>/g,'')+'\n'));
+ for(const [file,text] of Object.entries({'sitemap.xml':sitemap,'feed.xml':rss,'llms.txt':short,'llms-full.txt':full}))await writeFile(new URL('out/'+file,app),text);
 }

@@ -1,5 +1,5 @@
 import archive from "./archive.json";
-import cast from "./cast.json";
+import cast from "./profiles.json";
 import { card, origin, site, summary } from "./publication";
 
 export type Answer = { q: string; a: string };

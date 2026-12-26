@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="8" fill="#030303"/>
-  <rect x="8" y="8" width="48" height="48" fill="none" stroke="#d32218" stroke-width="5"/>
-  <rect x="14" y="14" width="36" height="36" fill="none" stroke="#7a0d0a" stroke-width="2"/>
-  <text x="32" y="43" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="32" font-weight="900" fill="#f2f0ea">II</text>
-  <rect x="18" y="47" width="28" height="4" fill="#d32218"/>
+<defs><linearGradient id="r"><stop stop-color="#ff503b"/><stop offset=".55" stop-color="#b52213"/><stop offset="1" stop-color="#ff6449"/></linearGradient>
+<path id="fold" d="M6 14C25 2 36 26 58 10V19C36 34 24 12 6 23Z"/>
+</defs>
+<rect width="64" height="64" rx="11" fill="#151617"/>
+<g fill="url(#r)"><use href="#fold"/><use href="#fold" y="13"/><use href="#fold" y="26"/></g>
+<path fill="#cd321e" d="M39 49Q43 51 41 55A2.5 2.5 0 1 0 46 55Q44 51 48 49Z"/>
 </svg>

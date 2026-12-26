@@ -2,7 +2,7 @@
   "name": "ineptocracy-public-archive",
   "private": true,
   "scripts": {
-    "build": "node scripts/edition-files.mjs && next build && node scripts/finish-export.mjs",
+    "build": "node --test scripts/edition.test.mjs && next build && node scripts/edition-files.mjs && node scripts/finish-export.mjs",
     "dev": "next dev",
     "typecheck": "tsc --noEmit"
   },

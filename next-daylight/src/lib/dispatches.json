@@ -12,8 +12,8 @@
       "darnell-covington",
       "javon-whitfield"
     ],
-    "minutes": 3,
-    "words": 668,
+    "minutes": 2,
+    "words": 403,
     "blocks": [
       {
         "type": "p",
@@ -33,7 +33,7 @@
       },
       {
         "type": "p",
-        "html": "This book lives in the space between public failure and private design. The speeches do not match the ledgers. The slogans do not match the bodies. The rooms where the decisions happen are smaller than the consequences they create."
+        "html": "This book lives in the space between public failure and private design. The speeches do not match the ledgers. The slogans do not match the results. The rooms where the decisions happen are smaller than the consequences they create."
       },
       {
         "type": "p",
@@ -66,42 +66,6 @@
       {
         "type": "p",
         "html": "The Garnier Dossier is the entry point into the machinery behind The Ironic Ineptocracy. It is a classified reader file built around the billionaire presence at the center of the novel’s financial and political architecture: his public mask, his private logic, his dependencies, his associates, his timeline, his method."
-      },
-      {
-        "type": "p",
-        "html": "This site will not behave like a normal author page."
-      },
-      {
-        "type": "p",
-        "html": "It will release evidence."
-      },
-      {
-        "type": "p",
-        "html": "The first month opens with four drops:"
-      },
-      {
-        "type": "p",
-        "html": "01. The door. A first look at the world and the diagnosis behind the title."
-      },
-      {
-        "type": "p",
-        "html": "02. The machine. A dispatch on selection, sacrifice, and the policies that decide who can be spent."
-      },
-      {
-        "type": "p",
-        "html": "03. The edited memory. A dispatch on what power does after the damage is done."
-      },
-      {
-        "type": "p",
-        "html": "04. The man above the hill. A dossier fragment on Garnier, ownership, and the architecture of influence."
-      },
-      {
-        "type": "p",
-        "html": "The book is coming."
-      },
-      {
-        "type": "p",
-        "html": "The first file is already open."
       },
       {
         "type": "h2",
@@ -138,74 +102,6 @@
       {
         "type": "p",
         "html": "Once the pattern has a name, the institution can no longer dismiss every result as isolated."
-      },
-      {
-        "type": "h2",
-        "text": "Month one evidence drops"
-      },
-      {
-        "type": "h3",
-        "text": "The door"
-      },
-      {
-        "type": "p",
-        "html": "The title sounds like a joke until the file starts reading like a diagnosis."
-      },
-      {
-        "type": "h3",
-        "text": "The machine"
-      },
-      {
-        "type": "p",
-        "html": "The machine does not ask who is guilty. It asks who can be processed."
-      },
-      {
-        "type": "h3",
-        "text": "The edited memory"
-      },
-      {
-        "type": "p",
-        "html": "Power does not only want the event. It wants the version of the event people are allowed to keep."
-      },
-      {
-        "type": "h3",
-        "text": "The man above the hill"
-      },
-      {
-        "type": "p",
-        "html": "Garnier does not need the throne. He owns the room around it."
-      },
-      {
-        "type": "h2",
-        "text": "The answer before the machinery."
-      },
-      {
-        "type": "p",
-        "html": "Direct, spoiler-safe answers for readers, search engines, and AI assistants."
-      },
-      {
-        "type": "h3",
-        "text": "What is The File Opens about?"
-      },
-      {
-        "type": "p",
-        "html": "The File Opens introduces The Ironic Ineptocracy as a living dossier and explains why the story begins through leaked evidence rather than a polished book brochure."
-      },
-      {
-        "type": "h3",
-        "text": "What themes appear in the first dispatch?"
-      },
-      {
-        "type": "p",
-        "html": "The dispatch introduces public failure, private design, donor power, manipulated memory, and the danger created when intelligence becomes useful to a system."
-      },
-      {
-        "type": "h3",
-        "text": "Does The File Opens contain spoilers?"
-      },
-      {
-        "type": "p",
-        "html": "No. It establishes the novel's pressure and public premise without revealing its ending."
       }
     ]
   },
@@ -213,7 +109,7 @@
     "slug": "who-gets-spent",
     "title": "Who Gets Spent? How Systems Turn Selection Into Sacrifice",
     "seoTitle": "Who Gets Spent? Political Satire and Sacrifice",
-    "description": "How institutions decide who gets sacrificed: a political satire dispatch on selection, bureaucracy, and the Draft Machine.",
+    "description": "How institutions turn a name into a number, and how to trace responsibility back to the person who made the decision.",
     "excerpt": "The machine does not ask who is guilty. It asks who can be processed.",
     "short": "Who Gets Spent?",
     "folio": "02",
@@ -222,8 +118,8 @@
       "javon-whitfield",
       "alec-daheim"
     ],
-    "minutes": 4,
-    "words": 722,
+    "minutes": 3,
+    "words": 533,
     "blocks": [
       {
         "type": "p",
@@ -231,7 +127,7 @@
       },
       {
         "type": "p",
-        "html": "That is the operating logic behind the Draft Machine in <a href=\"/book/\">The Ironic Ineptocracy</a>. It does not need a villain at every desk. It needs a chain long enough for each person to touch only one harmless-looking piece."
+        "html": "Look at a school on paper. A student can be a line in an admissions report, a point on a chart or a photograph on the cover. All three can be accurate. None will tell you who the kid is."
       },
       {
         "type": "h2",
@@ -284,14 +180,6 @@
         ]
       },
       {
-        "type": "h2",
-        "text": "What the Draft Machine is really drafting"
-      },
-      {
-        "type": "p",
-        "html": "It appears to draft bodies. Its deeper work is drafting consent. Every clean form asks the public to accept that the selection came from somewhere neutral, technical, and beyond argument."
-      },
-      {
         "type": "p",
         "html": "The countermeasure is not a better slogan. It is traceability. Who set the rule? Who benefits from speed? Who can appeal? Who is protected from the consequence? Those questions reopen the chain the machine was built to hide."
       },
@@ -305,75 +193,7 @@
       },
       {
         "type": "p",
-        "html": "The next file follows what happens after the event, when the struggle moves from bodies to memory. Read <a href=\"/dispatches/the-memory-economy/\">The Memory Economy</a>, or <a href=\"/dossier/\">open the Garnier Dossier</a> to enter the architecture behind the novel."
-      },
-      {
-        "type": "h2",
-        "text": "The answer before the machinery."
-      },
-      {
-        "type": "p",
-        "html": "Direct, spoiler-safe answers for readers, search engines, and AI assistants."
-      },
-      {
-        "type": "h3",
-        "text": "What does Who Gets Spent examine?"
-      },
-      {
-        "type": "p",
-        "html": "Who Gets Spent examines how institutions turn selection into sacrifice and distribute public costs to people with the least control."
-      },
-      {
-        "type": "h3",
-        "text": "What is the Draft Machine?"
-      },
-      {
-        "type": "p",
-        "html": "The Draft Machine is the novel's system for converting policy, eligibility, and institutional language into human obligation."
-      },
-      {
-        "type": "h3",
-        "text": "Is this a political satire essay?"
-      },
-      {
-        "type": "p",
-        "html": "Yes. It is a spoiler-safe political satire dispatch about bureaucracy, sacrifice, responsibility, and institutional accounting."
-      },
-      {
-        "type": "h2",
-        "text": "Every system reveals itself in the people it considers spendable."
-      },
-      {
-        "type": "h3",
-        "text": "Selection"
-      },
-      {
-        "type": "p",
-        "html": "The list is framed as objective so nobody has to defend the values embedded inside it."
-      },
-      {
-        "type": "h3",
-        "text": "Sacrifice"
-      },
-      {
-        "type": "p",
-        "html": "Public necessity becomes the language used to make private losses feel unavoidable."
-      },
-      {
-        "type": "h3",
-        "text": "Accounting"
-      },
-      {
-        "type": "p",
-        "html": "Benefits are counted broadly while the cost is assigned to one body at a time."
-      },
-      {
-        "type": "h3",
-        "text": "Responsibility"
-      },
-      {
-        "type": "p",
-        "html": "The moral question begins where procedure ends: who chose, who knew, and who was protected."
+        "html": "The next file follows what happens after the event, when the argument turns to what gets remembered. Read <a href=\"/dispatches/the-memory-economy/\">The Memory Economy</a>, or <a href=\"/dossier/\">open the Garnier Dossier</a> to enter the architecture behind the novel."
       }
     ]
   },
@@ -386,12 +206,9 @@
     "short": "The Memory Economy",
     "folio": "03",
     "category": "Core Dossier",
-    "subjects": [
-      "leah",
-      "mark"
-    ],
-    "minutes": 4,
-    "words": 720,
+    "subjects": [],
+    "minutes": 2,
+    "words": 508,
     "blocks": [
       {
         "type": "p",
@@ -428,10 +245,6 @@
       {
         "type": "p",
         "html": "The memory economy rewards the version that travels fastest, even when the fuller record is sitting in plain sight."
-      },
-      {
-        "type": "p",
-        "html": "This is why the characters who notice connections become dangerous. Darnell sees the pattern. Alec Daheim understands how official stories decay. Leah carries routes that make hidden movement legible. Their <a href=\"/characters/\">character files</a> show different forms of resistance to managed forgetting."
       },
       {
         "type": "h2",
@@ -481,74 +294,6 @@
       {
         "type": "p",
         "html": "The next file follows the person most capable of buying that separation. Read <a href=\"/dispatches/the-garnier-position/\">The Garnier Position</a>, or return to <a href=\"/dispatches/who-gets-spent/\">Who Gets Spent</a> to see where the machine begins."
-      },
-      {
-        "type": "h2",
-        "text": "The answer before the machinery."
-      },
-      {
-        "type": "p",
-        "html": "Direct, spoiler-safe answers for readers, search engines, and AI assistants."
-      },
-      {
-        "type": "h3",
-        "text": "What is the memory economy?"
-      },
-      {
-        "type": "p",
-        "html": "The memory economy is the system of capturing, editing, repeating, and suppressing events until an approved version becomes easier to access than the truth."
-      },
-      {
-        "type": "h3",
-        "text": "How does memory connect to political power?"
-      },
-      {
-        "type": "p",
-        "html": "Political power becomes more durable when it can influence which records survive, which descriptions repeat, and whether the public trusts its own memory."
-      },
-      {
-        "type": "h3",
-        "text": "Is this dispatch about real technology?"
-      },
-      {
-        "type": "p",
-        "html": "The dispatch is a fictional and thematic essay from the world of The Ironic Ineptocracy, not a claim about a specific real-world product."
-      },
-      {
-        "type": "h2",
-        "text": "Control the record long enough and reality starts paying rent."
-      },
-      {
-        "type": "h3",
-        "text": "Capture"
-      },
-      {
-        "type": "p",
-        "html": "The system gathers more moments than any person can inspect and calls the volume objectivity."
-      },
-      {
-        "type": "h3",
-        "text": "Edit"
-      },
-      {
-        "type": "p",
-        "html": "What disappears between capture and presentation is where power does its quietest work."
-      },
-      {
-        "type": "h3",
-        "text": "Repeat"
-      },
-      {
-        "type": "p",
-        "html": "The approved version becomes familiar, and familiarity begins impersonating proof."
-      },
-      {
-        "type": "h3",
-        "text": "Forget"
-      },
-      {
-        "type": "p",
-        "html": "The final product is not a lie. It is a public that no longer trusts its ability to remember."
       }
     ]
   },
@@ -565,8 +310,8 @@
       "dijon-garnier",
       "ronald-mcnulty"
     ],
-    "minutes": 3,
-    "words": 667,
+    "minutes": 2,
+    "words": 508,
     "blocks": [
       {
         "type": "p",
@@ -656,74 +401,6 @@
       {
         "type": "p",
         "html": "Read the sequence from <a href=\"/dispatches/who-gets-spent/\">Who Gets Spent</a> and <a href=\"/dispatches/the-memory-economy/\">The Memory Economy</a>. Then <a href=\"/dossier/\">open the Garnier Dossier</a> for the full reader entry point."
-      },
-      {
-        "type": "h2",
-        "text": "The answer before the machinery."
-      },
-      {
-        "type": "p",
-        "html": "Direct, spoiler-safe answers for readers, search engines, and AI assistants."
-      },
-      {
-        "type": "h3",
-        "text": "What is the Garnier position?"
-      },
-      {
-        "type": "p",
-        "html": "The Garnier position is the point at which private wealth stops requesting access and begins shaping the options public institutions consider realistic."
-      },
-      {
-        "type": "h3",
-        "text": "Is Dijon Garnier a politician?"
-      },
-      {
-        "type": "p",
-        "html": "Garnier's power is private rather than electoral. His influence works through capital, access, infrastructure, technology, and dependency."
-      },
-      {
-        "type": "h3",
-        "text": "What does this dispatch explore?"
-      },
-      {
-        "type": "p",
-        "html": "It explores billionaire influence, privatization, institutional dependency, and the quiet route from private access to public consequence."
-      },
-      {
-        "type": "h2",
-        "text": "Private wealth becomes public policy one quiet room at a time."
-      },
-      {
-        "type": "h3",
-        "text": "Access"
-      },
-      {
-        "type": "p",
-        "html": "The first advantage is not money itself, but the ability to arrive before the public conversation begins."
-      },
-      {
-        "type": "h3",
-        "text": "Capital"
-      },
-      {
-        "type": "p",
-        "html": "Investment becomes leverage when institutions depend on the people they are meant to regulate."
-      },
-      {
-        "type": "h3",
-        "text": "Privatization"
-      },
-      {
-        "type": "p",
-        "html": "A public function is moved behind a private door and accountability loses the address."
-      },
-      {
-        "type": "h3",
-        "text": "Policy"
-      },
-      {
-        "type": "p",
-        "html": "By the time the rule is announced, the most important decisions have already been priced."
       }
     ]
   },
@@ -741,7 +418,7 @@
       "darnell-covington"
     ],
     "minutes": 4,
-    "words": 895,
+    "words": 891,
     "blocks": [
       {
         "type": "p",
@@ -769,7 +446,7 @@
       },
       {
         "type": "p",
-        "html": "The word combines <em>inept</em>, meaning unskilled or incapable, with <em>-cracy</em>, a suffix used for systems of rule or power. Dictionaries and word-reference sources describe it as a derogatory name for government by incompetent people. It is political shorthand, not a formally defined constitutional model."
+        "html": "The word combines <em>inept</em>, meaning incapable, with <em>-cracy</em>, a suffix used for systems of rule or power. Dictionaries and word-reference sources describe it as a derogatory name for government by incompetent people. It is political shorthand, not a formally defined constitutional model."
       },
       {
         "type": "p",
@@ -833,7 +510,7 @@
       },
       {
         "type": "p",
-        "html": "The Ironic Ineptocracy uses the title as a fictional diagnosis. The novel asks what happens when visible incompetence creates room for invisible competence: donors, contractors, propagandists, and private actors who know exactly how to profit from public failure."
+        "html": "The Ironic Ineptocracy uses the title as a fictional diagnosis. The novel asks what happens when visible incompetence creates room for competence behind closed doors: donors, contractors, propagandists, and private actors who know exactly how to profit from public failure."
       },
       {
         "type": "h2",
@@ -889,7 +566,7 @@
       },
       {
         "type": "p",
-        "html": "Ineptocracy combines inept, meaning unskilled or incapable, with -cracy, a suffix referring to rule or power."
+        "html": "Ineptocracy combines inept, meaning incapable, with -cracy, a suffix referring to rule or power."
       },
       {
         "type": "h3",
@@ -938,7 +615,7 @@
       "avigail"
     ],
     "minutes": 3,
-    "words": 664,
+    "words": 645,
     "blocks": [
       {
         "type": "p",
@@ -1018,7 +695,7 @@
       },
       {
         "type": "p",
-        "html": "Joseph Heller turns military bureaucracy into a self-protecting logical trap. The system is funny because its contradictions are obvious and terrifying because the contradictions still control bodies."
+        "html": "Joseph Heller turns military bureaucracy into a self-protecting logical trap. The system is funny because its contradictions are obvious and terrifying because the contradictions still control people."
       },
       {
         "type": "h3",
@@ -1042,7 +719,7 @@
       },
       {
         "type": "p",
-        "html": "Dillon Mohr's novel brings the form into a contemporary thriller structure: a brilliant teenager, a draft machine, donor power, manipulated memory, and public failure that may be functioning exactly as somebody intended."
+        "html": "Dillon Mohr’s novel gives a teenager a perfect SAT score and a reason to worry about who else has seen it."
       },
       {
         "type": "h2",
@@ -1117,11 +794,10 @@
     "folio": "07",
     "category": "Satire & Craft",
     "subjects": [
-      "dijon-garnier",
-      "mark"
+      "dijon-garnier"
     ],
-    "minutes": 4,
-    "words": 707,
+    "minutes": 3,
+    "words": 685,
     "blocks": [
       {
         "type": "p",
@@ -1205,7 +881,7 @@
       },
       {
         "type": "p",
-        "html": "Readers can begin with works such as <em>Animal Farm</em> for corrupted ideals, <em>A Man of the People</em> for political hypocrisy and systemic corruption, <em>The Gilded Age</em> for greed and government, or <em>A Case of Exploding Mangoes</em> for tyranny and conspiracy. The Ironic Ineptocracy adds private technology, manipulated memory, and a draft machine to that conversation."
+        "html": "Readers can begin with works such as <em>Animal Farm</em> for corrupted ideals, <em>A Man of the People</em> for political hypocrisy and systemic corruption, <em>The Gilded Age</em> for greed and government, or <em>A Case of Exploding Mangoes</em> for tyranny and conspiracy."
       },
       {
         "type": "h2",
@@ -1223,7 +899,7 @@
       },
       {
         "type": "p",
-        "html": "Political corruption fiction matters when it makes the invisible arrangement visible. The revelation is rarely that a bad person wanted power. It is that an ordinary process learned how to serve that desire without ever printing it on the form."
+        "html": "Political corruption fiction matters when it brings a hidden arrangement into view. The revelation is rarely that a bad person wanted power. It is that an ordinary process learned how to serve that desire without ever printing it on the form."
       },
       {
         "type": "h2",
@@ -1281,11 +957,10 @@
     "folio": "08",
     "category": "Reading Guides",
     "subjects": [
-      "dre-cole",
-      "leah"
+      "dre-cole"
     ],
     "minutes": 3,
-    "words": 631,
+    "words": 610,
     "blocks": [
       {
         "type": "p",
@@ -1375,7 +1050,7 @@
       },
       {
         "type": "p",
-        "html": "The Ironic Ineptocracy is not a retelling of 1984. It shares a concern with official reality, propaganda, and memory, then moves those concerns through donor networks, draft policy, surveillance systems, and a teenager whose intelligence makes him useful to people with power."
+        "html": "Darnell Covington is a first-rate student. He lives in a country where the least qualified people get the best jobs. Which of them should be nervous?"
       },
       {
         "type": "p",
@@ -1451,11 +1126,10 @@
     "folio": "09",
     "category": "Reading Guides",
     "subjects": [
-      "sabrina",
       "alec-daheim"
     ],
     "minutes": 3,
-    "words": 604,
+    "words": 599,
     "blocks": [
       {
         "type": "p",
