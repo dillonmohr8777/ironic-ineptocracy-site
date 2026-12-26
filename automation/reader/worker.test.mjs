@@ -32,3 +32,24 @@ test('letters require explicit consent and inbox action, held messages and repla
  assert.equal((await call('/request',{...join,type:'press',message:'Interview request'})).status,202)
  assert.equal((await rows()).length,2);assert.ok((await rows()).every(r=>r.type!=='letter'))
 })
+test('a follow-up inquiry is either stored or reported as not accepted',async()=>{
+ const db=new DatabaseSync(':memory:')
+ const desk=new ReaderDesk({storage:{sql:{exec:(stmt,...a)=>({toArray:()=>db.prepare(stmt).all(...a)})},getAlarm:async()=>1}})
+ const env={DESK_KEY:crypto.randomUUID(),DESK:{idFromName:()=>1,get:()=>desk}}
+ const call=(path,body,headers={})=>worker.fetch(new Request('https://site.example'+path,{method:'POST',headers:{origin:'https://ironicineptocracy.com','content-length':'144','content-type':'application/json',...headers},body:JSON.stringify(body)}),env)
+ const admin=async(action,id,state)=>(await call('/desk',{action,id,state},{authorization:'Bearer '+env.DESK_KEY})).json()
+ const send=message=>call('/request',{type:'press',email:'press@example.invalid',message})
+ const rows=async()=>(await admin('queue')).rows
+ assert.equal((await send('First message')).status,202)
+ const early=await send('Second message')
+ assert.equal(early.status,409);assert.equal((await early.json()).accepted,false)
+ let [r]=await rows();assert.equal(r.body,'First message')
+ await admin('claim',r.id,'new')
+ assert.equal((await send('Second message')).status,409)
+ for(const state of ['held','uncertain']){
+  await admin('finish',r.id,state)
+  assert.equal((await send('After '+state)).status,202)
+  ;[r]=await rows();assert.equal(r.body,'After '+state)
+  await admin('claim',r.id,'new')
+ }
+})

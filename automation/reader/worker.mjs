@@ -36,9 +36,12 @@ export class ReaderDesk{
   const count=this.run('INSERT INTO rate VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n',hash)[0].n
   if(count>10)return json({accepted:false},429)
   // Messages may recur, a stopped reader never silently re-enters.
-  if(!['letter','file'].includes(type))this.run("DELETE FROM inbox WHERE addr=? AND type=? AND state='archived'",email,type)
-  this.run("INSERT OR IGNORE INTO inbox VALUES(?,?,?,?,?,'new',?,?,?,?)",random(),type,email,['letter','file'].includes(type)?'':note,source,now,now,random(),random())
+  // letters.py saves an inquiry's text locally before claiming it, so held and uncertain rows can make way.
+  if(!['letter','file'].includes(type))this.run("DELETE FROM inbox WHERE addr=? AND type=? AND state IN ('archived','held','uncertain')",email,type)
+  const added=this.run("INSERT OR IGNORE INTO inbox VALUES(?,?,?,?,?,'new',?,?,?,?) RETURNING id",random(),type,email,['letter','file'].includes(type)?'':note,source,now,now,random(),random())
   if(!(await this.store.getAlarm()))await this.store.setAlarm(now+day)
+  // An inquiry that was not stored is never reported as received.
+  if(!added.length&&!['letter','file'].includes(type))return json({accepted:false},409)
   return json({accepted:true},202)
  }
  if(path==='/desk'){
