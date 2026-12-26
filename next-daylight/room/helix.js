@@ -36,7 +36,7 @@ function strandAngle(s, strand) {
   return strand === 0 ? aA : aA - GROOVE_OFFSET;
 }
 
-function strandPoint(s, strand, out) {
+export function strandPoint(s, strand, out) {
   const a = strandAngle(s, strand);
   const r = radiusEnvelope(s);
   return out.set(r * cos(a), (s - 0.5) * SPAN_Y, r * sin(a));
@@ -669,12 +669,12 @@ export function helix(lite = false) {
   // -------------------------------------------------------------------------
   // 1. Primary Satin Filament Ribbons & Companion Filigree Wires
   // -------------------------------------------------------------------------
-  const ribbonA = new T.Mesh(buildRibbonGeometry(0, 0.084, 0.028, 0.44), mats.ribbonGoldMat);
+  const ribbonA = new T.Mesh(buildRibbonGeometry(0, 0.114, 0.052, 0.44), mats.ribbonGoldMat);
   ribbonA.name = 'Champagne Satin Ribbon';
   ribbonA.castShadow = ribbonA.receiveShadow = true;
   rig.add(ribbonA);
 
-  const ribbonB = new T.Mesh(buildRibbonGeometry(1, 0.082, 0.027, 0.44), mats.ribbonSilverMat);
+  const ribbonB = new T.Mesh(buildRibbonGeometry(1, 0.112, 0.05, 0.44), mats.ribbonSilverMat);
   ribbonB.name = 'Silver Satin Ribbon';
   ribbonB.castShadow = ribbonB.receiveShadow = true;
   rig.add(ribbonB);
@@ -832,7 +832,7 @@ export function helix(lite = false) {
           mid: mid.clone().addScaledVector(dir, side * segCenter),
           dir,
           len: segLen,
-          rad: 0.0135,
+          rad: 0.046,
         });
         // Twin turned-gold socket clasps gripping the coin's outer milled rim
         claspSpecs.push({
@@ -897,7 +897,7 @@ export function helix(lite = false) {
         mid,
         dir,
         len: fullLen - 0.16,
-        rad: 0.013,
+        rad: 0.048,
       });
 
       // 4 graduated translucent glass beads + sleek turned-gold center seed spacer
@@ -1075,5 +1075,5 @@ export function helix(lite = false) {
 
   update(0, 0);
 
-  return { group, update };
+  return { group, rig, update };
 }

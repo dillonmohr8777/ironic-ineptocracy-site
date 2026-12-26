@@ -1,4 +1,5 @@
 import {Icon} from "@/components/Icon";
+import {WatchMelt} from '@/components/WatchMelt';
 import {Scene} from '@/components/Scene';
 import {Depth} from '@/components/Depth';
 import {Action,Articles,Rule} from '@/components/Publication';
@@ -13,7 +14,7 @@ export default function Home(){
  return <>
  <StructuredData value={graph(website,book,author,faqPage('/',h.faqs.map(([q,a])=>({q,a}))))}/>
  <div className="sequence" id="story">
-   <div className="projection"><Scene kind="film" label="Darnell looks out through the rain. His portrait melts into liquid gold from the jaw up. The gold rises into a helix, and the helix gives way to a bleeding flag." priority/></div>
+   <div className="projection"><Scene kind="film" label="Darnell looks out through the rain. His portrait melts into liquid gold from the jaw up. The gold runs down his cheeks onto a rotating double helix of DNA, and the helix gives way to a bleeding flag." priority/></div>
    <div className="reel">
    <section className="beat lead" id="darnell">
     <div className="frame">
@@ -21,11 +22,11 @@ export default function Home(){
      <h1>The <em>Ironic</em>{' '}<br/>Ineptocracy</h1>
      <p className="tag">Failure isn’t an accident. It’s policy.</p>
      <p className="pitch">Darnell Covington scored a perfect 1600. Harvard noticed. So did a man with thirty-three passports.</p>
-     <div className="actions"><Action id="reader" href="/read/">Read an excerpt</Action><Action quiet href="/dossier/">Open the dossier</Action></div>
+     <div className="actions"><Action id="reader" href="/read/">Read an excerpt</Action><WatchMelt/></div>
     </div>
-    <a href="#promise" className="continue"><Icon name="right" size={17}/>Scroll to explore</a>
+    <a href="#melt" className="continue"><Icon name="right" size={17}/>Go to the melt</a>
    </section>
-   <section className="beat" id="promise">
+   <section className="beat other" id="promise">
     <div className="frame">
      <span className="eyebrow">What they see</span>
      <h2>1600.</h2>
@@ -47,7 +48,7 @@ export default function Home(){
      <p>A country can admire a kid and strip him for parts in the same week. What runs off him is worth something. Ask who gets to keep it.</p>
     </div>
    </section>
-   <section className="beat other" id="anatomy">
+   <section className="beat other" id="anatomy" tabIndex={-1}>
     <div className="frame">
      <span className="eyebrow">Anatomy</span>
      <h2>Anatomy of a{' '}<br/><em>broken capitalist</em>{' '}<br/>society.</h2>
@@ -55,7 +56,7 @@ export default function Home(){
      <Action quiet href="/characters/dijon-garnier/">Meet Dijon Garnier</Action>
     </div>
    </section>
-   <section className="beat other" id="price">
+   <section className="beat" id="price">
     <div className="frame">
      <span className="eyebrow">The price of promise</span>
      <h2>Excellence is <em>an address.</em></h2>
@@ -63,7 +64,7 @@ export default function Home(){
      <Action quiet href="/themes/">What the book is about</Action>
     </div>
    </section>
-   <section className="beat" id="standard">
+   <section className="beat other" id="standard">
     <div className="frame">
      <span className="eyebrow">The bleeding standard</span>
      <h2>One B.{' '}<br/><em>In history.</em></h2>

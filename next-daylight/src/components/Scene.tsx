@@ -54,7 +54,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
   let disposed=false,worker:Worker|undefined,engine:Engine|undefined,visible=false,started=false,watchdog=0;
   let canvas:HTMLCanvasElement;
   let x=0,y=0;
-  const state=():State=>({active:visible&&!document.hidden,w:host.clientWidth,h:host.clientHeight,dpr:Math.max(devicePixelRatio||1,host.clientWidth<500?1.6:1),mode:currentMode(),x,y,...pose.current});
+  const state=():State=>({active:visible&&!document.hidden,w:host.clientWidth,h:host.clientHeight,dpr:Math.max(devicePixelRatio||1,host.clientWidth<500?1.6:1),mode:film && document.documentElement.dataset.selection==='auto' ? 'dusk' : currentMode(),x,y,...pose.current});
   function sync(){
     if(disposed)return;
     const s=state();
@@ -104,7 +104,9 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
       if(sequence){
         const r=sequence.getBoundingClientRect();
         pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
-        const value=pose.current.progress;sequence.dataset.beat=value<.6?'person':value<.88?'chain':'flag';
+        const value=pose.current.progress;
+        const right=(value>.082&&value<.228)||(value>.575&&value<.747)||value>.9;
+        sequence.dataset.beat=right?'chain':'person';
       }
     }else if(isFile&&path&&!manual.current){
       const r=path.getBoundingClientRect(),run=r.height-(path.firstElementChild as HTMLElement).offsetHeight;

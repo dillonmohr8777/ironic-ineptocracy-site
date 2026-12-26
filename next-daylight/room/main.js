@@ -36,7 +36,7 @@ export async function createRoom(canvas,{kind,headline,low,still,subject='darnel
   function draw(now){
     if(!target.active||closed)return;
     const elapsed=last?now-last:0;
-    const fps=low||scale<.8?25:48;
+    const fps=low||scale<.8?30:60;
     if(elapsed>0&&elapsed<1000/fps-1&&!still){tick=raf(frame);return}
     last=now;
     const dt=Math.min(.14,elapsed/1000);

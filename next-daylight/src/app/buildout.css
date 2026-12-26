@@ -14,16 +14,13 @@
 .archive-rest{padding-top:clamp(84px,9vw,170px)}
 
 /* Without motion or WebGL the same moments arrive as stills. */
-.sequence:not(:has(.film[data-ready=true])) :is(#promise,#cost,#melt):before{background-position:100% center;background-size:cover}
+.sequence:not(:has(.film[data-ready=true])) :is(#promise,#cost):before{background-position:100% center;background-size:cover}
 .sequence:not(:has(.film[data-ready=true])) #promise:before{background-image:linear-gradient(90deg,var(--shade) 22%,transparent 70%),url('/plates/opening-wide.webp')}
 .sequence:not(:has(.film[data-ready=true])) #cost:before{background-image:linear-gradient(90deg,var(--shade) 22%,transparent 70%),url('/plates/melt-1.webp')}
-.sequence:not(:has(.film[data-ready=true])) #melt:before{background-image:linear-gradient(90deg,var(--shade) 22%,transparent 70%),url('/plates/melt-2.webp')}
-.sequence:not(:has(.film[data-ready=true])) #melt{min-height:max(100svh,704px)}
 @media(max-width:860px){
- .sequence:not(:has(.film[data-ready=true])) :is(#promise,#cost,#melt):before{background-size:auto,auto 56svh;background-position:0 0,72% 0;background-repeat:no-repeat}
+ .sequence:not(:has(.film[data-ready=true])) :is(#promise,#cost):before{background-size:auto,auto 56svh;background-position:0 0,72% 0;background-repeat:no-repeat}
  .sequence:not(:has(.film[data-ready=true])) #promise:before{background-image:linear-gradient(0deg,var(--shade) 52%,transparent 80%),url('/plates/opening-wide.webp')}
  .sequence:not(:has(.film[data-ready=true])) #cost:before{background-image:linear-gradient(0deg,var(--shade) 52%,transparent 80%),url('/plates/melt-1.webp')}
- .sequence:not(:has(.film[data-ready=true])) #melt:before{background-image:linear-gradient(0deg,var(--shade) 52%,transparent 80%),url('/plates/melt-2.webp')}
 }
 
 /* a direct answer, then the facts */
