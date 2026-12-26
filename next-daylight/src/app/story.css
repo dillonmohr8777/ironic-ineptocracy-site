@@ -8,7 +8,7 @@
 body:has(.sequence) .mast>.row{width:92%;height:var(--head)}
 body:has(.sequence) .mast .tools{color:var(--text)}
 body:has(.sequence) .mast .menu{gap:8px}
-.sequence{--side:5vw}
+.sequence{--side:5vw;background-color:var(--shade)}
 .sequence .action,.sequence .watch{border-radius:3px;font-weight:590;letter-spacing:0}
 :root .sequence .lead .action{background:#f8bc72;color:#101824;box-shadow:none}
 .sequence .watch{border:1px solid var(--rule);min-height:54px;justify-content:center;gap:9px;padding:12px 20px}
@@ -75,7 +75,21 @@ body:has(.sequence) .mast .menu{gap:8px}
   background:linear-gradient(90deg,var(--shade) 48%,color-mix(in srgb,var(--shade) 89%,transparent) 61%,transparent 81%)}
 }
 
-/* When motion is off each stop uses a frame from the same 3D scene. */
+/* Keep the same anchor and section geometry with or without WebGL. */
+.sequence:not(:has(.film[data-ready=true])) #melt:before{
+ background:var(--shade) url('/video/darnell-melt.webp') no-repeat 91% center / auto min(83svh,54vw);
+ top:calc(20svh + var(--head));height:calc(100svh - var(--head));
+ mask-image:linear-gradient(0deg,transparent,#000 17%,#000 87%,transparent);
+}
+@media(min-width:861px){
+ .sequence:not(:has(.film[data-ready=true])) #promise:before{transform:scaleX(-1)}
+}
+@media(max-width:860px){
+ .sequence:not(:has(.film[data-ready=true])) #melt:before{
+   top:calc(30svh + var(--head));height:59svh;background-size:auto 100%;background-position:center top;
+   mask-image:linear-gradient(0deg,transparent,#000 14%,#000 96%,transparent)
+ }
+}
 .sequence:not(:has(.film[data-ready=true])) #price:before{background-image:url('/plates/helix.webp');background-size:36% auto}
 .sequence:not(:has(.film[data-ready=true])) #standard:before{background-image:url('/plates/flag.webp');background-size:47% auto}
 @media(max-width:860px){

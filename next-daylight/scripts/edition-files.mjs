@@ -7,7 +7,7 @@ const base=archive.origin;
 const sections=['book','read','themes','world','dossier','gallery','glossary','faq','press','author','reader-guide','characters','dispatches'];
 export const paths=['/',...sections.map(s=>'/'+s+'/'),...cast.map(c=>'/characters/'+c.slug+'/'),...essays.map(e=>'/dispatches/'+e.slug+'/')];
 export const artwork=['case','case1','case2','ribbons','memo','dossier','flag','logo','portrait','helix','opening-wide','opening-phone','melt-1','melt-2'];
-export const assets=['video/darnell-melt.mp4','robots.txt','sitemap.xml','feed.xml','llms.txt','llms-full.txt','a7c9e2d4f6814b03b1e5a9c7d2f8460b.txt','images/social/case-017.png','favicon.ico','favicon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','_headers','reading-room.js',...artwork.map(s=>'plates/'+s+'.webp')];
+export const assets=['video/darnell-melt.mp4','video/darnell-melt.webp','robots.txt','sitemap.xml','feed.xml','llms.txt','llms-full.txt','a7c9e2d4f6814b03b1e5a9c7d2f8460b.txt','images/social/case-017.png','favicon.ico','favicon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','_headers','reading-room.js',...artwork.map(s=>'plates/'+s+'.webp')];
 // Portraits and scenes ship as sets, so a photograph never arrives without its geometry.
 export const media=(await Promise.all(['relief','scenes'].map(async d=>(await readdir(new URL('public/'+d+'/',app)).catch(()=>[])).filter(f=>/^[a-z-]+(-[cnb])?\.webp$|^[a-z-]+\.bin$/.test(f)).map(f=>d+'/'+f)))).flat();
 const edited='2026-12-26';
