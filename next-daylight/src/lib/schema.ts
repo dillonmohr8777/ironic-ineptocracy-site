@@ -7,7 +7,8 @@ type Entry = { name: string; path: string };
 type Node = Record<string, unknown>;
 export const graph = (...nodes: Node[]) => ({ "@context": "https://schema.org", "@graph": nodes });
 export const topics = (names: string[]) => names.map(name => ({ "@type": "Thing", name }));
-export const author = { "@type": "Person", "@id": `${origin}/#author`, name: archive.author };
+export const author = { "@type": "Person", "@id": `${origin}/#author`, name: archive.author, url: `${origin}/author/`, jobTitle: "Novelist" };
+const authorRef = { "@id": `${origin}/#author` };
 export const publisher = { "@type": "Organization", "@id": `${origin}/#archive`, name: archive.archive, url: `${origin}/` };
 const websiteId = `${origin}/#website`;
 export const bookId = `${origin}/#book`;
@@ -20,9 +21,9 @@ export const website = {
   description: summary, publisher, about: { "@id": bookId },
 };
 export const book = {
-  "@type": "Book", "@id": bookId, name: site, author, url: `${origin}/book/`, sameAs: [`${origin}/`],
+  "@type": "Book", "@id": bookId, name: site, author: { ...author }, url: `${origin}/book/`, creativeWorkStatus: "In progress",
   description: archive.premise, inLanguage: "en-US", genre: archive.genres, keywords: archive.keywords,
-  about: topics(archive.about), character: cast.map(characterRef), image: card.url,
+  about: topics(archive.about), character: cast.map(characterRef), image: { "@type": "ImageObject", url: card.url, width: card.width, height: card.height, caption: card.alt },
 };
 
 // The page and its evidence use stable, distinct identifiers on every route.
@@ -51,4 +52,37 @@ export function collection(path: string, name: string, description: string, entr
     mainEntity: { "@id": list["@id"] }, breadcrumb: { "@id": url + "#breadcrumbs" },
   };
   return graph(page, list, breadcrumbs(path, [name, path]));
+}
+
+/** Fictional people are not site users, so they get a plain WebPage and are marked as fiction. */
+export function characterPage(c: { name: string; slug: string; role: string }, description: string, image: string) {
+  const url = origin + characterPath(c.slug);
+  return {
+    "@type": "WebPage", "@id": url, url, name: `${c.name} | ${site}`, description, inLanguage: "en-US", isPartOf: { "@id": websiteId }, breadcrumb: { "@id": url + "#breadcrumbs" },
+    mainEntity: {
+      ...characterRef(c), additionalType: "https://www.wikidata.org/wiki/Q95074", description, jobTitle: c.role,
+      disambiguatingDescription: `Fictional character in ${site} by ${archive.author}`, subjectOf: { "@id": bookId },
+      image: { "@type": "ImageObject", url: origin + image, width: 960, height: 1200, caption: `Portrait of ${c.name}, a fictional character` },
+    },
+  };
+}
+export const authorPage = {
+  "@type": "ProfilePage", "@id": `${origin}/author/#profile`, url: `${origin}/author/`, dateCreated: "2026-07-30T12:00:00Z", dateModified: "2026-12-26T12:00:00Z", mainEntity: authorRef,
+};
+export const bookRef = { "@id": bookId };
+type Essay = { title: string; slug: string; description: string; category: string; words: number; published?: string; sources?: { title: string; publisher: string; url: string; date: string }[] };
+export function article(e: Essay, modified: string) {
+  const url = `${origin}/dispatches/${e.slug}/`;
+  return {
+    "@type": "Article", "@id": url + "#article", headline: e.title.slice(0, 110), author: { ...author }, publisher, url, mainEntityOfPage: url, description: e.description, image: [card.url],
+    articleSection: e.category, wordCount: e.words, inLanguage: "en-US", datePublished: e.published ?? "2026-07-30T12:00:00Z", dateModified: modified, isPartOf: { "@id": websiteId },
+    ...(e.sources?.length ? { citation: e.sources.map(s => ({ "@type": "CreativeWork", name: s.title, url: s.url, publisher: { "@type": "Organization", name: s.publisher } })) } : {}),
+  };
+}
+export function glossary(path: string, terms: { term: string; meaning: string }[]) {
+  const set = origin + path + "#terms";
+  return {
+    "@type": "DefinedTermSet", "@id": set, name: "Words for who is in charge", url: origin + path,
+    hasDefinedTerm: terms.map(t => ({ "@type": "DefinedTerm", "@id": `${origin}${path}#${t.term.toLowerCase()}`, name: t.term, description: t.meaning, inDefinedTermSet: { "@id": set } })),
+  };
 }

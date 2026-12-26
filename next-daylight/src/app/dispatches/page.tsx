@@ -3,16 +3,18 @@ import {Scene} from '@/components/Scene';
 import {Share} from '@/components/Chrome';
 import {edition} from '@/lib/publication';
 import {StructuredData} from '@/components/StructuredData';
-import {graph,book,breadcrumbs} from '@/lib/schema';
-export const metadata=edition('/dispatches/','Dispatches','Read Dillon Mohr’s essays on satire, power and memory, with a guide for book clubs.');
+import {collection} from '@/lib/schema';
+import {essays,groups,pathFor} from '@/lib/dispatches';
+const about='Essays by Dillon Mohr on satire, power and the public record: Medicaid denials, brain data, Mississippi’s senators, war advertising and what ineptocracy means.';
+export const metadata=edition('/dispatches/','Dispatches',about);
 export default function Dispatches(){
  return <div className="shell interior">
-  <StructuredData value={graph(book,breadcrumbs('/dispatches/',['Dispatches','/dispatches/']))}/>
-  <Rule id="Nine essays">Field notes</Rule>
+  <StructuredData value={collection('/dispatches/','Dispatches',about,essays.map(e=>({name:e.title,path:pathFor(e.slug)})))}/>
+  <Rule id={essays.length+' essays'}>Field notes</Rule>
   <div className="split reverse">
-   <div><h1>Dispatches<span>.</span></h1><p>Who gets left out of the record? Who gets to edit it? Nine short reads from Dillon Mohr on the politics of a good story.</p>
+   <div><h1>Dispatches<span>.</span></h1><p>Who gets left out of the record? Who gets to edit it? Short reads from Dillon Mohr. The political ones come with their sources attached.</p>
    <Action href="/dispatches/the-file-opens/">Start with The File Opens</Action></div>
    <Scene kind="memo" priority headline="Dispatches" label="A stack of typed dispatches"/>
-  </div><Articles/><Share/>
+  </div>{groups.map(g=>essays.some(e=>e.category===g)&&<section className="chapter" key={g}><h2 className="hall">{g}</h2><Articles category={g}/></section>)}<Share/>
  </div>
 }
