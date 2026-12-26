@@ -24,5 +24,6 @@ function Cloth(){
 export function Scene({kind,label,priority=false}:{kind:string;label:string;headline?:string;priority?:boolean}){
  if(kind==='case'||kind==='flag')return <Cloth/>;
  const src=kind.startsWith('bust')?portraits[Number(kind.slice(4))]:kind==='dossier'?portraits[3]:'/images/editorial/plate-harvard-daylight.webp';
- return <figure className="print-study"><img src={src} alt={label} fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'}/></figure>
+ const alt=kind.startsWith('bust')?label:kind==='dossier'?'Portrait of Dijon Garnier':'Sunlit archway at Harvard';
+ return <figure className="print-study"><img src={src} alt={alt}fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'}/></figure>
 }

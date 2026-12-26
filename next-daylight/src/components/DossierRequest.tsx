@@ -17,6 +17,9 @@ export function DossierRequest() {
         project:"The Ironic Ineptocracy",
         consent:"garnier-dossier-v1",
         pageUrl:url.origin+url.pathname,
+        utmSource:q.get("utm_source"),
+        utmMedium:q.get("utm_medium"),
+        utmCampaign:q.get("utm_campaign"),
       });
       const response=await fetch(collector+"/api/dossier-leads",{
         method:"POST",headers:{"Content-Type":"application/json"},body:payload,
