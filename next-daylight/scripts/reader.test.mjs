@@ -1,0 +1,39 @@
+// Serve the static export on loopback and run READER_URL=http://127.0.0.1:3000 node --test scripts/reader.test.mjs
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+
+test('the excerpt stays in reach on short screens and from old bookmarks', async t => {
+  const base = new URL(process.env.READER_URL || 'http://127.0.0.1:3000');
+  assert.equal(base.protocol, 'http:');
+  assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname));
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({reducedMotion: 'reduce', serviceWorkers: 'block'});
+  await page.route('**/*', route => {
+    const req = route.request();
+    return req.method() === 'GET' && new URL(req.url()).origin === base.origin
+      ? route.continue() : route.abort();
+  });
+  await page.goto(base.origin);
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[320,568], [390,844], [568,320], [740,360], [768,1024], [1440,900]]) {
+    await page.setViewportSize({width, height});
+    for (const name of ['h1', '.pitch', '.action', '.text-action']) {
+      const r = await page.locator('.lead '+name).boundingBox();
+      assert.ok(r && r.height > 0 && r.y >= 0 && r.y + r.height <= height + 1,
+        name+' must fit the first screen at '+width+' x '+height);
+    }
+  }
+  for (const route of ['/#reader', '/book/#reader']) {
+    await page.goto(base.origin+route);
+    const link = page.locator('a#reader[href="/read/"]');
+    assert.equal(await link.count(), 1);
+    await link.press('Enter');
+    await page.waitForURL(base.origin+'/read/');
+    assert.ok(await page.locator('main blockquote').count() > 0);
+    assert.equal(await page.locator('main form').count(), 0);
+    await page.goBack();
+    await page.locator('a#reader:focus').waitFor({timeout: 5000});
+  }
+});

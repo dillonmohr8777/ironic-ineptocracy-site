@@ -31,12 +31,20 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
  const pose=useRef({yaw:0,zoom:0,progress:0});
  const repaint=useRef(()=>{});
  const manual=useRef(false);
+ // A keyboard-selected student can differ from the default scroll position.
+ useEffect(()=>{
+   if(!isFile)return;
+   const saved=history.state?.readerReturn;
+   const nav=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
+   const index=saved?.folder&&nav?.type==='back_forward'?links.indexOf(saved.path):-1;
+   if(index>0){manual.current=true;pose.current.progress=index/2;select(index)}
+ },[isFile]);
  function step(direction:number){
    manual.current=true;
    if(isFile){
      const n=(Math.round(pose.current.progress*2)+direction+3)%3;
      pose.current.progress=n/2;select(n);
-   }else pose.current.yaw+=direction*(isBust?.58:.19);
+   }else pose.current.yaw+=direction*(isBust ? 0.58 : 0.19);
    if(!isFile)pose.current.yaw=Math.max(-1,Math.min(1,pose.current.yaw));
    repaint.current();
  }

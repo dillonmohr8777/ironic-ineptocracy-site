@@ -10,7 +10,38 @@ const pages=[
  ['Read','/read/'],['The book','/book/'],['Dossier','/dossier/'],['Characters','/characters/'],['Dispatches','/dispatches/'],['World','/world/'],['Themes','/themes/'],['Evidence room','/gallery/'],['Glossary','/glossary/'],['Questions','/faq/'],['Reader guide','/reader-guide/'],['Press','/press/'],['Author & contact','/author/']
 ];
 function Brand(){return <a className="brand" href="/" aria-label="Dillon Mohr home"><span className="insignia" aria-hidden="true"><img alt="" width="46" height="32" src="/plates/logo.webp"/></span><span>Dillon Mohr</span></a>}
+// Save only an in-page link position, scoped to this history entry. Multiple
+// links can point at the same profile. Do not override native focus on BFCache.
+function useReaderReturn(){
+ useEffect(()=>{
+  const links=()=>Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href]'));
+  function remember(e:MouseEvent){
+   if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+   const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[href]'):null;
+   if(!a||a.target||a.hasAttribute('download')||a.origin!==location.origin||a.pathname===location.pathname)return;
+   const index=links().indexOf(a);
+   if(index<0)return;
+   try{history.replaceState({...history.state,readerReturn:{index,path:a.pathname,folder:!!a.closest('.case')}},'')}catch{}
+  }
+  function restore(){
+   const saved=history.state?.readerReturn;
+   if(!saved||document.activeElement!==document.body)return;
+   const a=links()[saved.index];
+   if(!a||(!saved.folder&&a.pathname!==saved.path))return;
+   a.focus({preventScroll:true});
+   const r=a.getBoundingClientRect();
+   if(r.top<0||r.bottom>innerHeight)a.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  function onShow(e:PageTransitionEvent){if(e.persisted)restore()}
+  const nav=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
+  const frame=nav?.type==='back_forward'?requestAnimationFrame(restore):0;
+  document.addEventListener('click',remember);
+  window.addEventListener('pageshow',onShow);
+  return ()=>{cancelAnimationFrame(frame);document.removeEventListener('click',remember);window.removeEventListener('pageshow',onShow)}
+ },[]);
+}
 export function Header(){
+ useReaderReturn();
  const mode=useSelection(),paused=usePaused(),path=usePathname(),menu=useRef<HTMLDialogElement>(null);
  const [reduced,set]=useState(false);
  useEffect(()=>{

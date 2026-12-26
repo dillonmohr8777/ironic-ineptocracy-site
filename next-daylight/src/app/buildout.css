@@ -8,7 +8,7 @@
 :root[data-motion=running] .depth canvas{transition:opacity .6s ease-out}
 .beat h2 em{display:inline}
 .sequence .beat{min-height:max(118svh,760px)}
-.sequence .beat.lead{min-height:max(100svh,704px)}
+.sequence .beat.lead{min-height:100svh}
 #melt{min-height:max(150svh,900px)}
 .beat:not(.lead) .frame{text-shadow:0 1px 22px color-mix(in srgb,var(--shade) 70%,transparent)}
 .archive-rest{padding-top:clamp(84px,9vw,170px)}
