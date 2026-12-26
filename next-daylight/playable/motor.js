@@ -37,7 +37,7 @@ function beamMaterial(color, opacity = 0.22) {
       varying vec2 vUv;
       varying vec3 vN, vV;
       void main(){
-        float along = vUv.y;
+        float along = 1.0 - vUv.y;
         float fade = smoothstep(0.0, 0.16, along) * pow(max(0.0, 1.0 - along), 1.35);
         float edge = pow(abs(dot(normalize(vN), normalize(vV))), 0.9);
         gl_FragColor = vec4(color, opacity * fade * edge);
@@ -278,8 +278,8 @@ export function meridian(color, utility) {
     beam.rotation.x = 0.055
     lightsGroup.add(beam)
   }
-  // PlaneGeometry rotated -pi/2 maps uv.y=0 to +Z (far) and uv.y=1 to -Z (bumper); flip Z via +pi/2 rotation!
-  const roadPool = new T.Mesh(new T.PlaneGeometry(6.8, 22).rotateX(pi / 2), poolMat)
+  // rotateX(-pi/2) faces +Y up; rotateY(pi) places uv.y=0 at the bumper end fading toward +Z.
+  const roadPool = new T.Mesh(new T.PlaneGeometry(6.8, 22).rotateX(-pi / 2).rotateY(pi), poolMat)
   roadPool.position.set(0, 0.055, 13.0)
   lightsGroup.add(roadPool)
   const tailWashMat = lightPoolMaterial(0xff2a14, 0.34)

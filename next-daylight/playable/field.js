@@ -607,9 +607,13 @@ function render(dt) {
     for (let t = 0.08; t < boom; t += 0.05) {
       let x = s.x - dx * t,
         z = s.z - dz * t
+      const limit = drawer.inside ? drawer.bounds + 0.01 : drawer.bounds + 0.31
       if (
-        Math.max(Math.abs(x), Math.abs(z)) > drawer.bounds - (drawer.inside ? 0.14 : -0.31) ||
-        drawer.blocks.some(([l, n, r, f]) => x > l - 0.12 && x < r + 0.12 && z > n - 0.12 && z < f + 0.12)
+        Math.max(Math.abs(x), Math.abs(z)) > limit ||
+        drawer.blocks.some(([l, n, r, f]) => {
+          const pad = s.x > l - 0.12 && s.x < r + 0.12 && s.z > n - 0.12 && s.z < f + 0.12 ? 0 : 0.12
+          return x > l - pad && x < r + pad && z > n - pad && z < f + pad
+        })
       ) {
         boom = Math.max(0.45, t - 0.22)
         break

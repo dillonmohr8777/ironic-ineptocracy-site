@@ -504,10 +504,10 @@ export function cityCar(color, truck = false) {
   plate.position.set(0, 0.645, -2.317)
   body.add(plate)
   if (truck) {
-    // True Z-aligned rounded canvas tarp arch (scaled in geometry space so height != length!)
+    // True Z-aligned rounded canvas tarp arch: rotateX first, then rotateZ, then scale arch height.
     const tarpGeo = new T.CylinderGeometry(0.94, 0.94, 2.48, 16, 1, false, 0, pi)
-    tarpGeo.rotateZ(pi / 2)
     tarpGeo.rotateX(pi / 2)
+    tarpGeo.rotateZ(pi / 2)
     tarpGeo.scale(1, 0.46, 1)
     const tarp = new T.Mesh(tarpGeo, new T.MeshStandardMaterial({ color: 0x454d3f, roughness: 0.92 }))
     tarp.position.set(0, 1.9, -0.78)
