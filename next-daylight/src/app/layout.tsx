@@ -8,6 +8,7 @@ import "@fontsource-variable/inter-tight/wght.css";
 import "./fonts.css";
 import "./archive.css";
 import "./film.css";
+import "./buildout.css";
 import { beforePaint } from "@/lib/worldMode";
 export const metadata: Metadata = {
   metadataBase: new URL(origin), ...edition("/", homeTitle, summary),

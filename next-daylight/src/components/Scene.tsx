@@ -7,7 +7,7 @@ import {Icon} from './Icon';
 type State={active:boolean;mode:string;w:number;h:number;dpr:number;progress:number;x:number;y:number;yaw:number;zoom:number};
 type Engine={set:(state:State)=>void;stop:()=>void};
 type Report={type:string;scale:number;draws:number};
-type Start=(c:HTMLCanvasElement,opts:{kind:string;headline?:string;low:boolean},emit:(r:Report)=>void)=>Promise<Engine>;
+type Start=(c:HTMLCanvasElement,opts:{kind:string;headline?:string;subject?:string;low:boolean},emit:(r:Report)=>void)=>Promise<Engine>;
 declare global {interface Window {createReadingRoom?: Start}}
 let loading:Promise<Start>|undefined;
 const bundle='/reading-room.js';
@@ -23,7 +23,7 @@ const records=['Case 017','Darnell Covington','Javon Whitfield'];
 const links=['/book/','/characters/darnell-covington/','/characters/javon-whitfield/'];
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 
-export function Scene({kind,label,headline,priority=false}:{kind:string;label:string;headline?:string;priority?:boolean}){
+export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{kind:string;label:string;headline?:string;subject?:string;priority?:boolean}){
  const stage=useRef<HTMLDivElement>(null), paused=usePaused();
  const isFile=kind==='case', isBust=kind==='portrait',film=kind==='film';
  const [file,select]=useState(0),[rendered,show]=useState(false);
@@ -65,7 +65,7 @@ export function Scene({kind,label,headline,priority=false}:{kind:string;label:st
     host.dataset.quality=String(r.scale);host.dataset.frames=String(r.draws);show(true)
   }
   const low=(navigator.hardwareConcurrency||4)<=4||innerWidth<640||((navigator as Navigator & {deviceMemory?:number}).deviceMemory??8)<=4;
-  const opts={kind,headline,low};
+  const opts={kind,headline,subject,low};
   async function fallback(){
     if(disposed)return;
     reset();fresh();
@@ -96,7 +96,7 @@ export function Scene({kind,label,headline,priority=false}:{kind:string;label:st
       if(sequence){
         const r=sequence.getBoundingClientRect();
         pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
-        const value=pose.current.progress;sequence.dataset.beat=value<.25?'person':value<.75?'chain':'flag';
+        const value=pose.current.progress;sequence.dataset.beat=value<.6?'person':value<.88?'chain':'flag';
       }
     }else if(isFile&&path&&!manual.current){
       const r=path.getBoundingClientRect(),run=r.height-(path.firstElementChild as HTMLElement).offsetHeight;
@@ -134,11 +134,11 @@ export function Scene({kind,label,headline,priority=false}:{kind:string;label:st
     host.removeEventListener('pointerdown',startDrag);host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',up);host.removeEventListener('pointercancel',up);
     window.removeEventListener('scroll',scroll);document.removeEventListener('visibilitychange',sync)
   }
- },[paused,kind,headline,isFile,isBust,film]);
+ },[paused,kind,headline,subject,isFile,isBust,film]);
  const controls=isFile||rendered;
  return <figure className={'exhibit '+kind} data-ready={rendered}>
   <div className="model" role="img" aria-label={isFile?label+' / '+records[file]:label} ref={stage}>
-   {film?<picture><source media="(max-width:860px)" srcSet="/plates/opening-phone.webp"/><img src="/plates/opening-wide.webp" alt="" fetchPriority="high" draggable={false}/></picture>:<img src={'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt="" fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>}
+   {film?<picture><source media="(max-width:860px)" srcSet="/plates/opening-phone.webp"/><img src="/plates/opening-wide.webp" alt="" fetchPriority="high" draggable={false}/></picture>:<img src={isBust?'/relief/'+subject+'-c.webp':'/plates/'+kind+(isFile&&file?file:'')+'.webp'} alt="" fetchPriority={priority?'high':'auto'} loading={priority?'eager':'lazy'} draggable={false}/>}
   </div>
   {!film&&<figcaption onKeyDown={e=>{if(controls&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}}>
    {controls&&<button type="button" aria-label={isFile?'Previous file':'Rotate left'} onClick={()=>step(-1)}><Icon name="left"/></button>}

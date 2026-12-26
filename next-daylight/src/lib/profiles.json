@@ -7,9 +7,9 @@
     "lead": "Darnell got one B in his life. It was in history.",
     "about": [
       "He learned calculus at thirteen. At seventeen he’s valedictorian of a private school where half a percent of the students are Black. He took the SAT the morning after losing his grandmother. He scored 1600.",
-      "He reads Vonnegut. He throws up when he’s nervous. At graduation, he can place every parent in the room except one."
+      "He reads Vonnegut. He counts things. At graduation, he’s seen nearly every parent in the room before, except one."
     ],
-    "line": "Ironic how small our dorm is."
+    "line": "It’s ironic how small our dorm is despite this being the school everyone dreams of attending."
   },
   {
     "name": "Javon Whitfield",
@@ -19,19 +19,19 @@
     "lead": "Fifty-seven Division I offers. He picked Harvard.",
     "about": [
       "The quarterback is six foot five, 242 pounds and valedictorian of his class. He shares three hundred square feet with another valedictorian.",
-      "Javon wants to be Mississippi’s first Black senator since 1881. He has remarkably little faith in the government he wants to join."
+      "Javon wants to play in the NFL and then be a senator from Mississippi. He has remarkably little faith in the government he wants to join."
     ],
-    "line": ""
+    "line": "You want to know what capitalism really looks like? Don’t read a textbook. Just look up."
   },
   {
     "name": "Alec Daheim",
     "role": "The Operative",
     "slug": "alec-daheim",
-    "where": "Philadelphia",
+    "where": "Langley, Virginia",
     "lead": "A man with thirty-three passports and a weakness for extra innings.",
     "about": [
       "Alec finished Yale in three years. He has green eyes, a pilot’s license and a job with the CIA.",
-      "Following a teenager into a Philadelphia bar is easy. Staying focused through the thirteenth inning of a Phillies game proves more difficult."
+      "Following a teenager to Philadelphia is easy. Staying unseen is harder when the Phillies are in the thirteenth inning and the kid walks past the window."
     ],
     "line": ""
   },
@@ -75,12 +75,48 @@
     "name": "Dre Cole",
     "role": "The Prodigy",
     "slug": "dre-cole",
-    "where": "Cornell",
+    "where": "A basement, then Cornell",
     "lead": "Javon’s best friend can find anyone.",
     "about": [
-      "Dre Cole is a computer science student at Cornell. He’s the hacker Javon wants on the other end of the phone.",
+      "Dre Cole finished second in the class. Javon finished first and brought him on stage anyway. He’s the hacker Javon wants on the other end of the phone.",
       "Being good at finding people has a downside. Your friends know exactly who to call."
     ],
     "line": "What you need, fool, why are you always bothering me?"
+  },
+  {
+    "name": "Sabrina",
+    "role": "The Partner",
+    "slug": "sabrina",
+    "where": "Langley, by way of the Midwest",
+    "lead": "Stanford, the Navy and the Farm. Nobody expects the drawl.",
+    "about": [
+      "A nuclear engineer who became a field agent. Her code name was Echo.",
+      "Only one person still calls her that."
+    ],
+    "line": ""
+  },
+  {
+    "name": "Leah",
+    "role": "The Daughter",
+    "slug": "leah",
+    "where": "Haifa",
+    "lead": "Her father left her a file, a list of names and a warning about loyalty.",
+    "about": [
+      "Leah Atar is Avigail’s best friend and the daughter of an intelligence officer.",
+      "She calls home a prison with flags on the walls. She has a plan for that."
+    ],
+    "line": ""
+  },
+  {
+    "name": "Mark",
+    "role": "The Engineer",
+    "slug": "mark",
+    "where": "A cabin in California",
+    "lead": "He left the CIA quietly and moved into the trees.",
+    "about": [
+      "Physics degree, prosthetic arm, one loud dog. His cabin is so normal it makes Alec nervous.",
+      "He left the CIA quietly. He’d like it to stay quiet."
+    ],
+    "line": ""
   }
 ]

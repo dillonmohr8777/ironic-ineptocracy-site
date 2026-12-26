@@ -3,12 +3,12 @@ import * as T from 'three';
 import {studio} from './studio';
 import {folder} from './folder';
 import {standard} from './standard';
-import {protagonist} from './darnell';
+import {relief} from './relief';
 import {descent} from './descent';
 import {helix} from './helix';
 
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
-export async function createRoom(canvas,{kind,headline,low,still,phase=1.32},emit){
+export async function createRoom(canvas,{kind,headline,low,still,subject='darnell-b',phase=1.32},emit){
   const portrait=kind==='portrait',film=kind==='film',isHelix=kind==='helix',isFlag=kind==='flag'||kind==='logo';
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:still||(!low&&!film),powerPreference:'low-power',preserveDrawingBuffer:!!still});
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.1,60);
@@ -24,7 +24,7 @@ export async function createRoom(canvas,{kind,headline,low,still,phase=1.32},emi
     key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.00027;key.shadow.normalBias=.013;
     key.shadow.camera.updateProjectionMatrix();
   }
-  const study=portrait?await protagonist(low):film?await descent(low):isHelix?helix():isFlag?standard(kind==='logo',low):await folder(kind,headline);
+  const study=portrait?await relief(subject,{low}):film?await descent(low):isHelix?helix():isFlag?standard(kind==='logo',low):await folder(kind,headline);
   const {group}=study;
   scene.add(group);
   const releaseLight=studio(group);
@@ -64,15 +64,15 @@ export async function createRoom(canvas,{kind,headline,low,still,phase=1.32},emi
     key.position.x=-3.3+1.7*x+.32*drift;
     rim.color.set(day?0xffdbbe:night?0x8ea7ff:0xff7846);
     rim.intensity=film?3.2:1.8;
-    const frustum=portrait?Math.max(6.03,4.49/camera.aspect):isHelix?Math.max(6.75,3.6/camera.aspect):isFlag?Math.max(4.84,6.6/camera.aspect):Math.max(5.44,6.66/camera.aspect);
-    camera.position.z=frustum/(2*Math.tan(camera.fov*Math.PI/360))*(1-.14*zoom-(kind==='case'?.059*p:0));
+    const frustum=portrait?Math.min(5.5,4.4/camera.aspect):isHelix?Math.max(6.75,3.6/camera.aspect):isFlag?Math.max(4.84,6.6/camera.aspect):Math.max(5.44,6.66/camera.aspect);
+    camera.position.z=frustum/(2*Math.tan(camera.fov*Math.PI/360))*(1-(portrait?.3:.14)*zoom-(kind==='case'?.059*p:0));
     if(film){
       camera.position.z=10;
       if(camera.fov!==33.398){camera.fov=33.398;camera.updateProjectionMatrix()}
       study.update(time,p,x,y,mode,camera.aspect,w<861,yaw);
     }else if(portrait){
-      group.rotation.set(y*.052,.019*drift+x*.062+yaw*.088,.004*Math.sin(time*.58));
-      group.position.y=-.01-.16*zoom+.013*Math.sin(time*1.32);
+      group.rotation.set(y*.1,.035*drift+x*.2+yaw*.36,.004*Math.sin(time*.58));
+      group.position.y=-.02-.3*zoom+.01*Math.sin(time*1.32);
       study.update(time,x,y,day);
     }else if(isHelix){
       group.rotation.set(.09+y*.12,x*.21+yaw*.64+time*.11,.31);

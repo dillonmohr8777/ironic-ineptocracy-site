@@ -20,7 +20,7 @@ try{
    const {origin,pathname}=new URL(route.request().url());
    if(origin!=='http://localhost')return route.abort();
    if(pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'});
-   if(/^\/(images\/cast\/char-(darnell|javon|garnier)\.webp|fonts\/[a-z0-9-]+\.woff2|plates\/(case|portrait)\.webp)$/.test(pathname))return route.fulfill({path:dir+pathname});
+   if(/^\/(images\/cast\/char-(darnell|javon|garnier)\.webp|fonts\/[a-z0-9-]+\.woff2|plates\/(case|portrait)\.webp|relief\/[a-z-]+\.(webp|bin))$/.test(pathname))return route.fulfill({path:dir+pathname});
    return route.abort();
  });
  await page.goto('http://localhost/');
@@ -29,10 +29,10 @@ try{
   const dpr=process.env.ROOM_SUPERSAMPLE==='2'&&code!=='logo'?2:1;
   const data=await page.evaluate(async({code,w,h,phase,x,dpr})=>{
     const canvas=document.createElement('canvas');
-    const kind=code.startsWith('opening-')?'film':code.startsWith('case')?'case':code;
+    const kind=/^(opening|melt)-/.test(code)?'film':code.startsWith('case')?'case':code;
     let ok=false;
     const room=await window.createReadingRoom(canvas,{kind,still:true,low:false,phase},r=>{ok=r.type==='frame'});
-    room.set({w,h,active:true,dpr,x,progress:code==='case1'?.5:code==='case2'?1:0});
+    room.set({w,h,active:true,dpr,x,progress:code==='case1'?.5:code==='case2'?1:code==='melt-1'?.3:code==='melt-2'?.49:0});
     if(!ok)throw Error('No frame for '+code);
     const result=canvas.toDataURL('image/png').split(',')[1];
     room.stop();canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
@@ -49,9 +49,9 @@ try{
      for(let i=0;i<25;i++)strips.push({input:await render('logo',144,96,.3+i*.11,.6*Math.sin(i*.17)),top:0,left:i*144});
      await sharp({create:{width:3600,height:96,channels:4,background:'#00000000'}}).composite(strips).webp({quality:86}).toFile(dest);
    }else{
-     const [w,h]=code==='opening-wide'?[1600,1000]:code==='opening-phone'?[780,1688]:code==='portrait'?[896,1200]:code==='helix'?[900,1200]:code==='logo'?[400,270]:[1200,960];
+     const [w,h]=code==='opening-wide'||code.startsWith('melt-')?[1600,1000]:code==='opening-phone'?[780,1688]:code==='portrait'?[896,1200]:code==='helix'?[900,1200]:code==='logo'?[400,270]:[1200,960];
      const png=await render(code,w,h);
-     await sharp(png).webp({quality:code.startsWith('opening-')?78:86,effort:5}).toFile(dest);
+     await sharp(png).webp({quality:/^(opening|melt)-/.test(code)?78:86,effort:5}).toFile(dest);
      if(code==='logo'&&dir==='out'){
        for(const n of [180,192,512,48]){
          const b=await sharp(png).resize(n,n,{fit:'contain',background:'#151617'}).flatten({background:'#151617'}).png().toBuffer();

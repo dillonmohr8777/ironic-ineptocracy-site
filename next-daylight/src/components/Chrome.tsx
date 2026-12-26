@@ -7,7 +7,7 @@ import {inbox} from '@/lib/contact';
 import {Icon} from './Icon';
 
 const pages=[
- ['Read','/read/'],['The book','/book/'],['Dossier','/dossier/'],['Characters','/characters/'],['Dispatches','/dispatches/'],['World','/world/'],['Reader guide','/reader-guide/'],['Press','/press/'],['Author & contact','/author/']
+ ['Read','/read/'],['The book','/book/'],['Dossier','/dossier/'],['Characters','/characters/'],['Dispatches','/dispatches/'],['World','/world/'],['Themes','/themes/'],['Evidence room','/gallery/'],['Glossary','/glossary/'],['Questions','/faq/'],['Reader guide','/reader-guide/'],['Press','/press/'],['Author & contact','/author/']
 ];
 function Brand(){return <a className="brand" href="/" aria-label="Dillon Mohr home"><span className="insignia" aria-hidden="true"><img alt="" width="46" height="32" src="/plates/logo.webp"/></span><span>Dillon Mohr</span></a>}
 export function Header(){
