@@ -163,7 +163,7 @@ footer .row>a:last-child{font-size:.92rem}
 .sub-intro{padding:14vh 0}
 .sub-intro h1{margin:.5em 0}
 @media(min-width:901px) and (min-height:680px) and (prefers-reduced-motion:no-preference){
-
+ html[data-motion=running] .opening:after{content:"";display:block;height:83svh}
  html[data-motion=running] .first{position:sticky;top:0;min-height:calc(100svh - 78px)}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -262,12 +262,29 @@ footer .row>a:last-child{font-size:.92rem}
  .leaf{break-inside:avoid;box-shadow:none}
 }
 .insignia{display:block;position:relative;flex:none;overflow:hidden}
+@keyframes linen{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes raise{from{transform:perspective(900px) translateY(12px) rotateX(-4deg)}}
+@keyframes lower{to{transform:translateY(-8px) scale(.994)}}
+@media(prefers-reduced-motion:no-preference){
+ html[data-motion=running] .mast .insignia img{visibility:hidden}
+ html[data-motion=running] .mast .insignia{background:url('/plates/ribbons.webp') no-repeat 0 0/2500% 100%;animation:linen 2.8s steps(24) infinite alternate}
+ html[data-motion=running] .mast{view-transition-name:masthead}
+ html[data-motion=running] .exhibit:first-of-type .model{transform-style:preserve-3d}
+ html[data-motion=running] .interior .split>.exhibit .model,html[data-motion=running] .case .model{view-transition-name:plate}
+ html[data-motion=running]::view-transition-new(plate){animation:raise .44s ease-out}
+ html[data-motion=running]::view-transition-old(plate){animation:lower .32s ease-out}
+ html[data-motion=running]::view-transition-group(plate){animation-duration:.42s}
+}
+@view-transition{navigation:auto}
+html[data-motion=paused]::view-transition-group(*),html[data-motion=paused]::view-transition-new(*),html[data-motion=paused]::view-transition-old(*){animation:none}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none}
+}
+@media(max-width:530px){
+ .first h1{font-size:19.3vw}
+ .first>.shell:first-child{padding-top:33px;gap:14px}
+ .case{width:104%;margin-left:-2%}
+}
 @media(scripting:none){
  .tools,figcaption button,.share,#request .fields,#request label{display:none}
 }
-
-.cloth{position:relative;aspect-ratio:1.65;width:100%}
-.cloth img,.cloth canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(4px 20px 20px #0004)}
-.cloth:has(canvas[data-renderer=webgl2]) img{opacity:0}
-.print-study img{width:100%;max-height:63vh;object-fit:cover;object-position:50% 30%}
-.plinth img{aspect-ratio:4/5;object-fit:cover;margin:0;width:100%}

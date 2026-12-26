@@ -1,48 +1,114 @@
 import {Icon} from "@/components/Icon";
 import {Scene} from '@/components/Scene';
-import {Action,Articles,Profiles,Rule} from '@/components/Publication';
+import {Depth} from '@/components/Depth';
+import {Action,Articles,Rule} from '@/components/Publication';
+import {Brief,Cast,Heading,More,Paragraphs,Plate,Questions} from '@/components/Long';
 import {StructuredData} from '@/components/StructuredData';
-import {graph,website,book,author} from '@/lib/schema';
+import {graph,website,book,author,faqPage} from '@/lib/schema';
+import {has} from '@/lib/pictures';
+import pages from '@/lib/pages.json';
 
+const h=pages.home;
 export default function Home(){
  return <>
- <StructuredData value={graph(website,book,author)}/>
- <div className="opening">
-  <section className="first">
-   <div className="shell">
-    <div className="lead">
+ <StructuredData value={graph(website,book,author,faqPage('/',h.faqs.map(([q,a])=>({q,a}))))}/>
+ <div className="sequence" id="story">
+   <div className="projection"><Scene kind="film" label="Darnell looks out through the rain. His portrait melts into liquid gold from the jaw up. The gold rises into a helix, and the helix gives way to a bleeding flag." priority/></div>
+   <div className="reel">
+   <section className="beat lead" id="darnell">
+    <div className="frame">
      <a href="/author/" className="eyebrow">A novel by Dillon Mohr</a>
-     <h1>The <em>Ironic</em><br/>Ineptocracy<span>.</span></h1>
+     <h1>The <em>Ironic</em>{' '}<br/>Ineptocracy</h1>
      <p className="tag">Failure isn’t an accident. It’s policy.</p>
      <p className="pitch">Darnell Covington scored a perfect 1600. Harvard noticed. So did a man with thirty-three passports.</p>
      <div className="actions"><Action href="/read/">Read an excerpt</Action><Action quiet href="/dossier/">Open the dossier</Action></div>
     </div>
-    <Scene kind="case" label="A stamped folder opens to two student records" priority/>
+    <a href="#promise" className="continue"><Icon name="right" size={17}/>Scroll to explore</a>
+   </section>
+   <section className="beat" id="promise">
+    <div className="frame">
+     <span className="eyebrow">What they see</span>
+     <h2>1600.</h2>
+     <p>A perfect score. Calculus at thirteen. First in his class at a school where half a percent of the students look like him. Everybody loves a number like that.</p>
+    </div>
+   </section>
+   <section className="beat" id="cost">
+    <div className="frame">
+     <span className="eyebrow">What it cost</span>
+     <h2>The day <em>before.</em></h2>
+     <p>His grandmother needed surgery Medicaid wouldn’t cover. She died on a Friday night. The test was Saturday morning, and he went.</p>
+     <Action quiet href="/characters/darnell-covington/">Meet Darnell</Action>
+    </div>
+   </section>
+   <section className="beat" id="melt">
+    <div className="frame">
+     <span className="eyebrow">What they want</span>
+     <h2>Melt him down. <em>Call it opportunity.</em></h2>
+     <p>A country can admire a kid and strip him for parts in the same week. What runs off him is worth something. Ask who gets to keep it.</p>
+    </div>
+   </section>
+   <section className="beat other" id="anatomy">
+    <div className="frame">
+     <span className="eyebrow">Anatomy</span>
+     <h2>Anatomy of a{' '}<br/><em>broken capitalist</em>{' '}<br/>society.</h2>
+     <p>One man owns the car company, the app that holds your money and a device for your brain. He’d like to own the president too, but he’s already got one on loan.</p>
+     <Action quiet href="/characters/dijon-garnier/">Meet Dijon Garnier</Action>
+    </div>
+   </section>
+   <section className="beat other" id="price">
+    <div className="frame">
+     <span className="eyebrow">The price of promise</span>
+     <h2>Excellence is <em>an address.</em></h2>
+     <p>A perfect score makes you easy to find. Colleges keep a list. So do companies. So does an office in Langley, Virginia, and theirs has a map.</p>
+     <Action quiet href="/themes/">What the book is about</Action>
+    </div>
+   </section>
+   <section className="beat" id="standard">
+    <div className="frame">
+     <span className="eyebrow">The bleeding standard</span>
+     <h2>One B.{' '}<br/><em>In history.</em></h2>
+     <p>He got it in the one subject that could have warned him.</p>
+     <Action quiet href="/book/">About the book</Action>
+    </div>
+    <a href="#answer" className="continue"><Icon name="right" size={17}/>Open the file</a>
+   </section>
    </div>
-   <div className="shell rail meta"><span>Public archive &nbsp; / &nbsp; 017</span><a href="#standard">The bleeding standard <Icon name="right" size={16}/></a></div>
+ </div>
+ <div className="shell archive-rest" id="answer"><Brief {...h.brief}/></div>
+ <section className="spread shell"><div className="words"><Heading html={h.morning.h}/><Paragraphs p={h.morning.p}/><More link={h.morning.link}/></div><Plate id="exam"/></section>
+ <div className="opening" id="records">
+  <section className="first">
+   <div className="shell">
+    <div><Heading html={h.dorm.h}/><Paragraphs p={h.dorm.p}/><More link={h.dorm.link}/></div>
+    <Scene kind="case" label="A stamped folder opens to two student records"/>
+   </div>
   </section>
  </div>
+ {has('dorm')&&<div className="panorama"><Depth id="dorm" alt="A very small dorm room with two narrow beds, one with paperbacks and one with a football"/><p>“It’s ironic how small our dorm is despite this being the school everyone dreams of attending.”</p></div>}
+ <section className="spread shell flip"><div className="words"><Heading html={h.tail.h}/><Paragraphs p={h.tail.p}/><More link={h.tail.link}/></div><Plate id="window"/></section>
  <div className="shell">
- <section className="chapter" id="standard"><Rule id="01 / The book">The bleeding standard</Rule>
-  <div className="split">
-   <Scene kind="flag" label="A cloth American flag sheds drops of red ink"/>
-   <div><h2>One B.<br/><em>In history.</em></h2>
-    <p>At seventeen, Darnell knows calculus, his way around East Atlanta and every parent in the room at graduation. Except one.</p>
-    <p>At Harvard, he gets three hundred square feet and a roommate who wants to be a senator. Javon Whitfield has very little faith in the government.</p>
-    <Action quiet href="/book/">More about the novel</Action>
-   </div>
-  </div>
- </section>
- <section className="chapter"><Rule id="02 / Characters">Under observation</Rule>
- <div className="row heading"><h2>Two students. <em>One tail.</em></h2><Action quiet href="/characters/">All seven files</Action></div>
- <Profiles limit={3}/></section>
- <section className="chapter"><Rule id="03 / Dispatches">From the archive</Rule>
- <div className="row heading"><h2>Dispatches</h2><Action quiet href="/dispatches/">All dispatches</Action></div>
- <Articles limit={3}/></section>
- <section className="chapter"><Rule id="04 / Reader file">Private holdings</Rule>
- <div className="split reverse"><div><h2>The Garnier <em>Dossier.</em></h2>
- <p>One man owns a car company, a bank and a piece of technology he sells as mercy. Which one would you trust him with?</p>
- <Action href="/dossier/">Read the free dossier</Action></div>
- <Scene kind="dossier" label="Dijon Garnier"/></div></section>
- </div></>
+  <section className="chapter"><Rule id="Ten files">Under observation</Rule>
+   <div className="row heading"><h2>Everyone <em>in the file.</em></h2><Action quiet href="/characters/">Character index</Action></div>
+   <Cast/></section>
+  <section className="chapter holdings"><div className="heading"><Heading html={h.companies.h}/><p>{h.companies.p}</p></div>
+   <div className="trio">{h.companies.items.map(([id,name,kind,line])=><article key={name}>{has(id)&&<Depth id={id} alt={name+', '+kind.toLowerCase()}/>}<h3>{name}</h3><span className="meta">{kind}</span><p>{line}</p></article>)}</div>
+   <Action href="/dossier/">Read the free Garnier Dossier</Action></section>
+ </div>
+ <section className="spread shell"><div className="words"><Heading html={h.president.h}/><Paragraphs p={h.president.p}/><More link={h.president.link}/></div><Plate id="podium"/></section>
+ <section className="lines"><div className="shell"><Heading html={h.lines.h}/>{h.lines.items.map(([t,who])=><blockquote key={t}>“{t}”{who&&<cite>{who}</cite>}</blockquote>)}<Action quiet href="/read/">More lines from the novel</Action></div></section>
+ <section className="shell belief"><div className="row heading"><h2>What it’s <em>arguing with.</em></h2><Action quiet href="/themes/">All five themes</Action></div>
+  <div className="tenets">{pages.themes.items.map(x=><a key={x.id} href={'/themes/#'+x.id}><h3>{x.h}</h3><p>{x.p[0]}</p></a>)}</div></section>
+ <section className="journey"><div className="shell row heading"><h2>Eight places. <em>One kid.</em></h2><Action quiet href="/world/">Follow the route</Action></div>
+  <div className="strip" tabIndex={0} role="region" aria-label="Places in the novel, scroll sideways">{pages.world.places.map(x=><a key={x.id} href={'/world/#'+x.id}>{has(x.k)&&<Depth id={x.k} alt={x.h}/>}<h3>{x.h}</h3><p>{x.p[0]}</p></a>)}</div></section>
+ <div className="shell">
+  <section className="chapter"><Rule id="Dispatches">From the public record</Rule>
+   <div className="row heading"><h2>Politics, <em>with receipts.</em></h2><Action quiet href="/dispatches/">All dispatches</Action></div>
+   <Articles limit={6} newest/></section>
+ </div>
+ <section className="spread shell flip"><div className="words"><Heading html={h.desk.h}/><Paragraphs p={h.desk.p}/><More link={h.desk.link}/></div><Plate id="archive"/></section>
+  <section className="shell start"><h2>Where to <em>start.</em></h2><ol>
+  <li><a href="/read/"><h3>Five minutes</h3><p>Nine lines from the novel, and where each one is standing when it happens.</p></a></li>
+  <li><a href="/characters/darnell-covington/"><h3>Ten minutes</h3><p>Darnell’s file. Then Javon’s. They only make sense together.</p></a></li>
+  <li><a href="/dossier/"><h3>Twenty minutes</h3><p>The Garnier Dossier, free, with a pencil. You’ll want to argue with it.</p></a></li></ol></section>
+ <div className="shell"><Questions items={h.faqs} title="Questions people ask"/></div></>
 }

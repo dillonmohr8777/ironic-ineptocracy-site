@@ -1,25 +1,34 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useRef, useEffect, useState, type FormEvent } from "react";
 import { collector } from "@/lib/contact";
 import { Icon } from "./Icon";
 export function DossierRequest() {
   const [status,set]=useState<"idle"|"sending"|"received"|"offline">("idle");
   const [ready,enable]=useState(false);useEffect(()=>enable(true),[]);
+  const pending=useRef(false);
   const jump="#dossier-reader";
   async function submit(e:FormEvent<HTMLFormElement>){
-    e.preventDefault(); if(status==="sending")return; const form=e.currentTarget;set("sending");
+    e.preventDefault();
+    if(pending.current)return;
+    pending.current=true;
+    const form=e.currentTarget;
+    set("sending");
     try {
       const url=new URL(location.href);
-      const q=url.searchParams;
+      // Keep campaign labels separate from the page URL and discard address-like values.
+      function campaign(key:string) {
+        const value=url.searchParams.get(key);
+        return value && /^[a-z0-9][a-z0-9._ -]{0,79}$/i.test(value) ? value : null;
+      }
       const payload=JSON.stringify({
         email:String(new FormData(form).get("email")).trim(),
         source:"public-archive",
         project:"The Ironic Ineptocracy",
         consent:"garnier-dossier-v1",
         pageUrl:url.origin+url.pathname,
-        utmSource:q.get("utm_source"),
-        utmMedium:q.get("utm_medium"),
-        utmCampaign:q.get("utm_campaign"),
+        utmSource:campaign('utm_source'),
+        utmMedium:campaign('utm_medium'),
+        utmCampaign:campaign('utm_campaign'),
       });
       const response=await fetch(collector+"/api/dossier-leads",{
         method:"POST",headers:{"Content-Type":"application/json"},body:payload,
@@ -28,6 +37,7 @@ export function DossierRequest() {
       if(!response.ok||(await response.json()).accepted!==true)throw Error("Request not accepted");
       form.reset();set("received");
     } catch { set("offline"); return; }
+    finally { pending.current=false; }
     try { window.gtag?.("event", "generate_lead", {event_category:"dossier",event_label:"garnier_dossier"}); }
     catch { /* Analytics does not change the receipt shown to the reader. */ }
   }

@@ -1,145 +1,131 @@
 import {notFound} from 'next/navigation';
 import {Scene} from '@/components/Scene';
+import {Depth} from '@/components/Depth';
 import {Action,Rule} from '@/components/Publication';
+import {Chapters,Facts,Heading,More,Paragraphs,Plate,Questions} from '@/components/Long';
 import {DossierRequest} from '@/components/DossierRequest';
 import {Share} from '@/components/Chrome';
 import {StructuredData} from '@/components/StructuredData';
-import {edition} from '@/lib/publication';
-import {graph,author,book,breadcrumbs,faqPage,type Answer} from '@/lib/schema';
+import {edition,origin} from '@/lib/publication';
+import {graph,author,authorPage,book,bookRef,breadcrumbs,faqPage,glossary} from '@/lib/schema';
+import {gallery,pictures} from '@/lib/pictures';
+import {people,portraitsFor} from '@/lib/people';
 import {inbox} from '@/lib/contact';
 import archive from '@/lib/archive.json';
+import pages from '@/lib/pages.json';
+import terms from '@/lib/glossary.json';
 
-const sectionKeywords: Record<string, string[]> = {
-  book: ["The Ironic Ineptocracy book", "Dillon Mohr novel", "satirical political thriller", "NeuroClick fiction", "Darnell Covington", "political satire novel"],
-  world: ["The Ironic Ineptocracy world map", "East Atlanta to Harvard", "Washington DC political fiction", "Dijon Garnier Tecca BankIt", "NeuroClick worldbuilding"],
-  dossier: ["The Garnier Dossier", "Dijon Garnier", "political thriller reader dossier", "Tecca BankIt NeuroClick", "The Ironic Ineptocracy free reader file"],
-  press: ["The Ironic Ineptocracy press kit", "Dillon Mohr author press room", "satirical political thriller review copy", "ironicineptocracy@agentmail.to"],
-  "reader-guide": ["The Ironic Ineptocracy reader guide", "political thriller book club questions", "satirical political fiction discussion guide", "classroom reading companion"],
-};
-const sectionFaqs: Partial<Record<string, readonly Answer[]>> = {
-  book: [
-    { q: "What is The Ironic Ineptocracy about?", a: "A perfect SAT score takes Darnell Covington from East Atlanta to Harvard, where his talent draws the attention of people who see promise as property. The novel blends political satire, political thriller tension, and dark humor around private capital and public memory." },
-    { q: "Who wrote The Ironic Ineptocracy?", a: "The Ironic Ineptocracy is written by Dillon Mohr. The manuscript is in active revision and readers can explore seven character files, nine dispatches, and The Garnier Dossier online." },
-    { q: "Where should new readers start in the public archive?", a: "Read selected lines from the novel, open the free Garnier Dossier or start with The File Opens in Dispatches." },
-  ],
-  "reader-guide": [
-    { q: "Is this reader guide spoiler-safe for book clubs?", a: "Yes. Every prompt on the reader guide and across the public archive focuses on early character choices, institutional pressure, and thematic questions without revealing the ending." },
-    { q: "How many questions should a book club cover in one meeting?", a: "Pick five to eight prompts from this guide and the twenty-question dispatch in Dispatches, grounding each point in a specific scene or institutional choice." },
-  ],
-};
-const sections: Record<string, [string, string, string, string]> = {
-  read: ['Selected lines','Selected lines','Read short excerpts from The Ironic Ineptocracy, a novel by Dillon Mohr.',''],
-  author: ['About the author','Dillon Mohr','About the author of The Ironic Ineptocracy. Contact Dillon Mohr for reader questions and press inquiries.',''],
-  book: [
-    "Book file",
-    "The book",
-    "Explore Dillon Mohr's satirical political thriller The Ironic Ineptocracy: a country losing the ability to tell competence from authority.",
-    "hero-daylight",
-  ],
-  world: [
-    "Field geography",
-    "The world",
-    "Follow Darnell from East Atlanta to Harvard and Philadelphia.",
-    "plate-harvard-daylight",
-  ],
-  dossier: [
-    "Restricted reader file",
-    "The Garnier Dossier",
-    "Power rarely arrives under its own name. Read all seven open leaves mapping Dijon Garnier, Tecca, BankIt, and NeuroClick.",
-    "/images/cast/char-garnier.webp",
-  ],
-  press: [
-    "For the record",
-    "Press room",
-    "Book facts, release status, official press contact (ironicineptocracy@agentmail.to), and a spoiler-safe briefing for reviewers, podcasters, and booksellers.",
-    "hero-daylight",
-  ],
-  "reader-guide": [
-    "Reading companion",
-    "Reader guide",
-    "Spoiler-safe political thriller discussion prompts and reading companion questions for book clubs, classrooms, and launch readers.",
-    "plate-harvard-daylight",
-  ],
+type Info={title:string;tab:string;description:string;keywords:string[];kind?:string;faqs?:string[][]};
+const sections:Record<string,Info>={
+ read:{title:'Selected lines',tab:'Read selected lines',description:'Lines from The Ironic Ineptocracy, a dark political satire by Dillon Mohr. Free to read, no email address needed.',keywords:['The Ironic Ineptocracy excerpt','political satire quotes','Dillon Mohr novel']},
+ book:{title:'The book',tab:'The book',kind:'flag',description:'What The Ironic Ineptocracy is about: Darnell Covington, a perfect SAT score, a small dorm room at Harvard and the powerful people who come looking for him.',keywords:['The Ironic Ineptocracy book','Dillon Mohr novel','satirical political thriller','political satire novel'],
+  faqs:[['What is The Ironic Ineptocracy about?','Darnell Covington, seventeen, gets a perfect SAT score the morning after his grandmother dies. At Harvard he and his roommate Javon Whitfield find out that a billionaire, a president and the CIA have all taken an interest in them.'],['Who wrote The Ironic Ineptocracy?','Dillon Mohr. The novel is in revision.'],['How long is the book?','The draft is about 99,000 words over thirty-eight chapters, and the author plans to cut twenty to thirty percent.']]},
+ themes:{title:'Themes',tab:'Themes',description:'Five ideas run through The Ironic Ineptocracy: excellence as a target, war as a product, memory as jurisdiction, loyalty as a trap and who gets to name the enemy.',keywords:['The Ironic Ineptocracy themes','political satire themes','surveillance fiction'],faqs:pages.themes.faqs},
+ world:{title:'The world',tab:'The world',kind:'flag',description:'The places in The Ironic Ineptocracy, from East Atlanta and Rosedale, Mississippi to a dorm at Harvard, a bar in Philadelphia and a hallway in Langley.',keywords:['The Ironic Ineptocracy setting','Rosedale Mississippi fiction','Harvard novel']},
+ dossier:{title:'The Garnier Dossier',tab:'The Garnier Dossier',kind:'dossier',description:'A free file on Dijon Garnier, the richest man alive in The Ironic Ineptocracy. Seven short pages on Tecca, BankIt and NeuroClick. No email address needed.',keywords:['The Garnier Dossier','Dijon Garnier','NeuroClick','free reader file']},
+ 'reader-guide':{title:'Reader guide',tab:'Reader guide',kind:'memo',description:'A spoiler-safe guide to The Ironic Ineptocracy for readers, book clubs and classrooms, with ten discussion questions and a place to start.',keywords:['book club questions political satire','The Ironic Ineptocracy reader guide','classroom discussion guide'],
+  faqs:[['Is this reader guide spoiler-safe?','Yes. Every question uses only what you can read on this site.'],['How many questions should a book club cover?','Five to eight in an hour. Pick the ones that start an argument.']]},
+ glossary:{title:'Glossary',tab:'Ineptocracy, kakistocracy and other words for who is in charge',description:'Plain definitions of ineptocracy, kakistocracy, plutocracy, kleptocracy, oligarchy and more, where each word came from and how they differ.',keywords:['ineptocracy definition','kakistocracy meaning','plutocracy vs oligarchy','incompetent government meaning']},
+ gallery:{title:'Evidence room',tab:'Evidence room, a gallery in three dimensions',description:'Portraits and places from The Ironic Ineptocracy, each one built with real depth. Move your cursor or scroll and the picture turns.',keywords:['The Ironic Ineptocracy art','character portraits','3D book art']},
+ faq:{title:'Questions and answers',tab:'Questions and answers',description:'Short answers about The Ironic Ineptocracy: the plot, the characters, the word in the title, where to start and when it comes out.',keywords:['The Ironic Ineptocracy FAQ','what is ineptocracy','Dillon Mohr'],faqs:pages.faq.groups.flatMap(g=>g.items)},
+ press:{title:'Press room',tab:'Press room',kind:'memo',description:'Book details, a one-sentence and a one-paragraph description, story angles, a press image and a contact for The Ironic Ineptocracy by Dillon Mohr.',keywords:['The Ironic Ineptocracy press kit','Dillon Mohr press']},
+ author:{title:'Dillon Mohr',tab:'Dillon Mohr, author',kind:'memo',description:'Dillon Mohr is the author of The Ironic Ineptocracy, a dark political satire. Notes on where the draft stands and how to reach him.',keywords:['Dillon Mohr','Dillon Mohr author']},
 };
 export const dynamicParams=false;
 export const generateStaticParams=()=>Object.keys(sections).map(section=>({section}));
 type Params={params:Promise<{section:string}>};
 async function lookup({params}:Params){
  const {section}=await params;if(!Object.hasOwn(sections,section))notFound();
- const [,title,description]=sections[section as keyof typeof sections];
- return {section,title,description,path:'/'+section+'/'};
+ return {section,...sections[section],path:'/'+section+'/'};
 }
 export async function generateMetadata(p:Params){
- const {section,title,description,path}=await lookup(p);return edition(path,title,description,false,sectionKeywords[section]);
+ const {tab,description,path,keywords}=await lookup(p);return edition(path,tab,description,false,keywords);
 }
 const file=[
  ['Subject','Dijon Garnier. Born in France. The richest man alive. A terrible public speaker, which ought to be more of a handicap than it is.'],
  ['Tecca','Garnier makes cars. Start with the ordinary transaction. You want to get somewhere, so you buy a car. How many more decisions do you make about the company once the keys are in your hand?'],
- ['BankIt','Now put the same name on a bank. Take a pencil and draw two columns. Put the things you own on the left. Put the people you owe on the right. Where do you put Garnier?'],
+ ['BankIt','Now put the same name on the app that holds your money. Take a pencil and draw two columns. Put the things you own on the left. Put the people you owe on the right. Where do you put Garnier?'],
  ['NeuroClick','A device for the brain. Garnier sells it as mercy. A person in pain has an excellent reason to listen. How many questions would you ask if the person in pain were somebody you loved?'],
  ['Public speaking','“Any good marketer knows you have to convince the consumer before they buy the product.” Read that sentence again with a ballot in your hand.'],
  ['The podium','President Ronald McNulty likes winners. He knows exactly where to stand when the cameras turn on. Garnier knows how to sell something before anyone has seen it.'],
  ['A note in the margin','Fold the sheet down the middle. On one side, write the name of the person who can lose an election. On the other, write the name of the person who still owns all three companies the next morning.']
 ];
+const mail=(press:boolean)=>'mailto:'+inbox+'?subject='+encodeURIComponent((press?'Press inquiry':'Reader note')+' / The Ironic Ineptocracy');
+type Group={h:string;p?:string[];ol?:string[];ul?:string[];link?:string[]};
+function Prose({items}:{items:Group[]}){
+ return <>{items.map(s=><section key={s.h}><h2>{s.h}</h2>{s.p&&<Paragraphs p={s.p}/>}{s.ol&&<ol>{s.ol.map(t=><li key={t} dangerouslySetInnerHTML={{__html:t}}/>)}</ol>}{s.ul&&<ul>{s.ul.map(t=><li key={t}>{t}</li>)}</ul>}<More link={s.link}/></section>)}</>;
+}
+const lines:[string,string,string][]=[
+ ['You want to know what capitalism really looks like? Don’t read a textbook. Just look up.','Javon','He’s looking at something expensive.'],
+ ['The worst part is that it’s beautiful. That’s how they get you. They make oppression gorgeous.','Javon','Still looking at it.'],
+ ['It’s ironic how small our dorm is despite this being the school everyone dreams of attending.','Darnell','Three hundred square feet.'],
+ ['Maybe America was a faux leather seat, but it was still his seat.','Darnell','He grew up being told it was real.'],
+ ['What you need, fool, why are you always bothering me?','Dre Cole','He has already started helping.'],
+ ['Dijon knew war was shaped by perception.','','The first line of a chapter about selling one.'],
+ ['You’re walking around like you swallowed a classified document whole.','Dijon Garnier','To Alec Daheim, who had.'],
+ ['There are no rooms for the next six hours. Come back later.','Avigail','She doesn’t look up.'],
+ ['I have no answer and absolutely no idea. Maybe that’s the fun of it.','Avigail','Somebody asked her about the future.'],
+];
 function Reading(){
  return <article className="prose reading">
    <h1>Selected <em>lines.</em></h1>
-   <p>Short excerpts from <cite>The Ironic Ineptocracy</cite> by Dillon Mohr.</p>
-   <blockquote>“The worst part is that it’s beautiful. That’s how they get you. They make oppression gorgeous.”</blockquote>
-   <blockquote>“Maybe America was a faux leather seat, but it was still his seat.”</blockquote>
-   <blockquote>“You want to know what capitalism really looks like? Don’t read a textbook. Just look up.”</blockquote>
-   <blockquote>“I have no answer and absolutely no idea. Maybe that’s the fun of it.”<cite>Avigail</cite></blockquote>
-   <div className="actions"><Action href="/dispatches/the-file-opens/">Read the first dispatch</Action><Action quiet href="/characters/">Meet the characters</Action></div>
+   <p>Nine short pieces of <cite>The Ironic Ineptocracy</cite> by Dillon Mohr, with a little about where each one is standing when it happens.</p>
+   {lines.map(([t,who,note])=><figure key={t}><blockquote>“{t}”</blockquote><figcaption>{who&&<strong>{who}. </strong>}{note}</figcaption></figure>)}
+   <div className="actions"><Action href="/characters/darnell-covington/">Start with Darnell</Action><Action quiet href="/dossier/">Read the dossier</Action></div>
  </article>
 }
-function About({press}:{press:boolean}){
- return <>
-   <h1>{press?<>Press <em>room.</em></>:<>Dillon <em>Mohr.</em></>}</h1>
-   <p>Dillon Mohr is writing <cite>The Ironic Ineptocracy</cite>, a dark political satire about two Harvard roommates and the people taking an interest in them.</p>
-   {!press&&<p>Part of the work of revising the novel is getting the villains to spend less time explaining their plans. Another part is making sure the characters sound different when they’re angry.</p>}
-   <Action href={'mailto:'+inbox+'?subject='+encodeURIComponent((press?'Press inquiry':'Reader note')+' / The Ironic Ineptocracy')}>{press?'Contact for press':'Email Dillon'}</Action>
-   <p className="address"><a href={'mailto:'+inbox}>{inbox}</a></p>
- </>
-}
-function Copy({name}:{name:string}){
+function Head({name}:{name:string}){
  switch(name){
-  case 'author':case 'press':return <About press={name==='press'}/>;
-  case 'book':return <><h1>The <em>Ironic</em><br/>Ineptocracy<span>.</span></h1>
-   <p>At seventeen, Darnell Covington sits for the SAT the morning after losing his grandmother. Medicaid wouldn’t cover her surgery. He gets every question right.</p>
-   <p>He’s headed for Harvard. The stranger at his graduation is headed wherever Darnell goes.</p>
-   <Action href="/read/">Read an excerpt</Action></>;
-  case 'world':return <><h1>Three <em>places.</em></h1><p>A graduation, a dorm room and a baseball game. Follow Darnell from the one place he knows everyone to the places where someone knows him.</p><Action quiet href="#places">Follow the route</Action></>;
-  case 'reader-guide':return <><h1>Reader <em>guide.</em></h1><p>Start with a few lines from the novel. Meet Darnell and Javon, then keep a pencil handy for the Garnier Dossier.</p><Action href="/read/">Start reading</Action></>;
-  default:return <><h1>The Garnier <em>Dossier.</em></h1><p>Seven pages on the richest man alive. A fictional file from the world of the novel, open to read without an email address.</p><div className="actions"><Action href="#dossier-reader">Read the file</Action><Action quiet href="#request">Email a copy</Action></div></>
+  case 'author':return <><h1>Dillon <em>Mohr.</em></h1><p>Dillon Mohr is writing <cite>The Ironic Ineptocracy</cite>, a dark political satire about two Harvard roommates and the people taking an interest in them.</p><Action href={mail(false)}>Email Dillon</Action><p className="address"><a href={'mailto:'+inbox}>{inbox}</a></p></>;
+  case 'press':return <><h1>Press <em>room.</em></h1><p>Everything you need to write about the book, and two things to please leave out.</p><Action href={mail(true)}>Contact for press</Action><p className="address"><a href={'mailto:'+inbox}>{inbox}</a></p></>;
+  case 'book':return <><h1>The <em>Ironic</em>{' '}<br/>Ineptocracy<span>.</span></h1><p>A perfect score, a small room and a country run by the people least able to run it. A dark political satire by Dillon Mohr.</p><div className="actions"><Action href="/read/">Read an excerpt</Action><Action quiet href="/characters/">Meet the characters</Action></div></>;
+  case 'world':return <><h1>Eight <em>places.</em></h1><p>A graduation, a dorm room, a ballgame, a front desk. Follow Darnell from the one place where he knows everybody to the places where somebody knows him.</p><Action quiet href="#places">Follow the route</Action></>;
+  case 'reader-guide':return <><h1>Reader <em>guide.</em></h1><p>For one reader, a book club or a classroom. Keep a pencil handy.</p><Action href="/read/">Start reading</Action></>;
+  default:return <><h1>The Garnier <em>Dossier.</em></h1><p>Seven pages on the richest man alive. A fictional file from the world of the novel, open to read without an email address.</p><div className="actions"><Action href="#dossier-reader">Read the file</Action><Action quiet href="#request">Email a copy</Action></div></>;
  }
 }
-function Notes({name}:{name:string}){
+function Body({name}:{name:string}){
  switch(name){
- case 'book':return <><h2>Ineptocracy</h2><p>A government run by the least capable people in it.</p><p>Darnell’s new roommate, Javon Whitfield, would like a seat in the Senate. First, the two valedictorians have to figure out how to share three hundred square feet.</p><Action quiet href="/characters/">Open the character files</Action></>;
- case 'author':return <><h2>From the writing desk</h2><p>Read Dillon’s essays about what makes a political novel funny and who gets to decide which version of an event survives.</p><Action quiet href="/dispatches/">Read the dispatches</Action></>;
- case 'world':return <div id="places"><h2>East Atlanta</h2><p>There are 197 graduates. Darnell can account for every parent but one. The stranger has green eyes.</p><h2>Harvard</h2><p>Javon passed up fifty-seven Division I offers to be here. Darnell takes a look around their room. “Ironic how small our dorm is.”</p><h2>Philadelphia</h2><p>At a bar, a CIA agent tails a teenager. The Phillies are in the thirteenth inning. For a while the agent has another priority.</p><Action quiet href="/characters/alec-daheim/">Open Alec’s file</Action></div>;
- case 'press':return <><h2>Book details</h2><dl>{[['Title',archive.title],['Author',archive.author],['Genre','Political satire / thriller'],['Status','Novel in progress']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><h2>Short description</h2><p>{archive.premise}</p>
- <a className="press-image" download="The-Ironic-Ineptocracy.png" href="/images/social/ineptocracy-og.png"><img width="1200" height="630" loading="lazy" src="/images/social/ineptocracy-og.png" alt="The Bleeding Standard with the novel title and author"/>Download press image (PNG, 1200 × 630)</a><p><a href="/author/">Author biography</a></p></>;
- case 'reader-guide':return <><h2>For discussion</h2><ol><li><a href="/characters/darnell-covington/">Darnell</a> received one B. Why does it matter that it was in history?</li><li><a href="/characters/javon-whitfield/">Javon</a> distrusts the government. Why would that make him want to join it?</li><li>Where in <a href="/dossier/">Garnier’s file</a> would you draw the line between buying a service and trusting a person?</li></ol><Action quiet href="/dispatches/political-thriller-book-club-questions/">Twenty more book club questions</Action></>;
- default:return <>
-   <article id="dossier-reader" tabIndex={-1}><h2>Reader’s copy</h2>
+ case 'book':return <><Facts rows={pages.home.brief.facts}/><Chapters sections={pages.book.sections} scenes={['exam','corridor','podium','paperback','archive']}/></>;
+ case 'world':return <div id="places" className="places">{pages.world.places.map((x,i)=><section id={x.id} key={x.id} className={i%2?'flip':''}><Plate id={x.k} wide/><div><span className="meta">Place {i+1} of {pages.world.places.length}</span><h2>{x.h}</h2><Paragraphs p={x.p}/><More link={x.link}/></div></section>)}</div>;
+ case 'author':return <div className="prose"><Prose items={pages.author.sections}/><Action quiet href="/dispatches/">Read Dillon’s essays</Action></div>;
+ case 'press':return <div className="prose"><h2>Book details</h2><dl>{[['Title',archive.title],['Author',archive.author],['Genre','Dark political satire, thriller pacing'],['Length','About 99,000 words in draft'],['Status','In revision'],['Characters',people.map(p=>p.name).join(', ')]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><Prose items={pages.press.sections}/>
+  <h2>Images</h2><a className="press-image" download="The-Ironic-Ineptocracy.png" href="/images/social/case-017.png"><img width="1200" height="630" loading="lazy" src="/images/social/case-017.png" alt="Darnell Covington with the novel title and author"/>Download press image (PNG, 1200 × 630)</a><p>Every portrait and scene is in the <a href="/gallery/">evidence room</a>. All of the people in them are fictional.</p></div>;
+ case 'reader-guide':return <div className="prose"><Prose items={pages.guide.sections}/><Action quiet href="/dispatches/political-thriller-book-club-questions/">Twenty more book club questions</Action></div>;
+ default:return <div className="prose"><article id="dossier-reader" tabIndex={-1}><h2>Reader’s copy</h2>
     <nav className="leaves" aria-label="Dossier pages">{file.map(([k],i)=><a key={k} href={'#leaf-'+(i+1)} aria-label={'Page '+(i+1)+', '+k}>{i+1}</a>)}</nav>
     {file.map(([k,v],i)=><section id={'leaf-'+(i+1)} className="leaf" key={k}><span className="meta">DG / 04 &nbsp; &nbsp; 0{i+1} / 07</span><h3>{k}</h3><p>{v}</p></section>)}
-   </article><DossierRequest/>
- </>
+   </article><Action quiet href="/characters/dijon-garnier/">Open Garnier’s character file</Action><DossierRequest/></div>;
  }
 }
+function Themes(){
+ const t=pages.themes;
+ return <><div className="opening-words"><Heading html={t.h}/><p className="intro">{t.intro}</p></div>
+  <div className="ideas">{t.items.map((x,i)=><section id={x.id} key={x.id} className={i%2?'flip':''}><Plate id={x.k} wide priority={!i}/><div><h2>{x.h}</h2><Paragraphs p={x.p}/><More link={x.link}/></div></section>)}</div></>;
+}
+function Glossary(){
+ return <><h1>Words for <em>who’s in charge.</em></h1><p className="intro">There’s a name for every way a government can go wrong. An ineptocracy is run by the least capable people in it. Here’s how it compares with the others.</p>
+  <dl className="terms">{terms.map(t=><div key={t.term} id={t.term.toLowerCase()}><dt>{t.term}</dt><dd><p className="answer">{t.meaning}</p><p>{t.differs}</p><p className="origin"><strong>Where it came from.</strong> {t.origin} <a href={t.source}>Source</a></p></dd></div>)}</dl>
+  <div className="actions"><Action href="/dispatches/what-is-ineptocracy/">Read What Is an Ineptocracy?</Action><Action quiet href="/characters/ronald-mcnulty/">Meet one in office</Action></div></>;
+}
+function Gallery(){
+ return <><h1>Evidence <em>room.</em></h1><p className="intro">Every picture here has its own measured depth. Move your cursor, or scroll, and it turns with you. The people are all fictional.</p>
+  <h2 className="hall">Portraits</h2><div className="wall faces">{people.flatMap(p=>portraitsFor(p.slug).map((id,n)=><figure key={id}><a href={'/characters/'+p.slug+'/'}><Depth kind="portrait" id={id} alt={(n?'Earlier portrait of ':'Portrait of ')+p.name}/></a><figcaption>{p.name}{n?', earlier portrait':''}</figcaption></figure>))}</div>
+  {gallery.length>0&&<><h2 className="hall">Places and objects</h2><div className="wall">{gallery.map(id=><figure key={id}><Depth id={id} alt={pictures[id].alt}/><figcaption>{pictures[id].caption}</figcaption></figure>)}</div></>}</>;
+}
 export default async function Section(p:Params){
- const {section,title,path}=await lookup(p);
- const faqs=sectionFaqs[section]??[];
- const kind=section==='dossier'?'dossier':['book','world'].includes(section)?'flag':'memo';
- return <div className="shell interior">
-   <StructuredData value={graph(author,book,breadcrumbs(path,[title,path]),...(faqs.length?[faqPage(path,faqs)]:[]))}/>
-   <Rule id="Case 017">{section==='read'?'From the novel':title}</Rule>
-   {section==='read'?<Reading/>:<>
-    <div className="split reverse"><div><Copy name={section}/></div>
-     <Scene kind={kind} priority label={kind==='flag'?'A flag dripping red ink':title+' archival folder'} headline={title}/></div>
-    <div className="prose"><Notes name={section}/>{faqs.length>0&&<section><h2>Reader questions</h2>{faqs.map(({q,a})=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>}</div></>}
+ const {section,title,description,path,kind,faqs=[]}=await lookup(p);
+ const page={'@type':'WebPage','@id':origin+path,url:origin+path,name:title,description,inLanguage:'en-US',about:bookRef,isPartOf:{'@id':origin+'/#website'}};
+ const nodes=[section==='author'?{...authorPage}:page,...(section==='author'?[author]:section==='book'?[author,book]:[]),breadcrumbs(path,[title,path]),...(faqs.length?[faqPage(path,faqs.map(([q,a])=>({q,a})))]:[]),...(section==='glossary'?[glossary(path,terms)]:[])];
+ const long=['read','themes','glossary','gallery','faq'].includes(section);
+ return <div className={'shell interior '+section}>
+   <StructuredData value={graph(...nodes)}/>
+   <Rule id="Case 017">{title}</Rule>
+   {section==='read'&&<Reading/>}{section==='glossary'&&<Glossary/>}{section==='gallery'&&<Gallery/>}
+   {section==='themes'&&<><h1 className="sr">Themes in The Ironic Ineptocracy</h1><Themes/></>}
+   {section==='faq'&&<><h1>Questions, <em>answered.</em></h1><p className="intro">{pages.faq.intro}</p>{pages.faq.groups.map((g,i)=><Questions key={g.h} title={g.h} items={g.items} id={'group-'+(i+1)}/>)}</>}
+   {!long&&<><div className="split reverse"><div><Head name={section}/></div><Scene kind={kind??'memo'} priority label={kind==='flag'?'A flag dripping red ink':title+' archival folder'} headline={title}/></div><Body name={section}/></>}
+   {section!=='faq'&&faqs.length>0&&<Questions items={faqs}/>}
    <Share/>
  </div>
 }

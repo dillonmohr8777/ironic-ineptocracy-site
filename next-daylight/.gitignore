@@ -7,3 +7,6 @@ tsconfig.tsbuildinfo
 .env.*
 !.env.example
 .DS_Store
+/public/reading-room.js
+/public/plates/
+/public/images/social/case-017.png
