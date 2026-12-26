@@ -215,7 +215,7 @@ export function chest(cut, spine, hip, wear) {
       v.x *= neck
       v.z *= 1.035
       const cord = Math.pow(Math.max(0, cos((Math.abs(a - PI) - 2.73 + i * 0.103) * 3.6)), 8)
-      v.k *= 1 + 0.11 * cord * c
+      v.k *= (1 + 0.11 * cord * c) * (0.87 - 0.35 * cap((v.y - 0.437) / 0.067))
       v.z += 0.0026 * cord * c
     },
   )

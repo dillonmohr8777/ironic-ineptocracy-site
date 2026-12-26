@@ -1,6 +1,7 @@
 // A cut pattern has one smooth surface per swatch and per-vertex pigment.
 // All pieces, including small embroidery, go into the same indexed skin.
 import * as T from 'three'
+import { skinLight } from './skin-light.js'
 
 const TAU = Math.PI * 2
 const pigment = new T.MeshStandardMaterial({
@@ -18,6 +19,7 @@ pigment.onBeforeCompile = (shader) => {
     shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n cutP=position;')
   shader.fragmentShader =
     'varying vec3 cutP;\n' +
+    skinLight +
     shader.fragmentShader
       .replace(
         '#include <color_fragment>',
@@ -35,7 +37,9 @@ pigment.onBeforeCompile = (shader) => {
         '#include <opaque_fragment>',
         `
   float clothEdge=1.-max(0.,dot(normal,normalize(vViewPosition)));
-  outgoingLight+=vec3(.057,.061,.077)*pow(clothEdge,3.5);
+  float flesh=isSkin(vColor.rgb);
+  outgoingLight=mix(outgoingLight,easeSkin(outgoingLight,diffuseColor.rgb),flesh);
+  outgoingLight+=vec3(.057,.061,.077)*pow(clothEdge,3.5)*(1.-.7*flesh);
   #include <opaque_fragment>`,
       )
 }

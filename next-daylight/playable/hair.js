@@ -1,6 +1,7 @@
 // All lengths in metres. The undercut is fitted to the skull at the temples,
 // occiput and nape. Hair, stitches and the removable cap share the head skin.
-import { Color } from 'three'
+import { BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshStandardMaterial } from 'three'
+import { surfaces } from './surfaces.js'
 import { ballCap } from './hair-cap.js'
 
 const PI = Math.PI,
@@ -93,10 +94,11 @@ export function hair(cut, head, wear) {
   const style = named[kind] || (woman ? girls : boys)[Math.floor(seed / 2) % 6]
   const D = kind === 'darnell',
     J = kind === 'javon'
+  // Javon's low fade is shaded on the scalp itself.
+  if (J) return { setCap() {} }
   let state = (seed * 3907 + 101 + kind.length * 147) >>> 0
   const rand = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
   const crown = cut.bone(head, 'Hair • ' + style, 0, 0.165, -0.019)
-  const capBase = cut.points(head)
   const h = cut.points(crown)
   const base = new Color(
     {
@@ -117,7 +119,7 @@ export function hair(cut, head, wear) {
   const strand = (pts, color, sz = 0.001, sides = 4) => h.line(color, pts, sz, sides)
   const accent = pigment(1.78)
   const fade = style === 'crop' || style === 'curl' || style === 'hollow' || style === 'crew'
-  const afro = J || style === 'curl' || style === 'twists' || style === 'high'
+  const afro = style === 'curl' || style === 'twists' || style === 'high'
   const recede = style === 'silver' || style === 'hollow'
   const parted = style === 'part' || style === 'silver' || style === 'bob' || style === 'flick'
   const femalePin = style === 'bun' || style === 'chignon' || style === 'ponytail' || style === 'braid'
@@ -126,8 +128,8 @@ export function hair(cut, head, wear) {
   function anchor(a) {
     const x = Math.acos(clamp((cos(a) + 1) * 0.5) * 2 - 1)
     let [y] = gradient(hairline, x)
+    if (D) y = mix(0.185, 0.151, smooth(0.56, 1.38, x)) - 0.082 * smooth(1.7, 2.84, x)
     if (fade) y += 0.008 * smooth(1.1, 2.8, x)
-    if (J) y -= 0.006 * Math.exp(-((x - 0.73) ** 2) / 0.014)
     if (recede)
       y +=
         (style === 'hollow' ? 0.035 : 0.013) * smooth(0.15, 0.78, x) * (1 - smooth(0.95, 1.47, x)) +
@@ -147,19 +149,16 @@ export function hair(cut, head, wear) {
     const [rx, back, front] = gradient(skull, y)
     const depth = (front - back) * 0.5
     const plane = (front + back) * 0.5
-    const rim = smooth(0, 0.125, t)
+    const rim = smooth(0, D ? 0.21 : 0.125, t)
     const blade = smooth(0.128, 0.214, y)
     const [b, m, top] = lengths[style]
-    const surface = mix(b, m, blade) + 0.0016 + (D ? 0.002 : 0)
+    const surface = mix(b, m, blade) + 0.0016 - (D ? 0.002 : 0)
     const w1 = sin(a * 12 + t * 11 + phase),
       w2 = sin(23 * a - t * 8),
       w3 = sin(36 * a + t * 22 + sin(a * 9))
-    const ridge = sin(78 * t + 6 * sin(a * 2 + phase) + sin(33 * a + t * 9))
     let wave = afro
-      ? 0.0026 * (w1 + 0.65 * w2 + 0.55 * w3)
-      : J
-        ? 0.00053 * ridge
-        : 0.0018 * (w1 + 0.34 * w2)
+      ? (D ? 0.0012 : 0.0026) * (w1 + 0.65 * w2 + 0.55 * w3)
+      : 0.0018 * (w1 + 0.34 * w2)
     const part = parted ? Math.exp(-((sn - partSign * 0.39) ** 2) / 0.01) * max(0, cs) : 0
     if (parted) wave += 0.005 * max(0, cs) * (1 - sn * partSign) * 0.7 - 0.005 * part
     const tangent = pow(max(0, 1 - t * t), 0.52)
@@ -173,18 +172,61 @@ export function hair(cut, head, wear) {
       plane + 0.019 + polar(cs, 0.927) * (depth + width) + 0.0025 * cs * rim * tangent,
     ]
   }
-  const rows = student ? (afro ? 19 : 12) : J ? 43 : D ? 33 : 24
-  const meridians = student ? (afro ? 52 : 29) : J ? 77 : D ? 78 : 48
+  // The curl tile comes from the top of the same portrait as the face.
+  // Fade the first rows into the rooted scalp and tuck the top under the cap.
+  if (D) {
+    const p = [], uv = [], idx = []
+    const n = 108, m = 38
+    for (let j = 0; j <= m; j++) {
+      for (let k = 0; k <= n; k++) {
+        const u = k / n, v = j / m
+        const lift = (rand() - 0.5) * 0.0046 * smooth(0, 0.12, v) * (1 - v * v)
+        // Share the displacement on both sides of the texture seam.
+        const q = k === n ? p.slice(-3 * n, -3 * n + 3) : at(u * TAU, v, lift)
+        p.push(...q)
+        uv.push(u * 8, v * 6)
+        const i = j * (n + 1) + k
+        if (j && k) idx.push(i - n - 2, i - n - 1, i, i - n - 2, i, i - 1)
+      }
+    }
+    const g = new BufferGeometry()
+    g.setAttribute('position', new Float32BufferAttribute(p, 3))
+    g.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+    g.setIndex(idx)
+    g.computeVertexNormals()
+    const normal = g.attributes.normal
+    for (let j = 0; j <= m; j++) {
+      const i = j * (n + 1)
+      normal.copyAt(i + n, normal, i)
+    }
+    const curls = new Mesh(
+      g,
+      new MeshStandardMaterial({
+        map: surfaces.curls,
+        bumpMap: surfaces.curls,
+        bumpScale: 0.00017,
+        roughness: 0.77,
+      }),
+    )
+    curls.castShadow = curls.receiveShadow = true
+    crown.add(curls)
+    const hat = ballCap(cut, head)
+    return {
+      setCap(on = true) {
+        hat.scale.setScalar(on ? 1 : 0.00001)
+        curls.visible = !on
+      },
+    }
+  }
+  const rows = student ? (afro ? 19 : 12) : 24
+  const meridians = student ? (afro ? 52 : 29) : 48
   let profile = []
   for (let i = 0; i <= rows; i++) {
-    let t = i / rows,
-      edge = fade ? [0.51, 0.43, 0.34, 0.21, 0.1, 0.04][i] || 0 : 0
+    let edge = fade ? [0.51, 0.43, 0.34, 0.21, 0.1, 0.04][i] || 0 : 0
     if (style === 'hollow') edge += 0.08
     const tint = base.clone().lerp(skin, edge)
     profile.push([0, 1, 1, 0, 0, 1, tint])
   }
-  // Darnell's lower fade stays visible through the back opening of the cap.
-  // Keeping the undercut distinct lets the cap compress only his upper curls.
   const fit = (v, a, i, s, c) => {
     const t = i / rows
     const q = at(a, t)
@@ -192,7 +234,7 @@ export function hair(cut, head, wear) {
     v.y = q[1]
     v.z = q[2]
     const ripple = sin(56 * t + 4 * sin(a * 2) + sin(a * 18 - t * 11))
-    const f = ripple * (J ? 0.23 : 0.085) + (rand() - 0.5) * (afro ? 0.91 : 0.47)
+    const f = ripple * 0.085 + (rand() - 0.5) * (afro ? 0.91 : 0.47)
     const directional = parted
       ? 0.21 * cos(29 * a + 12 * t * partSign)
       : femalePin
@@ -213,39 +255,10 @@ export function hair(cut, head, wear) {
       v.k *= 0.87 + 0.68 * hue
     }
   }
-  if (D) {
-    // A black rooted underlayer follows the lower occipital edge, with
-    // lighter tapered pigment at each temple, independent of the upper curls.
-    const levels = 10
-    capBase.rings(
-      base,
-      Array.from({ length: levels + 1 }, (_, r) => [
-        0,
-        1,
-        1,
-        0,
-        0,
-        1,
-        base.clone().lerp(skin, [0.5, 0.36, 0.25, 0.14, 0.08, 0.03][r] || 0),
-      ]),
-      39,
-      1,
-      (v, a, i, s, c) => {
-        const t = i / levels,
-          y = mix(anchor(a), 0.213, t)
-        const [w, b, f] = gradient(skull, y),
-          edge = smooth(0, 0.12, t) * 0.0056
-        v.x = polar(s, 0.91) * (w + edge)
-        v.y = y
-        v.z = (f + b) * 0.5 + polar(c, 0.91) * ((f - b) * 0.5 + edge)
-        v.k = (0.65 + 0.48 * rand()) * (c > 0.57 ? 0.72 : 1)
-      },
-    )
-  }
   h.rings(base, profile, meridians, 1, fit)
   // Tapered growth at the temples and scalp breaks the uniformly round edge.
   if (!student) {
-    for (let j = 0; j < (J ? 136 : 63); j++) {
+    for (let j = 0; j < 63; j++) {
       const a = rand() * TAU,
         t = 0.016 + rand() * 0.23
       const root = at(a, t, 0.0003),
@@ -264,20 +277,20 @@ export function hair(cut, head, wear) {
   if (afro) {
     // A shallow, tightly curled field follows the cranium. Put individual
     // short wisps just above that surface, never beads on the silhouette.
-    for (let i = 0; i < (student ? 24 : J ? 1050 : 200); i++) {
+    for (let i = 0; i < (student ? 24 : 200); i++) {
       const a = rand() * TAU,
         t = 0.087 + rand() * 0.77
       const pts = []
       for (let j = 0; j < 4; j++) {
         const u = a + j * 0.026,
           rr = Math.sin((PI * j) / 3)
-        const q = at(u, t + 0.011 * Math.cos(j * 1.61), 0.00055 + rr * (J ? 0.00465 : 0.0028))
-        pts.push([...q, 0.00042 + (J ? 0.00146 : 0.00088) * rr])
+        const q = at(u, t + 0.011 * Math.cos(j * 1.61), 0.0003 + rr * 0.0028)
+        pts.push([...q, 0.00053 + 0.00088 * rr])
       }
       strand(pts, pigment(0.53 + rand() * 1.72), 0.001, 3)
     }
   } else if (fade) {
-    for (let j = 0; j < (student ? 32 : J ? 190 : 138); j++) {
+    for (let j = 0; j < (student ? 32 : 138); j++) {
       const a = rand() * TAU,
         t = 0.08 + rand() * 0.78
       const points = []
@@ -318,14 +331,7 @@ export function hair(cut, head, wear) {
   if (femalePin) pinned(h, style, base, student, rand, at)
   if (style === 'flick' || style === 'soft' || style === 'part')
     fringe(h, base, student, rand, at, partSign, style)
-  const hat = D ? ballCap(cut, head) : undefined
-  function setCap(on = true) {
-    if (!hat) return
-    hat.scale.setScalar(on ? 1 : 0.00001)
-    crown.scale.setScalar(on ? 0.00001 : 1)
-  }
-  // Visibility is applied by pose only after the bind matrices exist.
-  return { crown, hat, setCap }
+  return { setCap() {} }
 }
 const snDir = (a) => (sin(a) > 0 ? 1 : -1)
 
