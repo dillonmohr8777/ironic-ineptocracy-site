@@ -64,3 +64,38 @@ test('the melt has a direct scene and an on-demand film when motion is off', asy
   assert.ok(file.ok());
   assert.equal((await file.body()).subarray(4,8).toString(), 'ftyp');
 });
+
+test('static and reduced-motion readers open the excerpt without a page transition',async t=>{
+  const base=new URL(process.env.READER_URL || 'http://127.0.0.1:3000');
+  assert.equal(base.protocol,'http:');
+  assert.ok(['127.0.0.1','localhost'].includes(base.hostname));
+  const browser=await chromium.launch();
+  t.after(()=>browser.close());
+  for(const [javaScriptEnabled,reducedMotion] of [[false,'no-preference'],[true,'reduce']]){
+    const page=await browser.newPage({javaScriptEnabled,reducedMotion,serviceWorkers:'block'});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('**/*',route=>{
+      const req=route.request();
+      return req.method()==='GET' && new URL(req.url()).origin===base.origin
+        ? route.continue() : route.abort();
+    });
+    await page.goto(base.origin+'/book/#reader');
+    // A skipped navigation animation can still reject its ready promise.
+    // Inspect the active rules because the rejection depends on load timing.
+    const animated=await page.evaluate(()=>{
+      const optedIn=rules=>[...rules].some(rule=>{
+        if(rule.media&&!matchMedia(rule.media.mediaText).matches)return false;
+        if(rule.cssRules)return optedIn(rule.cssRules);
+        return rule.cssText.startsWith('@view-transition') && rule.navigation==='auto';
+      });
+      return [...document.styleSheets].some(sheet=>optedIn(sheet.cssRules));
+    });
+    assert.equal(animated,false,'reader still opts in to cross-document animation');
+    await page.locator('a#reader').click();
+    await page.waitForURL(base.origin+'/read/');
+    assert.ok(await page.locator('main blockquote').count()>0);
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+});

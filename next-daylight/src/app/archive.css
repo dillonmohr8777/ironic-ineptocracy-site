@@ -275,7 +275,9 @@ footer .row>a:last-child{font-size:.92rem}
  html[data-motion=running]::view-transition-old(plate){animation:lower .32s ease-out}
  html[data-motion=running]::view-transition-group(plate){animation-duration:.42s}
 }
-@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled){
+ @view-transition{navigation:auto}
+}
 html[data-motion=paused]::view-transition-group(*),html[data-motion=paused]::view-transition-new(*),html[data-motion=paused]::view-transition-old(*){animation:none}
 @media(prefers-reduced-motion:reduce){
  ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none}
