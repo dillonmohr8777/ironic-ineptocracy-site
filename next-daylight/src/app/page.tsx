@@ -21,7 +21,7 @@ export default function Home(){
      <h1>The <em>Ironic</em>{' '}<br/>Ineptocracy</h1>
      <p className="tag">Failure isn’t an accident. It’s policy.</p>
      <p className="pitch">Darnell Covington scored a perfect 1600. Harvard noticed. So did a man with thirty-three passports.</p>
-     <div className="actions"><Action href="/read/">Read an excerpt</Action><Action quiet href="/dossier/">Open the dossier</Action></div>
+     <div className="actions"><Action id="reader" href="/read/">Read an excerpt</Action><Action quiet href="/dossier/">Open the dossier</Action></div>
     </div>
     <a href="#promise" className="continue"><Icon name="right" size={17}/>Scroll to explore</a>
    </section>

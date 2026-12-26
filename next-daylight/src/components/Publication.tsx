@@ -2,8 +2,8 @@ import type {ReactNode} from 'react';
 import {essays,pathFor} from '@/lib/dispatches';
 import {Icon} from './Icon';
 
-export function Action({href,children,quiet=false}:{href:string;children:ReactNode;quiet?:boolean}){
- return <a className={quiet?'text-action':'action'} href={href}>{children}<Icon name="right" size={19}/></a>
+export function Action({id,href,children,quiet=false}:{id?:string;href:string;children:ReactNode;quiet?:boolean}){
+ return <a id={id} className={quiet?'text-action':'action'} href={href}>{children}<Icon name="right" size={19}/></a>
 }
 export function Rule({id,children}:{id:string;children:ReactNode}){
  return <div className="rule"><span className="eyebrow">{children}</span><span className="meta">{id}</span></div>

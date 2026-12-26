@@ -115,7 +115,15 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
  .beat .frame,.beat.lead .frame,.beat.other .frame{max-width:100%;width:100%}
  .beat h1{font-size:min(15.6vw,11.5svh);line-height:1.03;margin:.2em 0 .23em;letter-spacing:-.067em}
  .beat h2,.beat.other h2{font-size:min(10.3vw,7.6svh)}
- .beat .pitch{display:none}
+ /* Keep the premise and reading link together on narrow screens. */
+ .beat.lead .tag{display:none}
+ .beat.lead{padding:38svh var(--side) 4svh}
+ .beat.lead .frame{position:relative;isolation:isolate}
+ .beat.lead .frame:before{
+  content:"";position:absolute;z-index:-1;inset:-12svh calc(-1 * var(--side)) -4svh;
+  background:linear-gradient(transparent,var(--shade) 28%,var(--shade));pointer-events:none
+ }
+ .beat.lead p.pitch{font-size:1rem;line-height:1.38;max-width:29em;margin:.8em 0 1em}
  .beat .tag{font-size:clamp(1.3rem,4.6vw,2.1rem);margin:0 0 1.2em}
  .beat .eyebrow{font-size:.67rem}
  .beat p:not(.tag){font-size:1.03rem;margin:.75em 0}
@@ -136,7 +144,7 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
  .brand{font-size:1.08rem}
  .brand .insignia{width:32px}
  .mode select{font-size:.8rem}
- .beat.lead{padding-top:45svh;padding-bottom:6svh}
+ .beat.lead{padding-top:35svh}
  .beat h1{font-size:15.8vw;margin:.28em 0 .37em}
  .beat .eyebrow{font-size:.66rem;gap:10px;letter-spacing:.185em}
  .beat .actions{gap:18px}
@@ -198,3 +206,33 @@ body:has(.sequence) .mast>.row{border-bottom:1px solid var(--rule)}
 /* Keep the first frame underneath the opaque stage during GPU startup.
    WebKit may update the picture before compositing the first canvas. */
 .projection .film[data-ready=true] .model picture img{opacity:1}
+
+@media(max-width:530px) and (max-height:690px){
+ .beat.lead{padding-top:30svh;padding-bottom:3svh}
+ .beat.lead h1{font-size:min(15.8vw,8.5svh);margin:.18em 0}
+ .beat.lead p.pitch{margin:.6em 0 .8em}
+}
+@media(min-width:531px) and (max-width:960px) and (max-height:510px){
+ :root{--head:54px}
+ .beat.lead{min-height:100svh;align-items:center;padding:calc(var(--head) + 9px) var(--side) 12px}
+ .beat.lead .frame{width:69%;max-width:29rem}
+ .beat.lead .frame:before{display:none}
+ .beat.lead .tag{display:none}
+ .beat.lead h1{font-size:clamp(2rem,10.5svh,3.5rem);margin:.15em 0 .2em}
+ .beat.lead p.pitch{font-size:1rem;line-height:1.3;margin:.45em 0 .65em}
+ .beat.lead .action{min-height:44px;padding:12px 17px}
+ .beat.lead .actions{gap:14px}
+ .beat.lead .continue{display:none}
+ .projection .film picture img{object-position:96% 14%;object-fit:contain;height:100%}
+ :root[data-mode] .sequence .projection:before,:root[data-mode] .sequence[data-beat] .projection:before{
+  background:linear-gradient(90deg,var(--shade) 48%,color-mix(in srgb,var(--shade) 92%,transparent) 63%,transparent 79%)
+ }
+}
+
+@media(min-width:531px) and (max-width:860px) and (max-height:510px){
+ .projection .film .model{width:42%;margin-left:auto}
+ .projection .film picture img{object-position:60% 15%;object-fit:cover}
+}
+/* The reader should have opaque text from the first frame of navigation. */
+html:has(.reading)::view-transition-old(root){display:none}
+html:has(.reading)::view-transition-new(root){animation:none}
