@@ -1,16 +1,33 @@
 /* A single stage stays behind the opening seven passages. */
 :root:has(.sequence){scroll-padding-top:calc(var(--head) + 12px)}
-:root[data-selection=auto] body:has(.sequence) :is(.sequence,.mast){
+:root[data-mode]:not([data-mode=daylight]) body:has(.sequence) :is(.sequence,.mast){
  --shade:#040e20;--text:#fbf8f1;--body:#e0e6ee;--fade:#c0ccde;--paper:#040e20;
  --rule:#ffffff24;--accent:#f6c07b;--desk:#10223a;color:var(--text);color-scheme:dark
 }
-:root body:has(.sequence) .mast{position:sticky;top:0;margin-bottom:calc(-1 * var(--head));z-index:5;background:var(--shade)}
+:root body:has(.sequence) .mast{position:fixed;inset:0 0 auto;z-index:5;background:var(--shade)}
 body:has(.sequence) .mast>.row{width:92%;height:var(--head)}
 body:has(.sequence) .mast .tools{color:var(--text)}
+.outfits{display:flex;align-items:center;gap:3px;font-size:.94rem}
+.outfits button{position:relative;min-height:44px;min-width:44px;padding:0 9px;justify-content:center;font-weight:500;color:var(--fade)}
+.outfits button[aria-pressed=true]{color:var(--text);font-weight:650}
+.outfits button:after{content:"";position:absolute;bottom:5px;left:8px;right:8px;height:2px;background:transparent}
+.outfits button[aria-pressed=true]:after{background:var(--accent)}
+.outfits button:hover{color:var(--text)}
+@media(max-width:530px){.outfits{font-size:.84rem;gap:0}.outfits button{padding:0 6px}}
+@media(max-width:360px){body:has(.sequence) .mast>.row{gap:3px}.mast .brand{font-size:1rem}}
 body:has(.sequence) .mast .menu{gap:8px}
-.sequence{--side:5vw;background-color:var(--shade)}
+.sequence{
+ --side:5vw;background-color:var(--shade);
+ --opening:url('/plates/opening-wide.webp');--standing:url('/plates/melt-1.webp');
+ --pour:url('/video/darnell-melt.webp');--helix:url('/plates/helix.webp')
+}
+:root[data-mode]:not([data-mode=daylight]) .sequence{
+ --opening:url('/plates/opening-wide-night.webp');--standing:url('/plates/melt-1-night.webp');
+ --pour:url('/video/darnell-melt-night.webp');--helix:url('/plates/helix-night.webp')
+}
 .sequence .action,.sequence .watch{border-radius:3px;font-weight:590;letter-spacing:0}
-:root .sequence .lead .action{background:#f8bc72;color:#101824;box-shadow:none}
+:root .sequence .lead .action{background:#f5f5f2;color:#101824;box-shadow:none}
+:root:not([data-mode]) .sequence .lead .action,:root[data-mode=daylight] .sequence .lead .action{background:#811e2d;color:white}
 .sequence .watch{border:1px solid var(--rule);min-height:54px;justify-content:center;gap:9px;padding:12px 20px}
 .sequence .watch:hover{border-color:currentColor}
 .sequence .lead .actions{gap:14px}
@@ -26,6 +43,9 @@ body:has(.sequence) .mast .menu{gap:8px}
 .sequence #melt{scroll-margin-top:calc(-20svh - var(--head))}
 .sequence .beat:focus{outline:none}
 :root[data-selection] .sequence .projection:before{background:linear-gradient(90deg,var(--shade),color-mix(in srgb,var(--shade) 94%,transparent) 30%,transparent 57%)}
+@media(min-width:961px),(min-width:861px) and (min-height:511px){
+ :root[data-mode=daylight] .sequence .projection:before{background:linear-gradient(90deg,var(--shade) 26%,color-mix(in srgb,var(--shade) 88%,transparent) 43%,transparent 60%)}
+}
 :root[data-selection=auto] .projection .film picture img{mask-image:none}
 .sequence .projection:after{background:linear-gradient(0deg,var(--shade),transparent 12%,transparent 89%,var(--shade))}
 @media(min-width:861px) and (max-height:765px){
@@ -82,9 +102,18 @@ body:has(.sequence) .mast .menu{gap:8px}
   background:linear-gradient(90deg,var(--shade) 39%,color-mix(in srgb,var(--shade) 94%,transparent) 55%,transparent 71%)}
 }
 
+/* A still must scroll away with the first section. Otherwise the flag can
+   reappear behind the next portrait when a renderer is unavailable. */
+:root:not([data-mode]) .sequence .projection,
+.sequence:has(.film .model[data-renderer=poster]) .projection{position:absolute;inset:0 0 auto}
+:root:not([data-mode]) .sequence .reel,
+.sequence:has(.film .model[data-renderer=poster]) .reel{margin-top:0}
+:root:not([data-mode]) .outfits{display:none}
+:root:not([data-mode]) .tools noscript a{font-weight:550;color:inherit;padding:12px 8px}
+
 /* Keep the same anchor and section geometry with or without WebGL. */
 .sequence:not(:has(.film[data-ready=true])) #melt:before{
- background:var(--shade) url('/video/darnell-melt.webp') no-repeat 91% center / auto min(83svh,54vw);
+ background:var(--shade) var(--pour) no-repeat 91% center / auto min(83svh,54vw);
  top:calc(20svh + var(--head));height:calc(100svh - var(--head));
  mask-image:linear-gradient(0deg,transparent,#000 17%,#000 87%,transparent);
 }
@@ -94,7 +123,7 @@ body:has(.sequence) .mast .menu{gap:8px}
    mask-image:linear-gradient(0deg,transparent,#000 14%,#000 96%,transparent)
  }
 }
-.sequence:not(:has(.film[data-ready=true])) :is(#anatomy,#price):before{background-image:url('/plates/helix.webp');background-size:36% auto}
+.sequence:not(:has(.film[data-ready=true])) :is(#anatomy,#price):before{background-image:var(--helix);background-size:36% auto}
 .sequence:not(:has(.film[data-ready=true])) #standard:before{background-image:url('/plates/flag.webp');background-size:47% auto}
 @media(max-width:860px){
  .sequence:not(:has(.film[data-ready=true])) :is(#anatomy,#price,#standard):before{background-size:auto 43%}

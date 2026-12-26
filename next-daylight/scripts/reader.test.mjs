@@ -51,7 +51,7 @@ test('the melt has a direct scene and an on-demand film when motion is off', asy
     if (url.pathname.endsWith('.mp4')) movieRequests++;
     return request.method()==='GET' && url.origin===base.origin ? route.continue() : route.abort();
   });
-  await page.goto(base.origin+'/#melt');
+  await page.goto(base.origin+'/?mode=daylight#melt');
   const link = page.locator('a.watch');
   assert.equal(await link.count(), 1);
   assert.equal(await link.getAttribute('href'), '/video/darnell-melt.mp4');

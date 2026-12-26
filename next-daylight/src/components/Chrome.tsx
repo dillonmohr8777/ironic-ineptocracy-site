@@ -1,8 +1,8 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {chooseMode,installClock,pauseMotion,type Selection} from '@/lib/worldMode';
-import {useSelection,usePaused} from '@/lib/useWorld';
+import {chooseMode,installClock,type Selection} from '@/lib/worldMode';
+import {useSelection,useWorld} from '@/lib/useWorld';
 import {inbox} from '@/lib/contact';
 import {Icon} from './Icon';
 
@@ -42,12 +42,8 @@ function useReaderReturn(){
 }
 export function Header(){
  useReaderReturn();
- const mode=useSelection(),paused=usePaused(),path=usePathname(),menu=useRef<HTMLDialogElement>(null);
- const [reduced,set]=useState(false);
- useEffect(()=>{
-  const stop=installClock(),q=matchMedia('(prefers-reduced-motion: reduce)');
-  const check=()=>set(q.matches);check();q.addEventListener('change',check);return()=>{q.removeEventListener('change',check);stop()}
- },[]);
+ const mode=useSelection(),day=useWorld()==='daylight',path=usePathname(),menu=useRef<HTMLDialogElement>(null);
+ useEffect(installClock,[]);
  function link([name,url]:string[]){return <a href={url} key={url} aria-current={path===url?'page':undefined}>{name}</a>}
  return <>
   <a className="skip" href="#main">Skip to content</a>
@@ -55,11 +51,13 @@ export function Header(){
     <Brand/>
     <nav aria-label="Primary">{pages.slice(0,5).map(link)}</nav>
     <div className="tools">
-     <label className="mode"><span className="sr">Lighting</span>
+     {path==='/'?<><div className="outfits" role="group" aria-label="Darnell’s outfit and lighting">
+       <button type="button" aria-pressed={day} title="Day at Harvard" onClick={()=>chooseMode('daylight')}>Day</button>
+       <button type="button" aria-pressed={!day} title="Night in uniform" onClick={()=>chooseMode('midnight')}>Night</button>
+     </div><noscript><a href="/video/darnell-melt-night.mp4">Night film</a></noscript></>:<label className="mode"><span className="sr">Lighting</span>
      <select value={mode} onChange={e=>chooseMode(e.target.value as Selection)}>
       <option value="auto">Auto</option><option value="daylight">Day</option><option value="dusk">Dusk</option><option value="midnight">Night</option>
-     </select></label>
-     <button className="pause" aria-label={reduced?'Motion off by system preference':paused?'Resume motion':'Pause motion'} title={reduced?'Motion off by system preference':paused?'Resume motion':'Pause motion'} disabled={reduced} onClick={()=>pauseMotion(!paused)}><Icon name={paused?'play':'pause'} size={16}/></button>
+     </select></label>}
      <button className="menu" onClick={()=>menu.current?.showModal()} aria-haspopup="dialog" aria-label="Open index"><Icon name="menu"/><span>Index</span></button>
     </div>
     <dialog aria-label="Site index" ref={menu} onClick={e=>{if(e.target===menu.current)menu.current?.close()}}>

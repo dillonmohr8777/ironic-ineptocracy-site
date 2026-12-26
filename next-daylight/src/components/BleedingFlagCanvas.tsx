@@ -2,12 +2,9 @@
 import { useEffect, useRef } from 'react';
 import { PRINT_PHASE, webRenderer } from '@/lib/flag';
 import { mountStage } from '@/lib/stage';
-import { pauseMotion } from '@/lib/worldMode';
-import { usePaused } from '@/lib/useWorld';
 import DystopianWorldCanvas from './DystopianWorldCanvas';
-import { Icon } from './Icon';
 export default function BleedingFlagCanvas(){
-  const ref=useRef<HTMLCanvasElement>(null),paused=usePaused();
+  const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{const c=ref.current!;return mountStage(c,()=>{
     const r=webRenderer(c);if(!r)return null;
     return {draw(f){const ratio=Math.min(devicePixelRatio,1.5),w=Math.max(1,Math.round(c.clientWidth*ratio)),h=Math.max(1,Math.round(c.clientHeight*ratio));
@@ -18,6 +15,5 @@ export default function BleedingFlagCanvas(){
     <div className="print-bed"><DystopianWorldCanvas/><i/><i/><i/><i/>
       <div className="flag-canvas" role="img" aria-label="The Bleeding Standard, a suspended linen flag shedding ink inside the North Gallery colonnade."><img className="print-poster" src="/images/editorial/standard-cutout.webp" alt="" width="1080" height="588" fetchPriority="high"/><canvas ref={ref} aria-hidden="true"/></div>
       <div className="film-slate micro" aria-hidden="true"><span>INT. 017</span><span>TAKE 01</span></div>
-    </div><figcaption><div><em>The Bleeding Standard</em><span className="micro">CLOTH & LIGHT STUDY, NO. 01</span></div>
-    <button className="pill motion-btn" aria-pressed={paused} onClick={()=>pauseMotion(!paused)} disabled={paused && typeof window!=='undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches}><Icon name={paused?'play':'pause'} size={12}/>{paused?'Resume Motion':'Pause Motion'}</button></figcaption></figure>;
+    </div><figcaption><div><em>The Bleeding Standard</em><span className="micro">CLOTH &amp; LIGHT STUDY, NO. 01</span></div></figcaption></figure>;
 }
