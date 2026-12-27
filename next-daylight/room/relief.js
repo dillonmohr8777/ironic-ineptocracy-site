@@ -7,8 +7,8 @@ export async function bytes(url){
  const r=await fetch(url,{credentials:'omit'});if(!r.ok)throw Error('Missing '+url);
  return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
-export async function picture(url,srgb=true){
- const r=await fetch(url,{credentials:'omit'});if(!r.ok)throw Error('Missing '+url);
+export async function picture(url,srgb=true,signal){
+ const r=await fetch(url,{credentials:'omit',signal});if(!r.ok)throw Error('Missing '+url);
  const b=await createImageBitmap(await r.blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});
  const t=new T.Texture(b);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=4;
  t.generateMipmaps=srgb;t.minFilter=srgb?T.LinearMipmapLinearFilter:T.LinearFilter;t.needsUpdate=true;
@@ -90,12 +90,12 @@ vec3 room(vec3 r){
  float up=smoothstep(-.9,1.,r.y);
  vec3 c=mix(vec3(.004,.007,.012),vec3(.02,.04,.07),up);
  // two tall softboxes, a horizon line and a red lamp behind him
- float box=smoothstep(.10,.0,abs(r.x+.46-cursor.x*.4)-.10)*smoothstep(-.35,.25,r.y)*smoothstep(1.02,.6,r.y);
- float strip=smoothstep(.05,.0,abs(r.x-.34-cursor.x*.3)-.025)*smoothstep(-.7,.1,r.y);
+ float box=(1.-smoothstep(.0,.10,abs(r.x+.46-cursor.x*.4)-.10))*smoothstep(-.35,.25,r.y)*(1.-smoothstep(.6,1.02,r.y));
+ float strip=(1.-smoothstep(.0,.05,abs(r.x-.34-cursor.x*.3)-.025))*smoothstep(-.7,.1,r.y);
  c+=vec3(2.9,2.4,1.8)*box+vec3(1.5,1.4,1.25)*strip;
  c+=vec3(.9,.19,.07)*pow(max(dot(r,normalize(vec3(.98,-.08,.02))),0.),11.)*.55;
  c+=vec3(.16,.27,.42)*pow(max(dot(r,normalize(vec3(-.9,-.2,.3))),0.),3.)*.5;
- c+=vec3(.5,.36,.2)*smoothstep(.07,.0,abs(r.y+.12))*.22;
+ c+=vec3(.5,.36,.2)*(1.-smoothstep(.0,.07,abs(r.y+.12)))*.22;
  return c;
 }
 void main(){
@@ -107,7 +107,7 @@ void main(){
  if(!gl_FrontFacing)N=-N;
  float luma=dot(rgb,vec3(.225,.68,.095));
  vec3 key=normalize(vec3(-.62+.8*cursor.x,.5+.35*cursor.y,.9));
- float lit=max(dot(N,key),0.),edge=1.-max(dot(eye,N),0.);
+ float lit=max(dot(N,key),0.),edge=1.-clamp(dot(eye,N),0.,1.);
  // The photograph keeps its own light. Moving the key light only leans on it.
  vec3 c=mix(vec3(luma),rgb,.93)*(.7+.42*lit+.14*day);
  c+=rgb*vec3(1.,.72,.5)*pow(lit,6.)*.34;
@@ -118,7 +118,7 @@ void main(){
  vec3 R=reflect(-eye,N);
  float fres=.05+.95*pow(edge,4.);
  vec3 wax=mix(rgb,vec3(luma)*vec3(1.25,.92,.7),.35)*(.42+.72*lit);
- wax+=vec3(.75,.16,.05)*rgb*pow(1.-abs(dot(N,key)),2.)*.7;
+ wax+=vec3(.75,.16,.05)*rgb*pow(1.-min(1.,abs(dot(N,key))),2.)*.7;
  wax+=room(R)*(fres*.9+.1);
  vec3 metal=mix(vec3(1.,.66,.24),vec3(1.,.87,.62),fres);
  vec3 gold=metal*(room(R)+vec3(.05,.03,.012)+.16*lit*lit)+vec3(1.,.86,.6)*pow(max(dot(R,key),0.),60.)*1.4;
@@ -150,7 +150,7 @@ void main(){
 export const beadpaint={
  vertexShader:'varying vec3 n,eye;void main(){mat4 m=modelViewMatrix*instanceMatrix;n=normalize(mat3(m)*normal);vec4 p=m*vec4(position,1.);eye=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
  fragmentShader:`varying vec3 n,eye;uniform vec2 cursor;uniform float a;${frag.slice(frag.indexOf('vec3 room('),frag.indexOf('void main(){'))}
- void main(){vec3 N=normalize(n),R=reflect(-eye,N);float f=.05+.95*pow(1.-max(dot(N,eye),0.),4.);
+ void main(){vec3 N=normalize(n),R=reflect(-eye,N);float f=.05+.95*pow(1.-clamp(dot(N,eye),0.,1.),4.);
   vec3 c=mix(vec3(1.,.66,.24),vec3(1.,.87,.62),f)*(room(R)*1.1+vec3(.10,.06,.024)+.3*max(N.y,0.)*vec3(1.,.8,.6));gl_FragColor=vec4(c,a);
   #include <colorspace_fragment>
  }`};

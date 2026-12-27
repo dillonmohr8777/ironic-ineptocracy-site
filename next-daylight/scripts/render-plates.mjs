@@ -4,6 +4,10 @@ import {chromium} from 'playwright-core';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import sharp from 'sharp';
 import {artwork} from './edition-files.mjs';
+import {moment,at,MARK} from '../room/shot.mjs';
+
+// Moments of the film, by the clock that melts him or by a mark in the shot.
+const scene={'melt-1':moment(.23),'melt-2':moment(.48),helix:moment(.67),'cell-1':at(MARK.cell+14),'cell-2':at(MARK.strand),'cell-3':at(MARK.dock+18)};
 
 const dir=process.argv[2]==='dev'?'public':'out';
 await mkdir(dir+'/plates',{recursive:true});
@@ -29,17 +33,17 @@ try{
   const code=name.replace(/-night$/,'');
   const mode=name.endsWith('-night')?'midnight':'daylight';
   const dpr=process.env.ROOM_SUPERSAMPLE==='2'&&code!=='logo'?2:1;
-  const data=await page.evaluate(async({code,w,h,phase,x,dpr,mode})=>{
+  const data=await page.evaluate(async({code,w,h,phase,x,dpr,mode,progress})=>{
     const canvas=document.createElement('canvas');
-    const kind=code==='helix'||/^(opening|melt)-/.test(code)?'film':code.startsWith('case')?'case':code;
+    const kind=code==='helix'||/^(opening|melt|cell)-/.test(code)?'film':code.startsWith('case')?'case':code;
     let ok=false;
     const room=await window.createReadingRoom(canvas,{kind,centred:code==='helix',still:true,low:false,phase},r=>{ok=r.type==='frame'});
-    room.set({w,h,active:true,dpr,x,mode:kind==='film'?mode:'dusk',progress:code==='case1'?.5:code==='case2'?1:code==='melt-1' ? .23 : code==='melt-2' ? .48 : code==='helix' ? .67 : 0});
+    room.set({w,h,active:true,dpr,x,mode:kind==='film'?mode:'dusk',progress});
     if(!ok)throw Error('No frame for '+code);
     const result=canvas.toDataURL('image/png').split(',')[1];
     room.stop();canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
     return result;
-  },{code,w,h,phase,x,dpr,mode});
+  },{code,w,h,phase,x,dpr,mode,progress:code==='case1'?.5:code==='case2'?1:scene[code]??0});
   const png=Buffer.from(data,'base64');
   if(png.length<800)throw Error('Empty artwork '+code);
   return png;
@@ -51,9 +55,9 @@ try{
      for(let i=0;i<25;i++)strips.push({input:await render('logo',144,96,.3+i*.11,.6*Math.sin(i*.17)),top:0,left:i*144});
      await sharp({create:{width:3600,height:96,channels:4,background:'#00000000'}}).composite(strips).webp({quality:86}).toFile(dest);
    }else{
-     const [w,h]=code.startsWith('opening-wide')||code.startsWith('melt-')?[1600,1000]:code.startsWith('opening-phone')?[780,1688]:code==='portrait'?[896,1200]:code.startsWith('helix')?[900,1200]:code==='logo'?[400,270]:[1200,960];
+     const [w,h]=/^(opening-wide|melt-|cell-)/.test(code)?[1600,1000]:code.startsWith('opening-phone')?[780,1688]:code==='portrait'?[896,1200]:code.startsWith('helix')?[900,1200]:code==='logo'?[400,270]:[1200,960];
      const png=await render(code,w,h);
-     await sharp(png).webp({quality:/^(opening|melt)-/.test(code)?78:86,effort:5}).toFile(dest);
+     await sharp(png).webp({quality:/^(opening|melt|cell)-/.test(code)?78:86,effort:5}).toFile(dest);
      if(code==='logo'&&dir==='out'){
        for(const n of [180,192,512,48]){
          const b=await sharp(png).resize(n,n,{fit:'contain',background:'#151617'}).flatten({background:'#151617'}).png().toBuffer();

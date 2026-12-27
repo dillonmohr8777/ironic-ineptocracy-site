@@ -32,7 +32,11 @@ test('the excerpt stays in reach on short screens and from old bookmarks', async
     await link.press('Enter');
     await page.waitForURL(base.origin+'/read/');
     assert.ok(await page.locator('main blockquote').count() > 0);
-    assert.equal(await page.locator('main form').count(), 0);
+    // Letters are offered on this page, but only after the excerpt. Nothing gates the reading.
+    assert.ok(await page.evaluate(() => {
+      const last = [...document.querySelectorAll('main blockquote')].pop(), form = document.querySelector('main form');
+      return !form || !!(last.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), 'a form comes before the excerpt');
     await page.goBack();
     await page.locator('a#reader:focus').waitFor({timeout: 5000});
   }
@@ -59,6 +63,21 @@ test('the melt has a direct scene and an on-demand film when motion is off', asy
   assert.equal(await page.locator('.film canvas').count(), 0);
   const scene = await page.locator('#melt .frame').boundingBox();
   assert.ok(scene && scene.y >= 0 && scene.y < 844);
+  // Without motion the one-cell shot is three stills, each one screen tall with its words in view.
+  for (const [width, height] of [[390,844], [1440,900]]) {
+    await page.setViewportSize({width, height});
+    for (const [id, still] of [['cell','cell-1'], ['inside','cell-2'], ['bond','cell-3']]) {
+      const seen = await page.evaluate(id => {
+        const section = document.getElementById(id);
+        scrollTo(0, section.getBoundingClientRect().bottom + scrollY - innerHeight);
+        const words = section.querySelector('.frame').getBoundingClientRect();
+        return {tall: section.offsetHeight / innerHeight, top: words.top, bottom: words.bottom, still: getComputedStyle(section, '::before').backgroundImage};
+      }, id);
+      assert.ok(seen.tall < 1.3, id+' keeps the scroll length of the film');
+      assert.ok(seen.top > 0 && seen.bottom <= height, id+' caption is off screen');
+      assert.ok(seen.still.includes('/plates/'+still+'.webp'), id+' has the wrong still');
+    }
+  }
   const src = await link.getAttribute('href');
   const file = await page.request.get(base.origin+src,{maxRedirects:0});
   assert.ok(file.ok());

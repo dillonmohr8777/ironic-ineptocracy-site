@@ -2,11 +2,13 @@
 import {useEffect,useRef,useState} from 'react';
 import {usePaused,useWorld} from '@/lib/useWorld';
 import {currentMode,observeWorld} from '@/lib/worldMode';
+import {filmAt} from '@/lib/reel';
+import {captions,closeness,surrounded} from '../../room/take.mjs';
 import {Icon} from './Icon';
 
 type State={active:boolean;mode:string;w:number;h:number;dpr:number;progress:number;x:number;y:number;yaw:number;zoom:number};
 type Engine={set:(state:State)=>void;stop:()=>void};
-type Report={type:string;scale:number;draws:number};
+type Report={type:string;scale:number;draws:number;reason?:string};
 type Start=(c:HTMLCanvasElement,opts:{kind:string;headline?:string;subject?:string;low:boolean},emit:(r:Report)=>void)=>Promise<Engine>;
 declare global {interface Window {createReadingRoom?: Start}}
 let loading:Promise<Start>|undefined;
@@ -53,7 +55,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
   if(paused||document.documentElement.dataset.motion==='paused'||!window.IntersectionObserver||!window.ResizeObserver)return;
   let disposed=false,worker:Worker|undefined,engine:Engine|undefined,visible=false,started=false,watchdog=0;
   let canvas:HTMLCanvasElement;
-  let x=0,y=0;
+  let x=0,y=0,shade='';
   const state=():State=>({active:visible&&!document.hidden,w:host.clientWidth,h:host.clientHeight,dpr:Math.max(devicePixelRatio||1,host.clientWidth<500?1.6:1),mode:film&&currentMode()!=='daylight'?'midnight':currentMode(),x,y,...pose.current});
   function sync(){
     if(disposed)return;
@@ -63,20 +65,34 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     worker?.postMessage(s);engine?.set(s);
   }
   repaint.current=sync;
-  function reset(){window.clearTimeout(watchdog);worker?.terminate();worker=undefined;engine?.stop();engine=undefined;canvas?.remove();host.dataset.renderer='poster';show(false)}
+  const captionsOf=()=>host.closest('.sequence')?.querySelectorAll<HTMLElement>('.close .frame')??[];
+  // The film also dims the reading shade, lights the masthead and fades three captions.
+  // Put all of that back whenever there is no picture behind them.
+  function leaveStage(){
+    if(!film)return;
+    shade='';host.closest<HTMLElement>('.projection')?.style.removeProperty('--near');
+    delete document.documentElement.dataset.shot;
+    captionsOf().forEach(f=>{f.style.removeProperty('opacity');f.style.removeProperty('translate')});
+  }
+  function clear(){window.clearTimeout(watchdog);leaveStage();worker?.terminate();worker=undefined;engine?.stop();engine=undefined;canvas?.remove();delete host.dataset.renderer;show(false)}
+  // Only the last failure turns the page into stills. They are laid out without the
+  // pinned picture, so doing it early would push the next renderer out of view.
+  function reset(){clear();host.dataset.renderer='poster'}
   function fresh(){canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');host.appendChild(canvas)}
   function frame(r:Report){
     if(disposed)return;
     if(r.type==='lost'){if(worker)fallback();else reset();return}
     window.clearTimeout(watchdog);
+    const first=!host.dataset.renderer;
     host.dataset.renderer=worker?'worker':'main';
-    host.dataset.quality=String(r.scale);host.dataset.frames=String(r.draws);show(true)
+    host.dataset.quality=String(r.scale);host.dataset.frames=String(r.draws);show(true);
+    if(film&&first)scroll();
   }
   const low=(navigator.hardwareConcurrency||4)<=4||innerWidth<640||((navigator as Navigator & {deviceMemory?:number}).deviceMemory??8)<=4;
   const opts={kind,headline,subject,low};
   async function fallback(){
     if(disposed)return;
-    reset();fresh();
+    clear();fresh();
     try{
       const create=await mainRenderer();
       if(disposed)return;
@@ -102,8 +118,15 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     if(film){
       const sequence=host.closest<HTMLElement>('.sequence');
       if(sequence){
-        const r=sequence.getBoundingClientRect();
-        pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
+        const p=pose.current.progress=filmAt(sequence);
+        if(host.dataset.renderer==='worker'||host.dataset.renderer==='main'){
+         // The shade that keeps the words readable lifts while the lens is close.
+         const near=closeness(p).toFixed(3),inside=surrounded(p),root=document.documentElement.dataset;
+         if(near!==shade){shade=near;host.closest<HTMLElement>('.projection')?.style.setProperty('--near',near)}
+         if(inside!==(root.shot==='inside')){if(inside)root.shot='inside';else delete root.shot}
+         const words=captions(p);
+         captionsOf().forEach((f,i)=>{const [shown,drift]=words[i];f.style.opacity=shown.toFixed(3);f.style.translate='0 '+drift.toFixed(1)+'px'});
+        }
       }
     }else if(isFile&&path&&!manual.current){
       const r=path.getBoundingClientRect(),run=r.height-(path.firstElementChild as HTMLElement).offsetHeight;
@@ -117,7 +140,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     }
     sync()
   }
-  const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)scroll();else sync()});observer.observe(host);
+  const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)scroll();else{leaveStage();sync()}});observer.observe(host);
   const size=new ResizeObserver(()=>{if(visible)scroll();else sync()});size.observe(host);
   const off=observeWorld(sync);
   let down:number|undefined,prev=0;

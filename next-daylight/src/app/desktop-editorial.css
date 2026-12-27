@@ -1,5 +1,5 @@
 /* Desktop visual design, layout grid, typography, and editorial polish.
-   Imported last in layout.tsx so all desktop breakpoints (>= 961px, >= 1024px,
+   Imported after the base styles in layout.tsx (only one-cell.css follows) so all desktop breakpoints (>= 961px, >= 1024px,
    >= 1280px, >= 1440px, >= 1920px) lock onto one disciplined editorial grid
    across daylight, dusk, and midnight modes while keeping 390x844 mobile intact. */
 
