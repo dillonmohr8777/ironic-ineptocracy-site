@@ -4,7 +4,8 @@ import { pigments, stream } from './yard-pigments.js'
 import { elm } from './canopy.js'
 import { daylight, surfaces, makeWater, makeSky, weather } from './surfaces.js'
 import { actor } from './cast.js'
-import { groundShade } from './scenery.js'
+import { contacts } from './contact.js'
+import { roleAt } from './roles.js'
 import { meridian } from './motor.js'
 
 const pi = Math.PI,
@@ -1068,13 +1069,15 @@ export function district(stage, foreign, idx) {
       }
     }
   }
-  let friend
+  const speakers = new Map()
   for (const g of pts) {
     if (g.prop === 'person') {
-      const companion = actor(foreign ? 'kit' : stage.lead === 'javon' ? 'darnell' : 'javon', 2, foreign)
+      const [role, label] = roleAt(stage,g,foreign)
+      const companion = actor(role, 32+speakers.size, foreign)
+      companion.label=label
       companion.root.position.set(g.x, 0.04, g.y)
       scene.add(companion.root)
-      friend = companion
+      speakers.set(g,companion)
     } else if (g.prop === 'car') {
       const obj = cityCar(0x233748)
       obj.position.set(g.x, 0.03, g.y)
@@ -1082,10 +1085,10 @@ export function district(stage, foreign, idx) {
       scene.add(obj)
     } else prop(k, g, rand)
   }
-  const player = actor(stage.lead, 2, foreign),
-    shade = groundShade()
-  scene.add(player.root, shade)
-  const lampLight = new T.PointLight(0xffce8b, inside ? 6 : night ? 12 : 0, 7, 1.58)
+  const player = actor(stage.lead, 2, foreign)
+  scene.add(player.root)
+  const ground = contacts(scene,[player,...speakers.values(),...cast],foreign,night,inside)
+  const lampLight = new T.PointLight(inside ? 0xffdfbe : night ? 0xffdfb2 : 0xffefe0, 0, 8, 1.75)
   scene.add(lampLight)
   const ring = new T.Mesh(
     new T.RingGeometry(1, 1.08, 64),
@@ -1113,38 +1116,53 @@ export function district(stage, foreign, idx) {
     bounds,
     blocks,
     player,
-    hazards,
+    hazards, speakers, night,
+    lightSubject(subject,eye,portrait){
+      // The camera-side fill is kept outside the actor even in a narrow hallway.
+      const dx=eye.x-subject.x,dz=eye.z-subject.z,m=1/Math.max(.001,Math.hypot(dx,dz))
+      lampLight.position.set(subject.x+(dx*1.93-dz*1.28)*m,2.62,subject.z+(dz*1.93+dx*1.28)*m)
+      lampLight.intensity=portrait ? (inside ? 3.6 : night ? 6.8 : 5.8) : inside ? 1.25 : night ? 4.6 : 1.8
+    },
     update(s, t, dt, target) {
       const { x, z } = s,
         root = player.root
-      root.position.set(x, 0.047, z)
+      root.position.set(x, 0.034, z)
       root.rotation.y = s.face
-      shade.position.set(x, 0.077, z)
       // Subtle head-turn look-at toward active objective or nearby companion
       const gx = target.x - x,
         gz = target.y - z
       const goalYaw = Math.PI - Math.atan2(gx, -gz)
       let look = Math.atan2(Math.sin(goalYaw - s.face), Math.cos(goalYaw - s.face))
       if (Math.abs(look) > 1.25) look = 0
-      player.pose({ t, dt, speed: s.pace, cap: !foreign, crouch: s.crouch, gesture: s.reach > 0, look: look * 0.55 })
-      lampLight.position.set(x + 0.26, 1.55, z + 0.6)
+      player.pose({ t, dt, speed: s.pace, cap: !foreign && !inside, crouch: s.crouch, gesture: s.reach > 0, look: s.reading ? .08 : look * .55 })
       light(root.position, t)
       ring.position.set(target.x, 0.098, target.y)
       ring.scale.setScalar(0.85 + 0.08 * Math.sin(t * 3))
       if (water) water.material.uniforms.time.value = t
-      if (friend) {
-        friend.root.lookAt(x, 0.04, z)
-        friend.pose({ t, dt, talk: !!s.reading, cap: !foreign, look: Math.sin(t * 0.8) * 0.14 })
+      for(const [g,friend] of speakers) {
+        const here=friend.root.position
+        const dx=x-here.x,dz=z-here.z
+        const bearing=Math.atan2(dx,dz)-friend.root.rotation.y
+        const delta=Math.atan2(Math.sin(bearing),Math.cos(bearing))
+        friend.root.rotation.y+=delta*(dt>0 ? 1-Math.exp(-dt*5.2) : 1)
+        friend.pose({t,dt,talk:s.speaker===g,cap:!foreign,look:delta*.32+.035*Math.sin(t*.9),lookPitch:(friend.height-player.height)*.5})
+
       }
       for (let i = 0; i < cast.length; i++) {
         const a = cast[i],
           f = i % 2 ? -1 : 1
         a.root.position.set((5.48 + 0.43 * (i % 3)) * f, 0.05, Math.sin(t * 0.057 + i * 2) * 26)
         a.root.rotation.y = Math.cos(t * 0.057 + i * 2) > 0 ? 0 : pi
-        a.pose({ t, dt, speed: 1.15 })
+        a.pose({ t, dt, speed: Math.abs(Math.cos(t*.057+i*2)*1.482), cap: !foreign })
       }
+      ground()
       traffic.forEach((car, i) => {
-        car.position.set(i % 2 ? -2 : 2, 0.04, (((t * 6.75 + i * 32) % 98) - 49) * (i % 2 ? 1 : -1))
+        const dir=i%2?1:-1, lane=-dir*2
+        const gap=(z-car.position.z)*dir
+        const blocked=gap>0 && gap<5.2 && Math.abs(x-lane)<1.72
+        const at=car.userData.travel??(i*32-49)
+        car.userData.travel=at>49 ? -49 : at+(blocked?0:dt*6.75)
+        car.position.set(lane,.04,car.userData.travel*dir)
         car.rotation.y = i % 2 ? 0 : pi
       })
     },

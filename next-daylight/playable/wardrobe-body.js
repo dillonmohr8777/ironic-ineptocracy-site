@@ -31,7 +31,8 @@ export function chest(cut, spine, hip, wear) {
     stitch = mul(coat, 1.52),
     dark = mul(pant, 0.64)
   const wide = w.pelvis
-  const length = D || mina || porter ? -94 : ellis ? -112 : w.hoodie ? -78 : w.short ? -38 : -64
+  const length = w.field ? -118 : D || mina || porter ? -111 : ellis ? -112 : w.hoodie ? -88 : w.short ? -38 : -92
+  cut.surface(w.field ? 'field' : 'denim')
   hips.ring(
     pant,
     [
@@ -52,6 +53,7 @@ export function chest(cut, spine, hip, wear) {
       v.k *= 1 - 0.2 * Math.pow(abs(z), 18) * (i < 4 ? 0.84 : 0.3)
     },
   )
+  cut.surface(w.field ? 'field' : 'canvas')
   const soften = 1,
     waist = 1
   // Profiles run from the shirt-tail to each trapezius. The last field
@@ -195,7 +197,8 @@ export function chest(cut, spine, hip, wear) {
     }
   }
   // Subtle sternomastoid, underjaw shadow and recessed round collar.
-  const neck = J ? 1.12 : woman ? 1.02 : 1.105
+  cut.surface('skin')
+  const neck = wear.kind === 'javon' ? 1.24 : woman ? 1.02 : 1.15
   ring(
     skin,
     [
@@ -219,6 +222,12 @@ export function chest(cut, spine, hip, wear) {
       v.z += 0.0026 * cord * c
     },
   )
+  cut.surface(w.field ? 'field' : 'canvas')
+  if (w.field) {
+    ring(mul(coat,.81), [[401,99,89,-7],[427,92,86,-8],[469,78,72,-9],[477,73,69,-9],[472,61,56,-9,0,.5]], 26,.91,
+      (v,a,i,s,c)=>{ v.y-=.056*Math.pow(Math.max(0,c),6); v.k*=1+.1*cos(9*a) })
+    return
+  }
   const collar = J ? coat : open ? shirt : mul(coat, 0.75)
   const collarRows = J
     ? [

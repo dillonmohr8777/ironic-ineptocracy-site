@@ -17,6 +17,7 @@ export const assets = [
   'brickwork.webp',
   'faces.webp',
   'curls.webp',
+  'cloth.webp',
   'weathered.webp',
   'coast.webp',
   'downpour.webp',

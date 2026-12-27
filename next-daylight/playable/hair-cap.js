@@ -2,11 +2,12 @@
 // embroidery all modelled on the fabric. No alpha masks or screen sprites.
 const { sin, cos, PI, max } = Math
 export function ballCap(cut, head) {
+  cut.surface('canvas')
   const hat = cut.bone(head, 'Ballcap', 0, 0.174, -0.019)
   const h = cut.points(hat)
   // A dark cotton facing just inside the rear cutout stays with the hat.
   h.oval('#221a1b', 0, -0.003, -0.106, 0.036, 0.021, 0.004, 12, 5)
-  const cloth = '#9e2332',
+  const cloth = '#7b2533',
     lower = '#681923',
     shade = '#481c25',
     thread = '#c34a4d',

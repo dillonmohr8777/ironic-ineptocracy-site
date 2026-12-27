@@ -1,48 +1,9 @@
 // A cut pattern has one smooth surface per swatch and per-vertex pigment.
 // All pieces, including small embroidery, go into the same indexed skin.
 import * as T from 'three'
-import { skinLight } from './skin-light.js'
+import { cloth, fabricMaterial, occlusion } from './fabric.js'
 
 const TAU = Math.PI * 2
-const pigment = new T.MeshStandardMaterial({
-  vertexColors: true,
-  roughness: 0.84,
-  metalness: 0.015,
-  side: T.DoubleSide,
-})
-pigment.name = 'Cotton, wool, leather'
-// The weave stays in garment coordinates through animation. Sub-pixel
-// threads wash out in the distance to avoid flicker on small figures.
-pigment.onBeforeCompile = (shader) => {
-  shader.vertexShader =
-    'varying vec3 cutP;\n' +
-    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n cutP=position;')
-  shader.fragmentShader =
-    'varying vec3 cutP;\n' +
-    skinLight +
-    shader.fragmentShader
-      .replace(
-        '#include <color_fragment>',
-        `
-  #include <color_fragment>
-  float fibreAttn = 1.0-smoothstep(.0004,.00175,length(fwidth(cutP)));
-  if(cutP.y>1.49&&abs(cutP.x)<.1)fibreAttn=0.;
-  float crossHatch = sin(cutP.y*1433.+cutP.z*138.)*sin((cutP.x+cutP.z)*1124.);
-  vec3 r=fract(floor(cutP*411.)*vec3(.1152,.1947,.2071));r+=dot(r,r.yzx+23.6);
-  float broken=fract((r.x+r.y)*r.z)-.5;
-  diffuseColor.rgb*=1.+fibreAttn*(.07*crossHatch+.108*broken);
-  `,
-      )
-      .replace(
-        '#include <opaque_fragment>',
-        `
-  float clothEdge=1.-max(0.,dot(normal,normalize(vViewPosition)));
-  float flesh=isSkin(vColor.rgb);
-  outgoingLight=mix(outgoingLight,easeSkin(outgoingLight,diffuseColor.rgb),flesh);
-  outgoingLight+=vec3(.057,.061,.077)*pow(clothEdge,3.5)*(1.-.7*flesh);
-  #include <opaque_fragment>`,
-      )
-}
 const axial = (x, power) => Math.sign(x) * Math.abs(x) ** power
 const V = (...p) => new T.Vector3(...p)
 
@@ -50,7 +11,10 @@ export function tailor(root, name, crowd = false) {
   const joints = [],
     offsets = [],
     id = new Map()
+  let swatch = cloth.detail
+  const surface = name => { swatch = cloth[name] }
   const position = [],
+    fabric = [],
     color = [],
     skinIndex = [],
     skinWeight = [],
@@ -72,9 +36,10 @@ export function tailor(root, name, crowd = false) {
   function points(b) {
     const joint = id.get(b),
       base = offsets[joint]
-    function add(x, y, z, c, k = 1, blend, weight = 0) {
+    function add(x, y, z, c, k = 1, blend, weight = 0, material = swatch) {
       const n = position.length / 3
       position.push(base.x + x, base.y + y, base.z + z)
+      fabric.push(material, occlusion(base.x+x, base.y+y, base.z+z, material))
       color.push(c.r * k, c.g * k, c.b * k)
       skinIndex.push(joint, blend ? id.get(blend) : 0, 0, 0)
       skinWeight.push(1 - weight, weight, 0, 0)
@@ -93,7 +58,7 @@ export function tailor(root, name, crowd = false) {
             cz = Math.cos(a)
           const v = { x: x + axial(sx, power) * rx, y, z: z + axial(cz, power) * rz, k }
           if (sculpt) sculpt(v, a, r, sx, cz)
-          add(v.x, v.y, v.z, c, v.k * (1 + 0.025 * cz), blend, weight)
+          add(v.x, v.y, v.z, c, v.k * (1 + 0.025 * cz), blend, weight, v.skin ? cloth.skin : swatch)
           if (r === 0) continue
           const i = first + n * r + j,
             next = first + n * r + ((j + 1) % n)
@@ -162,12 +127,13 @@ export function tailor(root, name, crowd = false) {
   function finish() {
     const geom = new T.BufferGeometry()
     geom.setIndex(index)
+    geom.setAttribute('fabric', new T.Float32BufferAttribute(fabric, 2))
     for (const [key, a] of Object.entries({ position, color, skinWeight })) {
       geom.setAttribute(key, new T.Float32BufferAttribute(a, key === 'skinWeight' ? 4 : 3))
     }
     geom.setAttribute('skinIndex', new T.Uint16BufferAttribute(skinIndex, 4))
     geom.computeVertexNormals()
-    const skin = new T.SkinnedMesh(geom, pigment)
+    const skin = new T.SkinnedMesh(geom, fabricMaterial())
     skin.name = name
     skin.add(joints[0])
     skin.bind(new T.Skeleton(joints))
@@ -177,5 +143,5 @@ export function tailor(root, name, crowd = false) {
     root.add(skin)
     return skin
   }
-  return { bone, points, finish }
+  return { bone, points, finish, surface }
 }

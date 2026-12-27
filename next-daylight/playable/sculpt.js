@@ -39,6 +39,15 @@ skinMat.onBeforeCompile = (sh) => {
       #include <color_fragment>
       // Close-cropped hair follows the actual skull, including the nape.
       float detail=1.-smoothstep(.0005,.0019,length(fwidth(localP)));
+      vec3 cell=fract(floor(localP*1436.)*vec3(.143,.217,.187));
+      cell+=dot(cell,cell.zxy+9.36);
+      float pore=fract(cell.y*(cell.z+cell.x))-.5;
+      // Continue the colour off the frontal capture across the temples and ears.
+      float ear=smoothstep(.06,.081,abs(localP.x))*(1.-smoothstep(.022,.062,localP.z));
+      float sideTone=(1.-weight.x)*(.84+.12*smoothstep(.02,.13,localP.y))+weight.x;
+      diffuseColor.rgb*=sideTone*(1.+detail*(.1+.12*(1.-weight.x))*pore);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.9,.82),ear);
+      diffuseColor.rgb*=1.-.28*(1.-smoothstep(.009,.052,localP.y))*(1.-smoothstep(.01,.08,localP.z));
       if(weight.y>.5){
         float x=abs(localP.x), y=localP.y, z=localP.z;
         float browLine=(weight.y>1.5 ? .181 : .183)-.004*smoothstep(.02,.057,x);
@@ -60,6 +69,7 @@ skinMat.onBeforeCompile = (sh) => {
     `)
     .replace('#include <opaque_fragment>', `
       outgoingLight=easeSkin(outgoingLight,diffuseColor.rgb);
+      outgoingLight+=diffuseColor.rgb*vec3(.063,.044,.035)*smoothstep(.02,.075,localP.z);
       float graze=1.-max(0.,dot(normal,normalize(vViewPosition)));
       outgoingLight+=outgoingLight*vec3(.16,.052,.026)*graze*graze;
       #include <opaque_fragment>
@@ -181,8 +191,8 @@ function geometry(wear) {
     neck = neck * neck * (3 - 2 * neck)
     const edge = Math.hypot(x, z + 0.019),
       inset = sat(1 - 0.023 / max(0.0002, edge))
-    x *= 1 - neck * inset
-    z = blend(z, -0.019, neck * inset)
+    x *= 1 - neck * inset * .82
+    z = blend(z, -0.019, neck * inset * .90)
     if (y < 0.005 && z < 0.058) {
       const sink = sat((0.005 - y) / 0.028)
       x *= 1 - 0.65 * sink
@@ -205,7 +215,7 @@ function geometry(wear) {
     uv[k * 2] = left + size * max(0.02, min(0.98, px / 162 + 0.5))
     uv[k * 2 + 1] = 1 - top - size * max(0.02, min(0.98, (198 - py) / 210))
     coverage[2 * k] = sat((pz - 18) / 36)
-    coverage[2 * k + 1] = wear.kind === 'javon' ? 1 : wear.kind === 'darnell' ? 2 : 0
+    coverage[2 * k + 1] = wear.kind === 'javon' ? 1 : wear.kind === 'darnell' ? 2 : wear.field ? 1 : 0
     const brow = gauss(abs(px) - 32, 26) * gauss(py - 142, 10) * f
     raise[u + 1] = 0.0036 * brow
     let shade = (0.92 + 0.14 * f) * (1 - 0.09 * sat((0.019 - y) * 51))
@@ -295,9 +305,9 @@ export function sculpt(cut, head, wear) {
   cut.points(teeth).oval('#bda48c', 0, 0, 0, 0.016, 0.0036, 0.0023, 20, 8)
   return (time, open, blink, voice, look, smile) => {
     const m = mesh.morphTargetInfluences
-    const rest = kind === 'javon' ? 0.072 : wear.woman ? 0.038 : 0.042
+    const rest = kind === 'javon' ? 0.035 : wear.woman ? 0.015 : 0.02
     m[0] = blend(rest, 1, blink)
-    m[1] = 0.26 * open
+    m[1] = 0.29 * open
     teeth.position.y = my + 0.0042 - 0.0048 * sat(open * 1.8)
     m[2] = (kind === 'javon' ? 0.125 : 0.03) + voice * 0.14 + 0.14 * smile
     m[3] = voice * (0.15 + 0.1 * sin(time * 3.4))
