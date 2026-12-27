@@ -19,8 +19,8 @@ export function Worlds({compact=false}:{compact?:boolean}){
  function launch(k:Key){mark(false);set(k);dialog.current?.showModal();window.gtag?.('event','game_open',{world:k})}
  return <><div className={'routes'+(compact?' compact':'')}>{chapters.map(([key,place,copy,alt],i)=><article key={key} id={key}>
   <a href={'/play/#'+key} className="still" onClick={e=>{if(!compact){e.preventDefault();launch(key)}}} aria-label={(compact?'Discover ':'Play ')+titles[key]}><img src={'/playable/'+key+'.jpg'} width={1440} height={810} alt={alt} loading={compact?'lazy':'eager'}/></a>
-  <div><span className="eyebrow">0{i+1} &nbsp; / &nbsp; {place} &nbsp; / &nbsp; About 25 minutes</span><h2>{titles[key]}</h2>
-  <p>{copy}</p>{compact?<a href={'/play/#'+key}>Explore this world</a>:<button className="action" onClick={()=>launch(key)}>Play {place}</button>}</div></article>)}</div>
+  <div className="world-copy"><span className="eyebrow">0{i+1} &nbsp; / &nbsp; {place} &nbsp; / &nbsp; About 25 minutes</span><h2>{titles[key]}</h2>
+  <p>{copy}</p>{compact?<a className="text-action world-link" href={'/play/#'+key}>Explore this world</a>:<button className="action" onClick={()=>launch(key)}>Play {place}</button>}</div></article>)}</div>
   {!compact&&<dialog className="playing" ref={dialog} aria-label={active?titles[active]:'Play'} onClose={()=>{set(null);mark(false)}} onCancel={e=>{if(ready)e.preventDefault()}}>
   {active&&<iframe title={titles[active]} ref={frame} allowFullScreen onLoad={()=>{mark(true);frame.current?.focus()}} src={'/playable/worlds.html#'+active}/>}
   {!ready&&<div role="status">Loading the world…</div>}

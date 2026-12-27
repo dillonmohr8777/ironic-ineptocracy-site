@@ -66,10 +66,12 @@ const lines:[string,string,string][]=[
  ['I have no answer and absolutely no idea. Maybe that’s the fun of it.','Avigail','Somebody asked her about the future.'],
 ];
 function Reading(){
- return <article className="prose reading">
-   <h1>Selected <em>lines.</em></h1>
-   <p>Nine short pieces of <cite>The Ironic Ineptocracy</cite> by Dillon Mohr, with a little about where each one is standing when it happens.</p>
-   {lines.map(([t,who,note])=><figure key={t}><blockquote>“{t}”</blockquote><figcaption>{who&&<strong>{who}. </strong>}{note}</figcaption></figure>)}
+ return <article className="reading">
+   <header className="reading-head">
+    <h1>Selected <em>lines.</em></h1>
+    <p>Nine short pieces of <cite>The Ironic Ineptocracy</cite> by Dillon Mohr, with a little about where each one is standing when it happens.</p>
+   </header>
+   <div className="reading-grid">{lines.map(([t,who,note],i)=><figure key={t}><span className="meta">0{i+1} / 09</span><blockquote>“{t}”</blockquote><figcaption>{who&&<strong>{who}. </strong>}{note}</figcaption></figure>)}</div>
    <div className="actions"><Action href="/characters/darnell-covington/">Start with Darnell</Action><Action quiet href="/dossier/">Read the dossier</Action></div>
  </article>
 }
@@ -88,14 +90,14 @@ function Body({name}:{name:string}){
  case 'book':return <><Facts rows={pages.home.brief.facts}/><Chapters sections={pages.book.sections} scenes={['exam','corridor','podium','paperback','archive']}/></>;
  case 'world':return <div id="places" className="places">{pages.world.places.map((x,i)=><section id={x.id} key={x.id} className={i%2?'flip':''}><Plate id={x.k} wide/><div><span className="meta">Place {i+1} of {pages.world.places.length}</span><h2>{x.h}</h2><Paragraphs p={x.p}/><More link={x.link}/></div></section>)}</div>;
  case 'author':return <div className="prose"><Prose items={pages.author.sections}/><Action quiet href="/dispatches/">Read Dillon’s essays</Action></div>;
- case 'press':return <div className="prose"><h2>Book details</h2><dl>{[['Title',archive.title],['Author',archive.author],['Genre','Dark political satire, thriller pacing'],['Length','About 99,000 words in draft'],['Status','In revision'],['Characters',people.map(p=>p.name).join(', ')]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><Prose items={pages.press.sections}/>
-  <h2>Two playable stories</h2><p>In <em>The Long Way South</em>, two roommates follow a lead from Cambridge to a townhouse in Virginia. <em>Two Fronts</em> puts the same friends on opposite sides of a deployment order. Each standalone preview saves progress in the browser. The full game is in development.</p><Action href="/play/">Play the previews</Action><h2>Game stills</h2><div className="press-stills">{[['south','The drive south'],['inside','The upstairs study'],['coast','The coastal road'],['woods','The forest']].map(([id,label])=><a key={id} download href={'/playable/'+id+'.jpg'}><img loading="lazy" alt={label} width={1440} height={810} src={'/playable/'+id+'.jpg'}/>{label} (JPG)</a>)}</div><p>Credit the game stills to Dillon Mohr, The Ironic Ineptocracy.</p>
-  <h2>Images</h2><a className="press-image" download="The-Ironic-Ineptocracy.png" href="/images/social/case-017.png"><img width="1200" height="630" loading="lazy" src="/images/social/case-017.png" alt="Darnell Covington with the novel title and author"/>Download press image (PNG, 1200 × 630)</a><p>Every portrait and scene is in the <a href="/gallery/">evidence room</a>. All of the people in them are fictional.</p></div>;
+ case 'press':return <div className="press-kit"><div className="press-grid"><section className="press-meta"><h2>Book details</h2><dl>{[['Title',archive.title],['Author',archive.author],['Genre','Dark political satire, thriller pacing'],['Length','About 99,000 words in draft'],['Status','In revision'],['Characters',people.map(p=>p.name).join(', ')]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section><div className="press-copy prose"><Prose items={pages.press.sections}/><section><h2>Two playable stories</h2><p>In <em>The Long Way South</em>, two roommates follow a lead from Cambridge to a townhouse in Virginia. <em>Two Fronts</em> puts the same friends on opposite sides of a deployment order. Each standalone preview saves progress in the browser. The full game is in development.</p><Action href="/play/">Play the previews</Action></section></div></div>
+  <section className="press-media"><h2>Game stills</h2><div className="press-stills">{[['south','The drive south'],['inside','The upstairs study'],['coast','The coastal road'],['woods','The forest']].map(([id,label])=><a key={id} download href={'/playable/'+id+'.jpg'}><img loading="lazy" alt={label} width={1440} height={810} src={'/playable/'+id+'.jpg'}/><span>{label} (JPG)</span></a>)}</div><p className="press-credit">Credit the game stills to Dillon Mohr, The Ironic Ineptocracy.</p></section>
+  <section className="press-media press-hero-asset"><h2>Press image</h2><a className="press-image" download="The-Ironic-Ineptocracy.png" href="/images/social/case-017.png"><img width="1200" height="630" loading="lazy" src="/images/social/case-017.png" alt="Darnell Covington with the novel title and author"/><span>Download press image (PNG, 1200 × 630)</span></a><p className="press-credit">Every portrait and scene is in the <a href="/gallery/">evidence room</a>. All of the people in them are fictional.</p></section></div>;
  case 'reader-guide':return <div className="prose"><Prose items={pages.guide.sections}/><Action quiet href="/dispatches/political-thriller-book-club-questions/">Twenty more book club questions</Action></div>;
- default:return <div className="prose"><article id="dossier-reader" tabIndex={-1}><h2>Reader’s copy</h2>
+ default:return <><div className="dossier-workspace"><aside className="dossier-rail" aria-label="Dossier index"><span className="eyebrow">DG / 04 Contents</span><nav className="dossier-toc" aria-label="Dossier pages">{file.map(([k],i)=><a key={k} href={'#leaf-'+(i+1)}><span className="meta">0{i+1}</span><span>{k}</span></a>)}</nav><Action quiet href="/characters/dijon-garnier/">Open Garnier’s file</Action></aside><div className="dossier-sheets"><article id="dossier-reader" tabIndex={-1} className="prose"><h2>Reader’s copy</h2>
     <nav className="leaves" aria-label="Dossier pages">{file.map(([k],i)=><a key={k} href={'#leaf-'+(i+1)} aria-label={'Page '+(i+1)+', '+k}>{i+1}</a>)}</nav>
     {file.map(([k,v],i)=><section id={'leaf-'+(i+1)} className="leaf" key={k}><span className="meta">DG / 04 &nbsp; &nbsp; 0{i+1} / 07</span><h3>{k}</h3><p>{v}</p></section>)}
-   </article><Action quiet href="/characters/dijon-garnier/">Open Garnier’s character file</Action><DossierRequest/></div>;
+   </article><div className="dossier-mobile-link"><Action quiet href="/characters/dijon-garnier/">Open Garnier’s character file</Action></div></div></div><DossierRequest/></>;
  }
 }
 function Themes(){
