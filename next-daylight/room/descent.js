@@ -24,7 +24,7 @@ function rain(low){
   vec3 p=position;float speed=2.+p.z*.22;
   p.y=mod(p.y-tick*speed+6.,12.)-6.;
   p.x+=sin(tick+p.z)*.08;
-  r=pow(.5+.5*sin(10.*p.z+tick*1.8),4.)*.37;
+  r=pow(max(0.,.5+.5*sin(10.*p.z+tick*1.8)),4.)*.37;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`,
  fragmentShader:`uniform float a;varying float r;void main(){gl_FragColor=vec4(.86,.91,.99,r*a);}`}));

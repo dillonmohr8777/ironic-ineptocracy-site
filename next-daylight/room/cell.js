@@ -174,7 +174,7 @@ export function skin(low,noise){
  uniform float day,open,strain;varying vec2 across;varying float thin,alive;varying vec3 eyeW;
  ${sky}
  void main(){
-  float r=1.-across.x*across.x;vec3 V=normalize(eyeW);
+  float r=max(0.,1.-across.x*across.x);vec3 V=normalize(eyeW);
   vec3 c=sky(-V,day)*mix(vec3(.75,.55,.42),vec3(.95,.62,.34),day)+mix(vec3(.10,.15,.22),vec3(.55,.34,.16),day);
   float a=r*alive*open*(.30+.60*thin)*smoothstep(.18,.62,strain);
   gl_FragColor=vec4(c*a*1.5+a*pow(r,7.)*mix(vec3(.46,.62,.88),vec3(1.1,.85,.52),day),a*.72);

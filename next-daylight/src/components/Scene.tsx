@@ -72,7 +72,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     if(!film)return;
     shade='';host.closest<HTMLElement>('.projection')?.style.removeProperty('--near');
     delete document.documentElement.dataset.shot;
-    captionsOf().forEach(f=>f.style.removeProperty('opacity'));
+    captionsOf().forEach(f=>{f.style.removeProperty('opacity');f.style.removeProperty('translate')});
   }
   function clear(){window.clearTimeout(watchdog);leaveStage();worker?.terminate();worker=undefined;engine?.stop();engine=undefined;canvas?.remove();delete host.dataset.renderer;show(false)}
   // Only the last failure turns the page into stills. They are laid out without the
@@ -113,7 +113,6 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     }catch{fallback()}
   }
   const path=host.closest<HTMLElement>('.opening');
-  const timed=!!globalThis.CSS?.supports('(animation-timeline:scroll()) and (animation-range:0% 100%)');
   function scroll(){
     if(!visible)return;
     if(film){
@@ -125,7 +124,8 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
          const near=closeness(p).toFixed(3),inside=surrounded(p),root=document.documentElement.dataset;
          if(near!==shade){shade=near;host.closest<HTMLElement>('.projection')?.style.setProperty('--near',near)}
          if(inside!==(root.shot==='inside')){if(inside)root.shot='inside';else delete root.shot}
-         if(!timed){const words=captions(p);captionsOf().forEach((f,i)=>{f.style.opacity=words[i].toFixed(2)})}
+         const words=captions(p);
+         captionsOf().forEach((f,i)=>{const [shown,drift]=words[i];f.style.opacity=shown.toFixed(3);f.style.translate='0 '+drift.toFixed(1)+'px'});
         }
       }
     }else if(isFile&&path&&!manual.current){

@@ -44,10 +44,10 @@ export const take=curve([[0,0],[1.1,20],[3.7,236],[6.6,372],[9.4,486],[11.7,566]
 // How much of the reading shade to lift while the lens is close.
 export const closeness=progress=>{const s=progress*SCROLL;return ramp(MARK.push+24,MARK.face-10,s)*(1-ramp(1064,MARK.anatomy-14,s))};
 
-// Strength of the three captions, for browsers without scroll timelines.
+// The three captions: how strongly each one shows, and how far it has drifted, in pixels.
 export const captions=progress=>{
  const s=progress*SCROLL,cell=PASSAGE.before,inside=cell+PASSAGE.cell,bond=inside+PASSAGE.inside,end=bond+PASSAGE.bond;
- const show=(from,to,a,b)=>{const held=to-from-100;return ramp(from+a[0]*held,from+a[1]*held,s)*(1-ramp(b[0],b[1],s))};
+ const show=(from,to,a,b)=>{const held=to-from-100,come=ramp(from+a[0]*held,from+a[1]*held,s),go=ramp(b[0],b[1],s);return [come*(1-go),26*(1-come)-18*go]};
  return [show(cell,inside,[.36,.54],[cell+.92*110,inside-90]),show(inside,bond,[.06,.26],[inside+.92*110,bond-86]),show(bond,end,[.58,.74],[end-92,end-66])];
 };
 // The masthead turns to light on dark only while the frame is full of him.

@@ -9,5 +9,5 @@ export function ramp(from:number,to:number,value:number):number;
 export function curve(marks:[number,number][]):(at:number)=>number;
 export function take(seconds:number):number;
 export function closeness(progress:number):number;
-export function captions(progress:number):[number,number,number];
+export function captions(progress:number):[shown:number,drift:number][];
 export function surrounded(progress:number):boolean;

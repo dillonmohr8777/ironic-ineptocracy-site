@@ -4,8 +4,11 @@ import {SCROLL,STOPS,along} from '../../room/take.mjs';
 // real layout keeps the film, its captions and Watch on the same line on all of them.
 function layout(story:HTMLElement){
  const box=story.getBoundingClientRect(),stage=story.querySelector<HTMLElement>('.projection');
- const starts=['cell','inside','bond','anatomy'].map(id=>(document.getElementById(id)?.getBoundingClientRect().top??box.top)-box.top);
- return {top:box.top,stops:[0,...starts,box.height-(stage?.offsetHeight??innerHeight)]};
+ // Stops only ever go forward, so a passage that is taken out leaves no jump behind.
+ let last=0;
+ const next=(y=last)=>last=Math.max(last,y);
+ const starts=['cell','inside','bond','anatomy'].map(id=>{const y=document.getElementById(id)?.getBoundingClientRect().top;return next(y===undefined?y:y-box.top)});
+ return {top:box.top,stops:[0,...starts,next(box.height-(stage?.offsetHeight??innerHeight))]};
 }
 // The share of the film that belongs to where the page is now.
 export function filmAt(story:HTMLElement){const {top,stops}=layout(story);return along(stops,STOPS,-top)/SCROLL}

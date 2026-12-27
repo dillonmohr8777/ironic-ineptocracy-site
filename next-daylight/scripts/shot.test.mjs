@@ -106,7 +106,7 @@ test('each photograph on the way in is sharper than the one above it',async()=>{
 
 test('any page layout maps onto the film and back without a jump',async()=>{
   assert.deepEqual(STOPS,[0,PASSAGE.before,PASSAGE.before+PASSAGE.cell,PASSAGE.before+PASSAGE.cell+PASSAGE.inside,SCROLL+100-PASSAGE.after,SCROLL]);
-  // Pixel positions of the passages on a desktop, a phone and a page where one is missing.
+  // Pixel positions of the passages on a desktop, a phone and a page where two start together.
   for(const page of [[0,3600,5490,7380,9540,11124],[0,3874,5562,7250,9174,11166],[0,900,900,1800,2700,2701]]){
     page.forEach((y,i)=>{if(i===0||y>page[i-1])assert.ok(Math.abs(along(page,STOPS,y)-STOPS[i])<1e-6)});
     let last=-1;
@@ -120,7 +120,7 @@ test('any page layout maps onto the film and back without a jump',async()=>{
 });
 
 // Drivers may return anything for these, so one phone could show what another does not.
-test('no shader relies on a result that GLSL leaves undefined',async()=>{
+test('no shader runs a ramp backwards or squares a signed value with pow',async()=>{
   const number=/^\s*-?(\d+\.?\d*|\.\d+)\s*$/;
   for(const file of (await readdir('room')).filter(f=>f.endsWith('.js'))){
     const shaders=(await readFile('room/'+file,'utf8')).split('`').filter((_,i)=>i%2).join('\n');

@@ -73,9 +73,9 @@ test('inside the shot the masthead is light, the index stays readable and both r
   assert.deepEqual(errors,[]);
 });
 
-for(const [name,how] of [['when there is no script',{javaScriptEnabled:false}],['when there is no renderer and no scroll timeline',{args:['--disable-gpu','--disable-software-rasterizer'],init:()=>{const ask=CSS.supports.bind(CSS);CSS.supports=(...q)=>String(q[0]).includes('animation-timeline')?false:ask(...q)}}]])test('captions stay readable '+name,async t=>{
+for(const [name,how] of [['without scripts',{javaScriptEnabled:false}],['without a renderer',{args:['--disable-gpu','--disable-software-rasterizer']}]])test('captions stay readable '+name,async t=>{
   const {page}=await open(t,'daylight',how);
-  if(how.init)await page.waitForSelector('.film .model[data-renderer=poster]',{state:'attached',timeout:20000});
+  if(how.args)await page.waitForSelector('.film .model[data-renderer=poster]',{state:'attached',timeout:20000});
   for(const id of ['cell','inside','bond']){
     await page.evaluate(id=>scrollTo({top:document.getElementById(id).getBoundingClientRect().bottom+scrollY-innerHeight,behavior:'instant'}),id);
     // Wait out here. Timers inside a page without scripts never fire.
@@ -91,24 +91,24 @@ for(const [name,how] of [['when there is no script',{javaScriptEnabled:false}],[
 });
 
 test('captions fade with the picture they belong to on every shape of screen',async t=>{
-  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:740,height:360}]){
-    const {page}=await open(t,'daylight',{viewport});
+  for(const [width,height] of [[1440,900],[390,844],[740,360],[932,430],[1280,500]]){
+    const {page}=await open(t,'daylight',{viewport:{width,height}});
     await page.waitForSelector('.film[data-ready=true]',{timeout:20000});
-    const seen=[];
+    let partly=0;
     for(const mark of [500,536,566,596,640,713,760,806,860,960,1000,1030,1062,1100]){
       await goTo(page,mark);await drawn(page);
-      seen.push({mark,wanted:captions(mark/SCROLL),shown:await page.evaluate(()=>['cell','inside','bond'].map(id=>+getComputedStyle(document.querySelector('#'+id+' .frame')).opacity))});
+      const shown=await page.evaluate(()=>['cell','inside','bond'].map(id=>+getComputedStyle(document.querySelector('#'+id+' .frame')).opacity));
+      captions(mark/SCROLL).forEach(([wanted],i)=>assert.ok(Math.abs(wanted-shown[i])<.03,[width,height,'caption',i+1,'shows',shown[i],'at',mark,'instead of',wanted.toFixed(2)].join(' ')));
+      partly+=shown.filter(v=>v>.05&&v<.95).length;
     }
-    const text=viewport.width+' '+JSON.stringify(seen.map(r=>[r.mark,...r.shown.map(v=>+v.toFixed(2))]));
-    for(const {mark,wanted,shown} of seen)wanted.forEach((v,i)=>assert.ok(Math.abs(v-shown[i])<.34,'caption '+(i+1)+' is out of step at '+mark+' on '+text));
-    assert.ok(seen.flatMap(r=>r.shown).filter(v=>v>.05&&v<.95).length>3,'captions snap instead of fading on '+text);
+    assert.ok(partly>4,'captions snap instead of fading at '+width);
     await page.close();
   }
 });
 
-test('every caption stays readable over the film',async t=>{
-  const light=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},shine=c=>.2126*light(c[0])+.7152*light(c[1])+.0722*light(c[2]);
-  for(const [mode,width,height] of [['daylight',1280,720],['midnight',1280,720],['daylight',740,360]]){
+const light=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},shine=c=>.2126*light(c[0])+.7152*light(c[1])+.0722*light(c[2]);
+for(const [mode,width,height] of [['daylight',1280,720],['midnight',1280,720],['daylight',740,360],['daylight',932,430],['midnight',932,430],['daylight',1280,500]]){
+  test(['captions stay readable over the film,',mode,width,'x',height].join(' '),async t=>{
     const {page}=await open(t,mode,{viewport:{width,height}});
     await page.waitForSelector('.film[data-ready=true]',{timeout:20000});
     for(const [id,mark] of [['cell',566],['inside',762],['bond',1034]]){
@@ -116,9 +116,10 @@ test('every caption stays readable over the film',async t=>{
       // Where each line of words sits, then the same picture with the words hidden.
       const lines=await page.evaluate(id=>{
         const found=[];
-        for(const e of document.querySelectorAll('#'+id+' .frame :is(.eyebrow,h2,p)')){
-          const range=document.createRange();range.selectNodeContents(e);
-          for(const r of range.getClientRects())if(r.width>8)found.push({what:e.className||e.tagName,color:getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number),left:Math.max(0,Math.floor(r.x)),top:Math.floor(r.y),width:Math.floor(r.width),height:Math.floor(r.height)});
+        const words=document.createTreeWalker(document.querySelector('#'+id+' .frame'),NodeFilter.SHOW_TEXT);
+        for(let node;node=words.nextNode();){
+          const range=document.createRange(),e=node.parentElement;range.selectNodeContents(node);
+          for(const r of range.getClientRects())if(r.width>8)found.push({what:node.data.slice(0,24),color:getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number),left:Math.max(0,Math.floor(r.x)),top:Math.floor(r.y),width:Math.floor(r.width),height:Math.floor(r.height)});
         }
         document.head.append(Object.assign(document.createElement('style'),{id:'hidden-words',textContent:'#'+id+' .frame *{color:transparent!important;text-shadow:none!important}'}));
         return found;
@@ -133,15 +134,19 @@ test('every caption stays readable over the film',async t=>{
         assert.ok(worst>=4.5,[mode,width,id,what].join(' ')+' has contrast '+worst.toFixed(1));
       }
     }
+  });
+}
+
+test('a link into the shot starts the film and lands on its words, with or without workers',async t=>{
+  for(const [id,init,renderer] of [['cell'],['inside'],['bond'],['inside',()=>{delete HTMLCanvasElement.prototype.transferControlToOffscreen},'main']]){
+    const {page,errors}=await open(t,undefined,{init});
+    await page.goto(base.origin+'/?mode=daylight#'+id);
+    await page.waitForSelector('.film .model[data-renderer='+(renderer??'worker')+']',{state:'attached',timeout:20000});
+    await drawn(page);
+    assert.ok(await page.evaluate(id=>+getComputedStyle(document.querySelector('#'+id+' .frame')).opacity,id)>.95,'#'+id+' lands before its words appear');
+    assert.deepEqual(errors,[]);
     await page.close();
   }
-});
-
-test('a link into the shot still starts the film when workers are missing',async t=>{
-  const {page,errors}=await open(t,undefined,{init:()=>{delete HTMLCanvasElement.prototype.transferControlToOffscreen}});
-  await page.goto(base.origin+'/?mode=daylight#inside');
-  await page.waitForSelector('.film .model[data-renderer=main]',{state:'attached',timeout:20000});
-  assert.deepEqual(errors,[]);
 });
 
 test('resizing the window while the film plays still ends at the right place',async t=>{
@@ -217,7 +222,8 @@ test('closing a film stops its downloads and frees every picture, and no other f
   t.diagnostic(JSON.stringify(seen));
   assert.ok(seen.partial>2,'the photographs that did load were thrown away');
   assert.equal(seen.after,seen.before,'closing one film took a texture from the other');
-  assert.equal(seen.left.a,seen.left.b,'one film left a texture behind');
+  // Three keeps four empty textures of its own for each context.
+  assert.deepEqual(seen.left,{a:4,b:4},'a film left a texture behind');
   assert.equal(seen.still,0,'pictures stayed open after both films closed');
   assert.equal(seen.held,1);assert.equal(seen.end,0);
   assert.ok(!asked.some(p=>/military-(cheek|pore)/.test(p)),'downloads went on after the film closed');
