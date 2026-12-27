@@ -5,6 +5,8 @@ import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import sharp from 'sharp';
 import {compileCells} from './art/cells.mjs';
+import {pieces} from '../room/pieces.mjs';
+import {TARGET,BOND} from '../room/shot.mjs';
 
 for(const name of ['harvard','military']){
   test(name+' rebuild preserves every visible pixel and each cell source',async t=>{
@@ -35,3 +37,23 @@ for(const name of ['harvard','military']){
     t.diagnostic(covered+' visible pixels assigned to '+count+' cells');
   });
 }
+
+test('the cell the lens follows is one of the counted pieces and has one seat',async t=>{
+  const quoted=JSON.parse(await readFile('src/lib/cells.json','utf8'));
+  for(const name of ['harvard','military']){
+    const data=gunzipSync(await readFile('public/relief/darnell-'+name+'-cells.bin')),{count,chosen,at,map,home,slot}=pieces(data,name);
+    assert.equal(count,quoted[name],'the page quotes another number');
+    // The pixel the lens aims at belongs to the chosen piece.
+    const [x,y]=TARGET[name],px=2*(Math.floor(y)*887+Math.floor(x));
+    assert.equal((map[px]<<8|map[px+1])>>2,chosen);
+    const near=at(chosen);assert.ok(Math.hypot(near[0]-x,near[1]-y)<12);
+    // Everyone else pours, each to a place of their own. The chosen piece does not.
+    const poured=Array.from({length:home.length/3},(_,i)=>Math.round(slot[3*i]*count-.5));
+    assert.equal(poured.length,count-1);assert.equal(new Set(poured).size,count-1);
+    assert.ok(!poured.includes(chosen),name+' the followed piece also falls somewhere else');
+    // Its seat is the middle of the open bond, with as many on the left as on the right.
+    const sides=poured.map((k,i)=>[k,slot[3*i+1],slot[3*i+2]]).filter(([k,white])=>white&&Math.floor((k+.5)/count*49)===BOND).map(v=>v[2]);
+    assert.ok(sides.length>20&&sides.every(v=>v!==0)&&Math.abs(sides.filter(v=>v<0).length-sides.filter(v=>v>0).length)<=1);
+    t.diagnostic(name+' piece '+chosen+' of '+count);
+  }
+});

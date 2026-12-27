@@ -21,8 +21,10 @@
 /* The masthead gives up its bar while the picture is all skin. */
 body:has(.sequence) .mast{transition:background-color .5s ease}
 body:has(.sequence) .mast:before{content:"";position:absolute;inset:0 0 -34px;z-index:-1;pointer-events:none;background:linear-gradient(#140903c9,#14090366 58%,transparent);opacity:0;transition:opacity .5s ease}
-:root[data-shot=inside][data-selection] body:has(.sequence) .mast{background:transparent;--text:#fffaf0;--body:#f6eadb;--fade:#eadbc8;--accent:#ffc78a;--gold:#ffc78a;--rule:#fff3e02e;color:var(--text)}
-:root[data-shot=inside] body:has(.sequence) .mast .tools{color:var(--text)}
+:root[data-shot=inside][data-selection] body:has(.sequence) .mast{background:transparent}
+:root[data-shot=inside] body:has(.sequence) .mast>.row{border-color:#fff3e02e}
+/* The index opens on its own paper, so it keeps the page's colours. */
+:root[data-shot=inside] body:has(.sequence) .mast>.row>:not(dialog){--text:#fffaf0;--body:#f6eadb;--fade:#eadbc8;--accent:#ffc78a;--gold:#ffc78a;--rule:#fff3e02e;color:var(--text)}
 :root[data-shot=inside] body:has(.sequence) .mast:before{opacity:1}
 :root[data-shot=inside][data-mode]:not([data-mode=daylight]) body:has(.sequence) .mast:before{background:linear-gradient(#02060fd9,#02060f70 58%,transparent)}
 
@@ -67,7 +69,7 @@ body:has(.sequence) .mast:before{content:"";position:absolute;inset:0 0 -34px;z-
 .sequence:has(.film .model[data-renderer=poster]) :is(#cell,#inside,#bond),:root:not([data-mode]) .sequence :is(#cell,#inside,#bond),:root[data-motion=paused] .sequence :is(#cell,#inside,#bond){
  min-height:max(118svh,760px);align-items:flex-end;padding-bottom:12svh
 }
-.sequence:has(.film .model[data-renderer=poster]) .close .frame,:root:not([data-mode]) .sequence .close .frame,:root[data-motion=paused] .sequence .close .frame{position:relative;bottom:auto}
+.sequence:has(.film .model[data-renderer=poster]) .close .frame,:root:not([data-mode]) .sequence .close .frame,:root[data-motion=paused] .sequence .close .frame{position:relative;bottom:auto;animation:none;opacity:1}
 .sequence:has(.film .model[data-renderer=poster]) .beat.close:before,:root:not([data-mode]) .sequence .beat.close:before,:root[data-motion=paused] .sequence .beat.close:before{
  background:var(--shade) var(--still) no-repeat center / cover
 }

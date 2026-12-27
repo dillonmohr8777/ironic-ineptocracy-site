@@ -4,7 +4,7 @@ import {atmosphere} from './atmosphere';
 import {standard} from './standard';
 import {skin,cell,company,ground} from './cell';
 import {lens} from './lens';
-import {forgetGrain,SUN,MOON} from './gel';
+import {grain,SUN,MOON} from './gel';
 import {MARK as M,SMALL,ramp,pose,cellPath,lensPose,bondTurns,bearing,iris,racked} from './shot.mjs';
 import {RADIUS} from './vertical.mjs';
 
@@ -36,13 +36,13 @@ function rain(low){
 // molecule in the same local coordinates for both directions of scrolling.
 // Steady leaves out the lens's own motion blur, for films that expose each frame several times.
 export async function descent(low,centred=false,{still=false,steady=false}={}){
- const group=new T.Group(),person=await figure(low,{closeUps:still});
+ const group=new T.Group(),noise=grain(),person=await figure(low,noise,{closeUps:still});
  const air=atmosphere(),cloth=standard(false,low),drops=rain(low);
  // The world inside his skin is built after the first picture is up.
  let patch,hero,others,backdrop;
  function build(){
   if(hero)return;
-  patch=skin(low);hero=cell(low,patch.walls);others=company(low);backdrop=ground();
+  patch=skin(low,noise);hero=cell(low,patch.walls,noise);others=company(low,noise);backdrop=ground(noise);
   for(const o of [backdrop.mesh,patch.group,others.mesh,hero.group]){o.visible=false;group.add(o)}
  }
  const actor=person.mesh,flag=cloth.group;
@@ -67,7 +67,7 @@ export async function descent(low,centred=false,{still=false,steady=false}={}){
   hero.group.updateMatrixWorld(true);k.eyeL.value.copy(hero.group.worldToLocal(v.copy(camera.position)));
  }
  return {group,close(){
-  person.close();patch?.close();hero?.close();others?.close();optics?.close();forgetGrain();
+  person.close();patch?.close();hero?.close();others?.close();optics?.close();noise.dispose();
  },update(t,p,x,y,tone,aspect,small,yaw,h){
   mode=tone;
   const day=mode==='daylight';
@@ -114,9 +114,9 @@ export async function descent(low,centred=false,{still=false,steady=false}={}){
    const k=hero.uniforms,gone=ramp(.22,.62,frame.leave-bondTurns(frame));
    hero.group.position.set(...path.position);hero.group.scale.setScalar(R*(1-gone)+1e-7);
    hero.group.quaternion.setFromAxisAngle(axis,3.4*ramp(M.release+6,M.dock-6,s)).premultiply(tumble.identity().slerp(rest,1-ramp(M.release+6,M.dive,s)));
+   k.open.value=ramp(M.skin-4,M.tissue-8,s);
    hero.inside.visible=far<48&&k.open.value>.02;hero.inside.scale.setScalar(Math.max(.001,k.open.value));hero.inside.quaternion.copy(facing).multiply(tumble.setFromAxisAngle(z,.05*Math.sin(.21*t)));
    k.day.value=day?1:0;k.s.value=s;k.tick.value=t;k.radius.value=R;
-   k.open.value=ramp(M.skin-4,M.tissue-8,s);
    k.loose.value=ramp(M.release-6,M.release+18,s);
    k.tear.value=ramp(M.release-24,M.release-1,s)*(1-ramp(M.release+2,M.release+22,s));
    k.wobble.value=(s>M.release?Math.exp(-(s-M.release)/34)*ramp(M.release,M.release+6,s):0)+(s>M.dock?.75*Math.exp(-(s-M.dock)/11):0);
@@ -163,10 +163,10 @@ export async function descent(low,centred=false,{still=false,steady=false}={}){
    centre:[shot.axis[0],1-shot.axis[1]],sun:[.5,.5]};
  },
  // Compile the close shaders while the reader is still on the first passage.
- async prepare(renderer,scene,width,height){
+ prepare(renderer,scene,width,height){
   build();
   if(!optics&&!refused){optics=lens(renderer,low);refused=!optics}
-  await optics?.warm(scene,eye,width,height,person.closeMaterials());
+  optics?.warm(scene,eye,width,height,person.closeMaterials());
  },render(renderer,scene,camera,w,h,width,height){
   const s=frame.s;
   if(!(s>M.push&&s<M.anatomy)){

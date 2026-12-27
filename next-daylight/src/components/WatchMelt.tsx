@@ -24,13 +24,14 @@ export function WatchMelt(){
      window.addEventListener(name,stop,{signal:controls.signal,passive:true});
    }
    document.addEventListener('visibilitychange',stop,{signal:controls.signal});
-   const run=reel.offsetHeight-(reel.querySelector<HTMLElement>('.projection')?.offsetHeight??innerHeight);
-   const top=reel.getBoundingClientRect().top+scrollY,here=(scrollY-top)/run;
+   // Measured on every frame, so resizing the window never loses the place.
+   const measure=()=>({top:reel.getBoundingClientRect().top+scrollY,run:reel.offsetHeight-(reel.querySelector<HTMLElement>('.projection')?.offsetHeight??innerHeight)});
+   const {top,run}=measure(),here=(scrollY-top)/run;
    // Pick up the take wherever the reader already is.
    let from=0;while(from<SECONDS&&take(from)<here)from+=.05;
    if(from>=SECONDS)from=0;
    function advance(now:number){
-     const t=Math.max(0,(now-start)/1000)+from;
+     const t=Math.max(0,(now-start)/1000)+from,{top,run}=measure();
      window.scrollTo({top:top+run*take(t),behavior:'instant'});
      if(t<SECONDS)id=requestAnimationFrame(advance);
      else{stop();end?.focus({preventScroll:true})}

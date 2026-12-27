@@ -9,7 +9,7 @@ uniform sampler2D costume;
 uniform vec2 spot;
 const float tau=6.28318530718;
 const vec3 ruby=vec3(.82,.005,.022),cobalt=vec3(.006,.078,.71);
-float releaseAt(float rank){return .245+.325*pow(rank,.49);}
+float releaseAt(float rank){return .245+.325*pow(max(rank,0.),.49);}
 // The skin around the cell the lens is following is the last to go.
 float leaves(float rank,vec2 px){
   float near=1.-smoothstep(33.,54.,length(px-spot));
@@ -143,7 +143,8 @@ void main(){
   size*=1.-smoothstep(.0,.15,leave-s);
   // Light runs both ways along the molecule from the bond that just closed.
   float away=abs(s-${f1(TURNS)}*max(0.,amount-${f1(BOND_RANK)}));
-  lit=pulse<0.?0.:exp(-pow((away-pulse*3.2)*2.4,2.))*exp(-pulse*.8)+.30*exp(-away*2.1)*smoothstep(0.,.12,pulse);
+  float wave=(away-pulse*3.2)*2.4;
+  lit=pulse<0.?0.:exp(-wave*wave)*exp(-pulse*.8)+.30*exp(-away*2.1)*smoothstep(0.,.12,pulse);
   float stretch=1.+fan*.32;
 #ifdef CLOSE
   // Nothing may drift between the lens and the cell it follows.

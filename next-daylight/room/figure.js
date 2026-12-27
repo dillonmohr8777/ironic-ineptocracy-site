@@ -4,8 +4,8 @@ import * as T from 'three';
 import {picture,bytes} from './relief';
 import {suit} from './body.mjs';
 import {common,photograph,outline,cellVertex,cellFragment} from './pour';
-import {TARGET,BOND} from './shot.mjs';
-import {grain} from './gel';
+import {TARGET} from './shot.mjs';
+import {pieces} from './pieces.mjs';
 
 const surfaceVertex=common+`
 varying vec2 tex;
@@ -83,32 +83,13 @@ function sites(records,count){
 async function wardrobe(name,low){
  const base='/relief/darnell-'+name;
  const [texture,data]=await Promise.all([picture(base+'.webp'),bytes(base+'-cells.bin')]);
- const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
- const count=view.getUint32(0,true),offset=8+count*12;
- if(count<1||offset+887*1774*2!==data.length)throw Error('Invalid cell map');
- const atlas=new T.DataTexture(data.subarray(offset),887,1774,T.RGFormat);
+ const {count,at,map,home,info,slot}=pieces(data,name);
+ const atlas=new T.DataTexture(map,887,1774,T.RGFormat);
  atlas.needsUpdate=true;
  const shape=suit(low,name==='harvard');
  const cell=new T.InstancedBufferGeometry(),quad=new T.PlaneGeometry(2,2);
- cell.index=quad.index;cell.attributes=quad.attributes;cell.instanceCount=count;
- const home=new Float32Array(count*3),info=new Float32Array(count*3),slot=new Float32Array(count*3);
- for(let k=0;k<count;k++){
-   const i=8+k*12,x=view.getUint16(i,true)+.5,y=view.getUint16(i+2,true)+.5;
-   home.set([(x-434)/1728,(1753-y)/1728,view.getInt16(i+4,true)/32767],3*k);
-   info.set([view.getUint16(i+8,true)/65535,view.getUint16(i+10,true)/65535,
-     Math.sqrt(view.getUint16(i+6,true)/Math.PI)/1728],3*k);
-   const rank=(k+.5)/count,row=Math.floor(rank*49);
-   const begin=Math.ceil((row*count/49-.5)/4),end=Math.ceil(((row+1)*count/49-.5)/4);
-   const across=2*((k/4-begin+.5)/(end-begin))-1;
-   slot.set([rank,k%4===0?1:0,across],3*k);
- }
- // The open bond is even on both sides, so the last cell sits in the exact middle.
- const row=[];for(let k=0;k<count;k+=4)if(Math.floor((k+.5)/count*49)===BOND)row.push(k);
- const half=Math.floor(row.length/2);
- row.forEach((k,i)=>{const left=i<half,n=left?half:row.length-half,j=left?half-1-i:i-half;slot[3*k+2]=(left?-1:1)*Math.max(1e-4,j/Math.max(1,n-1))});
- for(const [key,values,n] of [['home',home,3],['info',info,3],['slot',slot,3]]){
-   cell.setAttribute(key,new T.InstancedBufferAttribute(values,n));
- }
+ cell.index=quad.index;cell.attributes=quad.attributes;cell.instanceCount=home.length/3;
+ for(const [key,values] of Object.entries({home,info,slot}))cell.setAttribute(key,new T.InstancedBufferAttribute(values,3));
  // The point under his eye that the lens is looking for, on the front of the face.
  const spot=TARGET[name],p=shape.attributes.position.array,uv=shape.attributes.uv.array,index=shape.index.array;
  let front=-1,lean=[0,0,1];const nor=shape.attributes.normal.array;
@@ -121,18 +102,18 @@ async function wardrobe(name,low){
   const depth=u*a[2]+w*b[2]+(1-u-w)*c[2];
   if(depth>front){front=depth;lean=[0,1,2].map(k=>u*nor[3*index[i]+k]+w*nor[3*index[i+1]+k]+(1-u-w)*nor[3*index[i+2]+k])}
  }
- return {name,texture,shape,atlas,cell,spot,point:[(spot[0]-434)/1728,(1753-spot[1])/1728,front],lean:new T.Vector3(...lean).normalize(),
-  seeds:sites(k=>{const i=8+k*12;return [view.getUint16(i,true),view.getUint16(i+2,true)]},count),near:null};
+ return {name,texture,shape,atlas,cell,count,spot,point:[(spot[0]-434)/1728,(1753-spot[1])/1728,front],lean:new T.Vector3(...lean).normalize(),
+  seeds:sites(at,count),near:null};
 }
 
-export async function figure(low,{closeUps=false}={}){
+export async function figure(low,noise,{closeUps=false}={}){
  const outfits=await Promise.all(['military','harvard'].map(name=>wardrobe(name,low)));
  const blank=new T.DataTexture(new Uint8Array([128,96,80,255]),1,1);blank.needsUpdate=true;
  const uniforms={costume:{value:outfits[0].texture},atlas:{value:outfits[0].atlas},face:{value:blank},cheek:{value:blank},pore:{value:blank},
-  depths:{value:new T.Vector3()},spot:{value:new T.Vector2()},eyeP:{value:new T.Vector3()},cellP:{value:new T.Vector3()},seeds:{value:outfits[0].seeds},grainMap:{value:grain()}};
+  depths:{value:new T.Vector3()},spot:{value:new T.Vector2()},eyeP:{value:new T.Vector3()},cellP:{value:new T.Vector3()},seeds:{value:outfits[0].seeds},grainMap:{value:noise}};
  for(const k of ['total','height','crown','progress','top','amount','scale','turn','leave','tick','unit','yaw','day','calm','skinFade','gap','pulse','clearing','shy','near'])uniforms[k]={value:0};
  const mesh=new T.Group();
- let closed=false,dressed;
+ const leaving=new AbortController();
  function layer(geometry,vertexShader,fragmentShader,options={}){
    const m=new T.Mesh(geometry,new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,transparent:true,...options}));
    m.frustumCulled=false;mesh.add(m);return m;
@@ -142,21 +123,20 @@ export async function figure(low,{closeUps=false}={}){
  const round=new T.ShaderMaterial({vertexShader:cellVertex,fragmentShader:cellFragment,uniforms,transparent:false,defines:{CLOSE:1}}),flat=cells.material;
  const fine=new T.ShaderMaterial({vertexShader:surfaceVertex,fragmentShader:surfaceFragment,uniforms,transparent:true,defines:{CLOSE:1}}),plain=skin.material;
  skin.renderOrder=1;cells.renderOrder=2;
- // The close photographs follow the first frame. Until then the plate carries the shot.
+ // The close photographs follow the first frame. Until then the plate carries the
+ // shot, and it also covers for any one of them that fails to load.
  async function approach(outfit){
-  if(outfit.near)return outfit.near;
-  outfit.near={ready:false,since:0};
-  const base='/relief/darnell-'+outfit.name;
-  try{
-   outfit.near.face=await picture(base+'-face.webp');
-   [outfit.near.cheek,outfit.near.pore]=await Promise.all([picture(base+'-cheek.webp'),picture(base+'-pore.webp')]);
-   outfit.near.ready=true;
-  }catch{outfit.near.failed=true}
-  if(closed)release(outfit.near);
-  return outfit.near;
+  const near=outfit.near={};
+  const load=async key=>{
+   const map=await picture('/relief/darnell-'+outfit.name+'-'+key+'.webp',true,leaving.signal);
+   near[key]=map;if(leaving.signal.aborted)release(near);
+  };
+  const got=await Promise.allSettled([load('face')]);
+  if(!leaving.signal.aborted)got.push(...await Promise.allSettled([load('cheek'),load('pore')]));
+  return got.length===3&&got.every(r=>r.status==='fulfilled');
  }
- function release(near){for(const k of ['face','cheek','pore'])if(near?.[k]){near[k].image?.close?.();near[k].dispose();near[k]=undefined}}
- if(closeUps){for(const o of outfits){await approach(o);if(!o.near.ready)throw Error('Missing close photographs')}}
+ function release(near){for(const k of Object.keys(near??{})){near[k].image.close();near[k].dispose();delete near[k]}}
+ if(closeUps)for(const o of outfits)if(!await approach(o))throw Error('Missing close photographs');
  // The same transform the shader applies, so the lens and the skin agree exactly.
  function home(outfit){
   const {height,crown,yaw,tick}=Object.fromEntries(['height','crown','yaw','tick'].map(k=>[k,uniforms[k].value]));
@@ -165,7 +145,7 @@ export async function figure(low,{closeUps=false}={}){
   return [(c*x+s*z)*height,y*height+crown-height,(-s*x+c*z)*height];
  }
  return {mesh,close(){
-   closed=true;blank.dispose();for(const m of [round,flat,fine,plain])m.dispose();
+   leaving.abort();blank.dispose();for(const m of [round,flat,fine,plain])m.dispose();
    for(const o of outfits){
      o.texture.image.close();o.texture.dispose();o.atlas.dispose();o.cell.dispose();o.shape.dispose();o.seeds.dispose();release(o.near);
    }
@@ -175,21 +155,19 @@ export async function figure(low,{closeUps=false}={}){
    skin.geometry=outfit.shape;cells.geometry=outfit.cell;cells.material=close?round:flat;skin.material=close?fine:plain;
    // Once living tissue lies over the photograph, the photograph stops hiding it.
    skin.material.depthWrite=!(frame.tissue>0);uniforms.seeds.value=outfit.seeds;uniforms.near.value=frame.cine;
-   uniforms.total.value=outfit.cell.instanceCount;
+   uniforms.total.value=outfit.count;
    uniforms.costume.value=outfit.texture;uniforms.atlas.value=outfit.atlas;
    for(const key of ['height','crown','top','unit','amount','scale','turn','leave'])uniforms[key].value=frame[key];
    uniforms.tick.value=t;uniforms.progress.value=frame.p;uniforms.day.value=day?1:0;
    uniforms.yaw.value=(.022*Math.sin(.75*t)+.08*x+.18*look)*(1-frame.sink)*(1-.8*(frame.hold??0));
    uniforms.spot.value.set(...outfit.spot);
-   if(dressed!==outfit){dressed=outfit;if(outfit.near)outfit.near.since=closeUps?-9:t}
-   const near=outfit.near;
-   if(!near)approach(outfit);
-   else{
-    for(const [i,k] of ['face','cheek','pore'].entries()){
-     if(near[k]&&uniforms[k].value!==near[k])uniforms[k].value=near[k];
-     if(near[k]&&!near[k].seen)near[k].seen=closeUps?-9:t;
-     uniforms.depths.value.setComponent(i,near[k]?Math.min(1,Math.max(0,(t-near[k].seen)*2.4)):0);
-    }
+   // Each outfit shows only its own photographs, however late they arrive.
+   if(!outfit.near)approach(outfit);
+   for(const [i,k] of ['face','cheek','pore'].entries()){
+    const map=outfit.near[k];
+    uniforms[k].value=map??blank;
+    if(map)map.seen??=closeUps?-9:t;
+    uniforms.depths.value.setComponent(i,map?Math.min(1,Math.max(0,(t-map.seen)*2.4)):0);
    }
    return home(outfit);
  },lean:day=>outfits[day?1:0].lean,closeMaterials:()=>[[skin,fine],[cells,round]],uniforms,skin,cells};

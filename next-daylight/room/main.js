@@ -96,7 +96,7 @@ export async function createRoom(canvas,{kind,headline,low,still,centred=false,s
     else renderer.render(scene,camera);
     draws++;
     // The close shot is prepared once the opening is on screen.
-    if(film&&!still&&draws===3)study.prepare(renderer,scene,width,height).catch(()=>{});
+    if(film&&!still&&draws===3)study.prepare(renderer,scene,width,height);
     if(draws===1||now-since>1800){since=now;emit({type:'frame',scale,draws,width,height})}
     if(!still)tick=raf(frame);
   }

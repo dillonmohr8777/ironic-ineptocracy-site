@@ -17,7 +17,7 @@ export default function Home(){
  return <>
  <StructuredData value={graph(website,book,author,faqPage('/',h.faqs.map(([q,a])=>({q,a}))))}/>
  <div className="sequence" id="story">
-   <div className="projection"><Scene kind="film" label="The camera pulls back to show Darnell from head to toe. His body comes apart from his shoes up and pours into red and blue strands of DNA joined by white rungs. The camera moves into the skin under his eye until one cell fills the frame, goes through its wall to the DNA inside, then follows that same cell as it drops like a tear and lands in the one open place between the red strand and the blue. The double helix gives way to a bleeding American flag." priority/></div>
+   <div className="projection"><Scene kind="film" label="The camera pulls back to show Darnell from head to toe. His body comes apart from his shoes up and pours into red and blue strands of DNA joined by white rungs. The camera moves into the skin under his eye until one cell fills the frame, goes through its membrane to the DNA inside, then follows that same cell as it drops like a tear and lands in the one open place between the red strand and the blue. The double helix gives way to a bleeding American flag." priority/></div>
    <div className="reel">
    <section className="beat lead" id="darnell">
     <div className="frame">
@@ -62,7 +62,7 @@ export default function Home(){
     <div className="frame">
      <span className="eyebrow">What he carries</span>
      <h2>Six feet of him, <em>folded.</em></h2>
-     <p>That’s how much DNA fits in one cell. The dark grains over it are melanin, parked there like an umbrella. They’ll keep the sun off. They won’t stop anybody else.</p>
+     <p>That’s how much DNA fits in one cell. The dark grains over it are melanin, parked there like an umbrella. Good against the sun. No good against anybody else.</p>
     </div>
    </section>
    <section className="beat close" id="bond">

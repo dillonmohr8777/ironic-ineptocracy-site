@@ -1,7 +1,7 @@
 // The one-cell shot is a pure function of scroll. Check it without a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
 import sharp from 'sharp';
 import {PASSAGE,SCROLL,MARK as M,SECONDS,take,closeness} from '../room/take.mjs';
 import {TARGET,FACE,CHEEK,PORE,BOND,SMALL,SEATED,pose,cellPath,lensPose,helixPoint,bondTurns,clock,moment} from '../room/shot.mjs';
@@ -117,4 +117,19 @@ test('page heights, captions and counts agree with the renderer',async()=>{
   assert.equal(closeness(0),0);assert.equal(closeness(1),0);assert.equal(closeness(M.nucleus/SCROLL),1);
   const cells=JSON.parse(await readFile('src/lib/cells.json','utf8'));
   for(const k of ['harvard','military'])assert.ok(cells[k]>7000);
+});
+
+// Drivers may return anything for these, so one phone could show what another does not.
+test('no shader relies on a result that GLSL leaves undefined',async()=>{
+  const number=/^\s*-?(\d+\.?\d*|\.\d+)\s*$/;
+  for(const file of (await readdir('room')).filter(f=>f.endsWith('.js'))){
+    const shaders=(await readFile('room/'+file,'utf8')).split('`').filter((_,i)=>i%2).join('\n');
+    for(const m of shaders.matchAll(/\b(smoothstep|pow)\(/g)){
+      const parts=[''];let depth=0,i=m.index+m[0].length;
+      for(;depth||shaders[i]!==')';i++){const c=shaders[i];if(c==='(')depth++;if(c===')')depth--;if(c===','&&!depth)parts.push('');else parts[parts.length-1]+=c}
+      const text=file+': '+shaders.slice(m.index,i+1);
+      if(m[1]==='smoothstep'&&number.test(parts[0])&&number.test(parts[1]))assert.ok(+parts[0]<+parts[1],'edges run backwards in '+text);
+      if(m[1]==='pow')assert.ok(!/^\s*2\.0*\s*$/.test(parts[1])||/^\s*(1\.0? *-|0?\.5 *\+)/.test(parts[0]),'square a value that can be negative by multiplying in '+text);
+    }
+  }
 });

@@ -2,7 +2,7 @@
 // that cell, so the same model holds from a speck on his cheek to a seat in the DNA.
 import * as T from 'three';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {sky,grain,dice} from './gel';
+import {sky,dice} from './gel';
 import {MARK as M} from './shot.mjs';
 
 const add=(geometry,name,values,size)=>geometry.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(values),size));
@@ -10,7 +10,7 @@ const ball=detail=>{
  const raw=new T.IcosahedronGeometry(1,detail);raw.deleteAttribute('uv');raw.deleteAttribute('normal');
  const g=mergeVertices(raw,1e-4);raw.dispose();g.setAttribute('normal',g.attributes.position.clone());return g;
 };
-const shared=()=>({day:{value:0},s:{value:0},tick:{value:0},grainMap:{value:grain()}});
+const shared=noise=>({day:{value:0},s:{value:0},tick:{value:0},grainMap:{value:noise}});
 const premultiplied={transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor};
 const spin=`
 mat3 spin(vec3 k,float a){
@@ -60,8 +60,8 @@ function lattice(low){
   return {x,y,d,walls,leaves,holds,spin:rnd(),tone:rnd(),seed:rnd()};
  }).filter(p=>p.d<reach);
 }
-export function skin(low){
- const cells=lattice(low),group=new T.Group(),u={...shared(),open:{value:0},strain:{value:0}};
+export function skin(low,noise){
+ const cells=lattice(low),group=new T.Group(),u={...shared(noise),open:{value:0},strain:{value:0}};
  const body=ball(low?4:7),g=new T.InstancedBufferGeometry();
  g.index=body.index;g.setAttribute('position',body.attributes.position);
  const rest=cells.slice(1);g.instanceCount=rest.length;
@@ -104,12 +104,12 @@ export function skin(low){
   float fibre=smoothstep(.34,.92,f0*.58+f1*.42);
   vec4 fine=texture2D(grainMap,local.xy*.55+kind.yz*5.),broad=texture2D(grainMap,local.xy*.14+kind.zw*3.);
   N=normalize(N+vec3(fine.r-.5,broad.b-.5,fine.b-.5)*.26);
-  float ndv=max(dot(N,V),0.),edge=pow(1.-ndv,2.6);
+  float ndv=clamp(dot(N,V),0.,1.),edge=pow(1.-ndv,2.6);
   float b=dot(heart-local,into);vec3 miss=local+into*b-heart;
-  float m=length(miss)/size,core=smoothstep(1.05,.86,m)*step(0.,b),wall=smoothstep(.13,.0,abs(m-.97))*step(0.,b);
+  float m=length(miss)/size,core=(1.-smoothstep(.86,1.05,m))*step(0.,b),wall=(1.-smoothstep(.0,.13,abs(m-.97)))*step(0.,b);
   // Melanin: fine grains gathered over the nucleus like a shade.
   float dust=texture2D(grainMap,deep*2.6+kind.zw*5.).r*.55+texture2D(grainMap,deep*5.2+kind.yw*9.).r*.45;
-  float over=smoothstep(2.35,.55,length((deep-vec2(0.,size*.42))*vec2(1.,1.25))/size);
+  float over=(1.-smoothstep(.55,2.35,length((deep-vec2(0.,size*.42))*vec2(1.,1.25))/size));
   float cap=smoothstep(.505,.60,dust+.10*over)*over;
   float thick=.28+1.25*ndv,tone=.82+.52*kind.z;
   vec3 stain=mix(vec3(.40,.99,1.66),vec3(.52,1.22,2.00),day)*tone*(1.22-.62*fibre);
@@ -211,9 +211,9 @@ function coil(low){
 }
 
 // ---------------------------------------------------------------- the cell
-export function cell(low,walls){
+export function cell(low,walls,noise){
  const group=new T.Group(),inside=new T.Group(),disposables=[];
- const u={...shared(),mist:{value:null},view:{value:new T.Vector2(1,1)},eyeL:{value:new T.Vector3()},disc:{value:1},loose:{value:0},tear:{value:0},seated:{value:0},
+ const u={...shared(noise),mist:{value:null},view:{value:new T.Vector2(1,1)},eyeL:{value:new T.Vector3()},disc:{value:1},loose:{value:0},tear:{value:0},seated:{value:0},
   hasMist:{value:0},glow:{value:0},near:{value:0},part:{value:0},twist:{value:0},wobble:{value:0},open:{value:1},radius:{value:1},clean:{value:0}};
  const wallsU=Object.fromEntries([0,1,2,3].map(k=>['wall'+k,{value:new T.Vector4(...walls.slice(k*4,k*4+4))}]));
  const surface=ball(low?9:19);disposables.push(surface);
@@ -282,7 +282,7 @@ export function cell(low,walls){
   vec3 V=normalize(eyeW),N=normalize(normalW);
   vec4 g=texture2D(grainMap,local.xy*.55+local.z*.21),f=texture2D(grainMap,local.yx*1.9+local.z*.7);
   N=normalize(N+(vec3(g.r,f.r,g.b)-.5)*.34*near);
-  float ndv=max(dot(N,V),0.),rim=pow(1.-ndv,2.5),thin=pow(1.-ndv,6.);
+  float ndv=clamp(dot(N,V),0.,1.),rim=pow(1.-ndv,2.5),thin=pow(1.-ndv,6.);
   vec3 shine=sky(reflect(-V,N),day),wrap=sky(normalize(-V+N*.75),day);
   vec3 c=shine*(.030+.50*rim)+wrap*thin*.55;
   c+=mix(vec3(.10,.17,.27),vec3(.95,.53,.20),day)*rim*.62;
@@ -320,7 +320,7 @@ export function cell(low,walls){
   uniform float day;uniform sampler2D grainMap;varying vec3 normalW,eyeW,own;varying vec4 tint;varying float haze;
   ${sky}
   void main(){
-   vec3 V=normalize(eyeW),N=normalize(normalW);float ndv=max(dot(N,V),0.),rim=pow(1.-ndv,2.6);
+   vec3 V=normalize(eyeW),N=normalize(normalW);float ndv=clamp(dot(N,V),0.,1.),rim=pow(1.-ndv,2.6);
    vec4 g=texture2D(grainMap,own.xy*.5+own.z*.3+tint.w*7.);
    vec3 behind=sky(normalize(-V-N*.4),day),c=behind*tint.rgb*mix(1.5,1.05,day)*(.55+.45*g.r);
    c+=tint.rgb*mix(vec3(.16,.20,.27),vec3(.62,.52,.40),day)*(.35+.65*max(0.,dot(N,normalize(vec3(-.3,.75,.5)))));
@@ -372,7 +372,7 @@ export function cell(low,walls){
    vec3 w=pow(abs(local),vec3(6.));w/=w.x+w.y+w.z;
    float cells=texture2D(grainMap,local.yz*.62).g*w.x+texture2D(grainMap,local.zx*.62).g*w.y+texture2D(grainMap,local.xy*.62).g*w.z;
    float cloud=texture2D(grainMap,local.xy*.4+local.z*.3).r;
-   float ndv=max(dot(N,V),0.),rim=pow(1.-ndv,2.);
+   float ndv=clamp(dot(N,V),0.,1.),rim=pow(1.-ndv,2.);
    float pore=smoothstep(.72,.93,cells),lip=smoothstep(.30,.62,cells)*(1.-pore);
    vec3 c=sky(reflect(-V,N),day)*(.05+.5*rim)+mix(vec3(.040,.058,.092),vec3(.46,.29,.155),day)*(rim*.95+lip*.16);
    c+=mix(vec3(.026,.018,.017),vec3(.125,.058,.026),day)*(.35+.65*cloud);
@@ -404,7 +404,7 @@ export function cell(low,walls){
  uniform float day,tick;varying vec3 normalW,eyeW;varying vec4 k;varying float haze;
  ${sky}
  void main(){
-  vec3 V=normalize(eyeW),N=normalize(normalW);float ndv=max(dot(N,V),0.),rim=pow(1.-ndv,2.4);
+  vec3 V=normalize(eyeW),N=normalize(normalW);float ndv=clamp(dot(N,V),0.,1.),rim=pow(1.-ndv,2.4);
   vec3 dye=k.x<.5?vec3(.80,.010,.022):k.x<1.5?vec3(.010,.085,.80):vec3(.74,.76,.79);
   // Bases alternate in pairs of light and dark along the rungs.
   if(k.x>1.5)dye*=.86+.14*sin(k.w*2.3);
@@ -434,13 +434,13 @@ export function cell(low,walls){
 
 // ---------------------------------------------------------------- company on the way down
 // The rest of his cheek, streaming past the lens so the fall has speed.
-export function company(low){
+export function company(low,noise){
  const rnd=dice(4409),n=low?120:300,quad=new T.PlaneGeometry(2,2),g=new T.InstancedBufferGeometry();
  g.index=quad.index;g.setAttribute('position',quad.attributes.position);g.instanceCount=n;
  const place=[],trait=[];
  for(let i=0;i<n;i++){const a=2*Math.PI*rnd(),r=2.7+15*Math.pow(rnd(),.8);place.push(r*Math.cos(a),(rnd()-.5)*40,r*Math.sin(a));trait.push(rnd(),.30+.62*Math.pow(rnd(),1.7),rnd(),rnd())}
  add(g,'place',place,3);add(g,'trait',trait,4);
- const u={...shared(),travel:{value:0},amount:{value:0},eyeR:{value:new T.Vector3()},dyed:{value:0},streak:{value:0}};
+ const u={...shared(noise),travel:{value:0},amount:{value:0},eyeR:{value:new T.Vector3()},dyed:{value:0},streak:{value:0}};
  const mesh=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,transparent:true,vertexShader:`
  attribute vec3 place;attribute vec4 trait;uniform float travel,amount,tick,streak;uniform vec3 eyeR;
  varying vec2 disc;varying vec3 mvC;varying vec4 kind;varying float rad,fade;
@@ -452,7 +452,7 @@ export function company(low){
   vec3 d=normalize(eyeR);float al=dot(p,d);vec3 off=p-d*al;float l=length(off),need=al>-1.?2.1+.12*max(0.,al):0.;
   p+=off/max(l,.05)*max(0.,need-l);
   vec4 mv=modelViewMatrix*vec4(p,1.);float k=length((modelViewMatrix*vec4(1.,0.,0.,0.)).xyz);
-  fade=amount*smoothstep(20.,14.,abs(p.y))*smoothstep(.9,2.6,-mv.z/k);
+  fade=amount*(1.-smoothstep(14.,20.,abs(p.y)))*smoothstep(.9,2.6,-mv.z/k);
   rad=trait.y*k*step(.004,fade);mvC=mv.xyz;disc=position.xy*1.04;
   vec2 way=(modelViewMatrix*vec4(0.,1.,0.,0.)).xy/k;float speed=length(way)*streak;way=speed>1e-4?normalize(way):vec2(0.,1.);
   vec2 o=disc*rad;mv.xy+=o+way*dot(o,way)*speed*(.6+kind0(trait));kind=trait;fade/=1.+speed*.8;
@@ -464,12 +464,12 @@ export function company(low){
   float d=dot(disc,disc);if(d>1.||fade<.01)discard;
   vec3 n=vec3(disc,sqrt(1.-d)),V=normalize(-mvC);
   vec3 N=normalize((vec4(n,0.)*viewMatrix).xyz),E=normalize((vec4(V,0.)*viewMatrix).xyz);
-  float ndv=max(dot(N,E),0.),rim=pow(1.-ndv,2.6);vec4 g=texture2D(grainMap,disc*.3+kind.xw*4.);
+  float ndv=clamp(dot(N,E),0.,1.),rim=pow(1.-ndv,2.6);vec4 g=texture2D(grainMap,disc*.3+kind.xw*4.);
   vec3 stain=mix(vec3(.45,1.05,2.05),mix(vec3(.18,2.3,2.2),vec3(2.4,1.35,.16),step(.5,kind.z)),dyed);
   vec3 c=sky(normalize(-E-N*.35),day)*exp(-stain*(.3+1.3*ndv)*(.7+.6*g.r));
   c+=mix(vec3(.05,.055,.07),vec3(.42,.25,.12),day)*exp(-stain*.7)*(.5+.5*g.r);
   c+=mix(vec3(.52,.255,.128),mix(vec3(.80,.012,.024),vec3(.012,.085,.78),step(.5,kind.z)),dyed)*mix(vec3(.10,.13,.18),vec3(.42,.38,.33),day)*(.45+.55*max(0.,n.y*.6+n.z*.5));
-  c*=1.-.38*smoothstep(.46,.30,length(disc-.16*vec2(cos(kind.x*6.),sin(kind.x*6.))));
+  c*=1.-.38*(1.-smoothstep(.30,.46,length(disc-.16*vec2(cos(kind.x*6.),sin(kind.x*6.)))));
   c+=sky(reflect(-E,N),day)*(.03+.6*rim)+pow(max(0.,dot(n,normalize(vec3(-.42,.5,.76)))),60.)*mix(vec3(.5,.65,.9),vec3(1.2,1.,.7),day);
   gl_FragColor=vec4(c,fade);
   #include <colorspace_fragment>
@@ -479,8 +479,8 @@ export function company(low){
 }
 
 // The air behind the cells once the room is too large to see.
-export function ground(){
- const u={day:{value:0},cover:{value:0},right:{value:new T.Vector3()},up:{value:new T.Vector3()},ahead:{value:new T.Vector3()},tick:{value:0},grainMap:{value:grain()}};
+export function ground(noise){
+ const u={day:{value:0},cover:{value:0},right:{value:new T.Vector3()},up:{value:new T.Vector3()},ahead:{value:new T.Vector3()},tick:{value:0},grainMap:{value:noise}};
  const mesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,depthTest:false,vertexShader:`
  uniform vec3 right,up,ahead;varying vec3 ray;varying vec2 q;void main(){q=position.xy;ray=ahead+right*position.x+up*position.y;gl_Position=vec4(position.xy,.9999,1.);}`,fragmentShader:`
  uniform float day,cover,tick;uniform sampler2D grainMap;varying vec3 ray;varying vec2 q;

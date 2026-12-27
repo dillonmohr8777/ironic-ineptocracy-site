@@ -82,7 +82,7 @@ void main(){
  vec2 from=uv0-centre,u=uv0;
  float r=length(from*vec2(aspect,1.));
  // Passing through the membrane bends the picture for an instant.
- if(ripple>0.){float wave=sin(r*21.-ripple*9.)*exp(-pow((r-ripple*.85)*3.4,2.));u+=from/max(r,.02)*wave*.032*sin(min(1.,ripple)*3.14159);}
+ if(ripple>0.){float front=(r-ripple*.85)*3.4,wave=sin(r*21.-ripple*9.)*exp(-front*front);u+=from/max(r,.02)*wave*.032*sin(min(1.,ripple)*3.14159);}
  vec4 c;
  if(speed>.0008){
   c=vec4(0.);float j=hash(gl_FragCoord.xy+fract(tick)*31.);
@@ -190,16 +190,16 @@ export function lens(renderer,low){
    renderer.setClearColor(shade,clearAlpha);renderer.autoClear=auto;
   },
   // Ask for every program early. Browsers that can will compile them off the main path.
-  async warm(scene,camera,w,h,pairs){
+  // Nothing waits on the result, so leaving the page halfway is safe.
+  warm(scene,camera,w,h,pairs){
    resize(w,h);
    const before=renderer.getRenderTarget(),kept=pairs.map(([mesh])=>mesh.material);
    renderer.setRenderTarget(frame);
    for(const [mesh,material] of pairs)mesh.material=material;
-   const jobs=[renderer.compileAsync(scene,camera)];
+   renderer.compile(scene,camera);
    pairs.forEach(([mesh],i)=>{mesh.material=kept[i]});
-   for(const [m,t] of [[focus,soft],[shrink,mist],[grow,mist],[shaft,rays],[print,null]]){sheet.material=m;renderer.setRenderTarget(t);jobs.push(renderer.compileAsync(page,eye))}
+   for(const [m,t] of [[focus,soft],[shrink,mist],[grow,mist],[shaft,rays],[print,null]]){sheet.material=m;renderer.setRenderTarget(t);renderer.compile(page,eye)}
    renderer.setRenderTarget(before);
-   await Promise.all(jobs);
   },
   close(){free();geometry.dispose();for(const m of [focus,shrink,grow,shaft,print])m.dispose();none.dispose()}
  };

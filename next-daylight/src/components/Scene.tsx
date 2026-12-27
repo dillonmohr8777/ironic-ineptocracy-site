@@ -64,20 +64,34 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     worker?.postMessage(s);engine?.set(s);
   }
   repaint.current=sync;
-  function reset(){window.clearTimeout(watchdog);worker?.terminate();worker=undefined;engine?.stop();engine=undefined;canvas?.remove();host.dataset.renderer='poster';show(false)}
+  const captionsOf=()=>host.closest('.sequence')?.querySelectorAll<HTMLElement>('.close .frame')??[];
+  // The film also dims the reading shade, lights the masthead and fades three captions.
+  // Put all of that back whenever there is no picture behind them.
+  function leaveStage(){
+    if(!film)return;
+    shade='';host.closest<HTMLElement>('.projection')?.style.removeProperty('--near');
+    delete document.documentElement.dataset.shot;
+    captionsOf().forEach(f=>f.style.removeProperty('opacity'));
+  }
+  function clear(){window.clearTimeout(watchdog);leaveStage();worker?.terminate();worker=undefined;engine?.stop();engine=undefined;canvas?.remove();delete host.dataset.renderer;show(false)}
+  // Only the last failure turns the page into stills. They are laid out without the
+  // pinned picture, so doing it early would push the next renderer out of view.
+  function reset(){clear();host.dataset.renderer='poster'}
   function fresh(){canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');host.appendChild(canvas)}
   function frame(r:Report){
     if(disposed)return;
     if(r.type==='lost'){if(worker)fallback();else reset();return}
     window.clearTimeout(watchdog);
+    const first=!host.dataset.renderer;
     host.dataset.renderer=worker?'worker':'main';
-    host.dataset.quality=String(r.scale);host.dataset.frames=String(r.draws);show(true)
+    host.dataset.quality=String(r.scale);host.dataset.frames=String(r.draws);show(true);
+    if(film&&first)scroll();
   }
   const low=(navigator.hardwareConcurrency||4)<=4||innerWidth<640||((navigator as Navigator & {deviceMemory?:number}).deviceMemory??8)<=4;
   const opts={kind,headline,subject,low};
   async function fallback(){
     if(disposed)return;
-    reset();fresh();
+    clear();fresh();
     try{
       const create=await mainRenderer();
       if(disposed)return;
@@ -106,14 +120,12 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
       if(sequence){
         const r=sequence.getBoundingClientRect();
         const p=pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
-        // The shade that keeps the words readable lifts while the lens is close.
-        const near=closeness(p).toFixed(3);
-        if(near!==shade){shade=near;host.closest<HTMLElement>('.projection')?.style.setProperty('--near',near)}
-        const root=document.documentElement.dataset;
-        if(surrounded(p)!==(root.shot==='inside')){if(surrounded(p))root.shot='inside';else delete root.shot}
-        if(!timed){
-         const words=captions(p);
-         sequence.querySelectorAll<HTMLElement>('.close .frame').forEach((f,i)=>{f.style.opacity=words[i].toFixed(2)});
+        if(host.dataset.renderer==='worker'||host.dataset.renderer==='main'){
+         // The shade that keeps the words readable lifts while the lens is close.
+         const near=closeness(p).toFixed(3),inside=surrounded(p),root=document.documentElement.dataset;
+         if(near!==shade){shade=near;host.closest<HTMLElement>('.projection')?.style.setProperty('--near',near)}
+         if(inside!==(root.shot==='inside')){if(inside)root.shot='inside';else delete root.shot}
+         if(!timed){const words=captions(p);captionsOf().forEach((f,i)=>{f.style.opacity=words[i].toFixed(2)})}
         }
       }
     }else if(isFile&&path&&!manual.current){
@@ -128,7 +140,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     }
     sync()
   }
-  const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)scroll();else sync()});observer.observe(host);
+  const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)scroll();else{leaveStage();sync()}});observer.observe(host);
   const size=new ResizeObserver(()=>{if(visible)scroll();else sync()});size.observe(host);
   const off=observeWorld(sync);
   let down:number|undefined,prev=0;
@@ -149,7 +161,6 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
   window.addEventListener('scroll',scroll,{passive:true});document.addEventListener('visibilitychange',sync);
   return ()=>{
     disposed=true;off();observer.disconnect();size.disconnect();reset();repaint.current=()=>{};
-    if(film)delete document.documentElement.dataset.shot;
     host.removeEventListener('pointerdown',startDrag);host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',up);host.removeEventListener('pointercancel',up);
     window.removeEventListener('scroll',scroll);document.removeEventListener('visibilitychange',sync)
   }

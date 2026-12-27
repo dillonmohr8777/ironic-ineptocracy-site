@@ -135,7 +135,8 @@ function createBackdrop(shared) {
         vec2 hazeCenter = vec2(0.42 * xRef - par.x * 0.55, 0.08 - 0.16 * p - par.y * 0.40);
         vec2 dh = (q - hazeCenter) * vec2(0.70, 1.04);
         float hazeRadial = exp(-dot(dh, dh) * 1.08);
-        float hazeBand = exp(-pow((ndc.y + 0.12 - 0.16 * p + (n1 - 0.5) * 0.24) * 1.85, 2.0));
+        float hazeOff = (ndc.y + 0.12 - 0.16 * p + (n1 - 0.5) * 0.24) * 1.85;
+        float hazeBand = exp(-hazeOff * hazeOff);
         float hazeMask = (0.62 * hazeRadial + 0.38 * hazeBand * (0.35 + 0.65 * rightBias)) * (0.56 + 0.58 * vapor);
         hazeMask *= mix(0.14, 1.0, rightBias);
 
@@ -189,7 +190,8 @@ function createBackdrop(shared) {
 
         // Distant horizon ambient city skyglow (soft atmospheric bed under Layer 3 bokeh).
         float horizonY = -0.34 + 0.24 * p - par.y * 0.28;
-        float horizonBand = exp(-pow((ndc.y - horizonY) * 4.4, 2.0)) * smoothstep(-0.72, 0.52, readAxis);
+        float horizonOff = (ndc.y - horizonY) * 4.4;
+        float horizonBand = exp(-horizonOff * horizonOff) * smoothstep(-0.72, 0.52, readAxis);
         float cityMod = 0.60 + 0.40 * vnoise(vec2(ndc.x * 4.8 + par.x * 1.4, 2.7 + uTime * 0.015));
         vec3 horizonGlow =
           vec3(0.026, 0.020, 0.022) * dusk +
@@ -199,7 +201,7 @@ function createBackdrop(shared) {
         col = mix(col, horizonGlow, clamp(horizonBand * cityMod * day * 0.20, 0.0, 0.22));
 
         // Gentle left-column calm (gradual curve avoids vertical banding on mobile portrait).
-        float leftCalm = smoothstep(0.22, -0.94, readAxis);
+        float leftCalm = (1.0 - smoothstep(-0.94, 0.22, readAxis));
         col = mix(col, baseLeft, leftCalm * mix(0.50, 0.58, day));
 
         // Subtle optical edge falloff (seamless, zero hard border).
@@ -401,7 +403,7 @@ function createBeams(shared) {
           float day = uMode.z;
 
           // Strict zero-at-boundary Gaussian cross-section: zero visible card edges ever.
-          float across = exp(-5.0 * u * u) * smoothstep(1.0, 0.22, abs(u));
+          float across = exp(-5.0 * u * u) * (1.0 - smoothstep(0.22, 1.0, abs(u)));
           float along = smoothstep(0.0, 0.18, v) * pow(max(1.0 - v, 0.0001), 1.55);
 
           // Internal clerestory caustics + slow upward thermal dust drift inside the shaft.
@@ -414,7 +416,7 @@ function createBeams(shared) {
           float narrow = 1.0 - smoothstep(0.75, 1.32, vAspect);
           float readAxis = mix(vNdc.x, vNdc.x * 0.62 + vNdc.y * 0.36, narrow);
           float leftMask = smoothstep(-0.56 - 0.14 * narrow, 0.34, readAxis);
-          float topSoft = smoothstep(1.18, 0.72, vNdc.y);
+          float topSoft = (1.0 - smoothstep(0.72, 1.18, vNdc.y));
 
           float intensity = across * along * caustic * mist * breath * leftMask * topSoft * strength;
           if (intensity < 0.0015) discard;
@@ -647,9 +649,10 @@ function createBokeh(shared) {
           // Vintage cinema optical PSF: soft Gaussian core + feathered optical shoulder
           // + whisper-soft spherical aberration halo (never a hard cutout circle).
           float core = exp(-3.6 * r2);
-          float disc = smoothstep(1.0, 0.22, r);
-          float edgeSoft = smoothstep(1.0, 0.42, r);
-          float aberration = exp(-15.0 * pow(r - 0.55, 2.0)) * edgeSoft;
+          float disc = (1.0 - smoothstep(0.22, 1.0, r));
+          float edgeSoft = (1.0 - smoothstep(0.42, 1.0, r));
+          float ringOff = r - 0.55;
+          float aberration = exp(-15.0 * ringOff * ringOff) * edgeSoft;
           float psf = (0.58 * core + 0.28 * disc * disc + 0.14 * aberration) * edgeSoft;
 
           // Glacial atmospheric heat-haze scintillation (calm, distant, never blinking).
@@ -660,7 +663,7 @@ function createBokeh(shared) {
           float leftMask = kind > 0.5
             ? smoothstep(-0.40 - 0.12 * narrow, 0.38, readAxis)
             : smoothstep(-0.82, 0.20, readAxis);
-          float vertSoft = smoothstep(1.15, 0.72, abs(vNdc.y));
+          float vertSoft = (1.0 - smoothstep(0.72, 1.15, abs(vNdc.y)));
 
           float w = psf * shimmer * strength * leftMask * vertSoft;
           if (w < 0.001) discard;
@@ -878,8 +881,8 @@ function createMotes(shared) {
           if (r2 >= 1.0) discard;
           float r = sqrt(r2);
 
-          float sharpProfile = exp(-5.8 * r2) * smoothstep(1.0, 0.18, r);
-          float bokehProfile = (0.55 * exp(-2.8 * r2) + 0.38 * pow(smoothstep(1.0, 0.25, r), 1.6)) * smoothstep(1.0, 0.35, r);
+          float sharpProfile = exp(-5.8 * r2) * (1.0 - smoothstep(0.18, 1.0, r));
+          float bokehProfile = (0.55 * exp(-2.8 * r2) + 0.38 * pow((1.0 - smoothstep(0.25, 1.0, r)), 1.6)) * (1.0 - smoothstep(0.35, 1.0, r));
           float shape = mix(sharpProfile, bokehProfile, smoothstep(0.15, 0.78, coc));
 
           // Attenuate softly over LEFT text column so typography stays clean.

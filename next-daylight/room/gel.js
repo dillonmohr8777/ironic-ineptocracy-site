@@ -20,9 +20,8 @@ vec3 sky(vec3 d,float day){
 }`;
 
 // Four tiling fields in one small picture: cloud, cell borders, folded ridges, dust.
-let shared;
+// Each film makes its own and throws it away when it closes.
 export function grain(){
- if(shared)return shared;
  const n=256,data=new Uint8Array(n*n*4);let seed=90731;
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
  const octave=k=>{
@@ -46,10 +45,9 @@ export function grain(){
   let g=0;w=.55;for(const f of r){g+=(1-Math.abs(2*f(x,y)-1))*w;w*=.5}
   data[i]=c*255;data[i+1]=Math.min(255,(Math.sqrt(b)-Math.sqrt(a))*17);data[i+2]=Math.min(255,g*255);data[i+3]=rnd()*255;
  }
- shared=new T.DataTexture(data,n,n,T.RGBAFormat);
- shared.wrapS=shared.wrapT=T.RepeatWrapping;shared.magFilter=T.LinearFilter;shared.minFilter=T.LinearMipmapLinearFilter;
- shared.generateMipmaps=true;shared.anisotropy=4;shared.needsUpdate=true;
- return shared;
+ const map=new T.DataTexture(data,n,n,T.RGBAFormat);
+ map.wrapS=map.wrapT=T.RepeatWrapping;map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
+ map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true;
+ return map;
 }
-export function forgetGrain(){shared?.dispose();shared=undefined}
 export function dice(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296}
