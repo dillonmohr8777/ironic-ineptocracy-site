@@ -69,3 +69,13 @@ test('cruise slows in a queue and waits for space to pass', () => {
   assert.equal(cruise(s, [slow], 18).lane, 5.32)
   assert.equal(cruise(s, [], 18).speed, 18)
 })
+
+test('dialogue animation runs once loading finishes, outside the mission tick', async () => {
+  const source = (await file('playable/field.js')).toString()
+  const body = source.match(/else if \(scene && s\?\.speaker && (.*)\) \{([\s\S]+?)\} else if \(dirty/)
+  assert.ok(body)
+  assert.ok(body[1].includes("!$('popup').hidden && $('boot').hidden"))
+  assert.match(body[1], /!reduced && !document.hidden/)
+  assert.match(body[2], /s\.conversationTime \+= dt/)
+  assert.doesNotMatch(body[2], /tick\(|db\.time/)
+})

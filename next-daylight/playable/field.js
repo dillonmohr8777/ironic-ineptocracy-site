@@ -217,6 +217,7 @@ function load() {
     last: 0,
     stamina: 1,
     beat: 0,
+    conversationTime: 0,
   }
   notice = ''
   until = 0
@@ -509,7 +510,6 @@ function interact() {
   if (drawer.speakers.has(g)) {
     s.speaker = g
     s.pace = 0
-    s.conversationTime = clock
     $('popup').classList.add('speaking')
     dirty = true
   }
@@ -675,7 +675,7 @@ function render(dt) {
     aimAt = V(q.x, s.view === 1 ? 1.19 : 0.68, q.z)
     cam.fov = (innerWidth < 600 ? 69 : 53) + s.speed * 0.32 - (s.brake ? 1.5 : 0)
   } else {
-    drawer.update(s, s.speaker ? s.conversationTime : clock, dt, current())
+    drawer.update(s, clock + s.conversationTime, dt, current())
     let boom = drawer.inside ? 2.68 : 4.15
     const dx = Math.sin(s.yaw),
       dz = -Math.cos(s.yaw)
@@ -995,7 +995,7 @@ async function boot() {
           stats = []
         }
       }
-    } else if (scene && s?.speaker && !$('popup').hidden && !$('boot').hidden && !reduced && !document.hidden) {
+    } else if (scene && s?.speaker && !$('popup').hidden && $('boot').hidden && !reduced && !document.hidden) {
       // Keep facial motion alive without advancing the player's clock or mission state.
       s.conversationTime += dt
       render(dt)
