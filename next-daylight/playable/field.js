@@ -145,6 +145,8 @@ function enter() {
   $('run').textContent = driving ? 'Brake' : 'Run'
   $('view').textContent = driving ? 'View' : 'Look'
   s.reading = false
+  s.speaker = null
+  $('popup').classList.remove('speaking')
   audio()
   overlay()
   dirty = true
@@ -153,7 +155,11 @@ function enter() {
 function menu(label, title, body, actions) {
   live = false
   silence()
-  if (s) s.reading = true
+  if (s) {
+    s.reading = true
+    s.speaker = null
+  }
+  $('popup').classList.remove('speaking')
   $('touch').hidden = $('top').hidden = $('action').hidden = $('radio').hidden = true
   hud.clearRect(0, 0, innerWidth, innerHeight)
   $('popup').hidden = false
@@ -436,6 +442,7 @@ function interact() {
   const finish = (choice = '') => {
     if (resolved) return
     resolved = true
+    s.speaker = null
     if (choice) {
       const val = Number(g.test.split('|')[2] === choice)
       const replies = foreign
@@ -489,7 +496,7 @@ function interact() {
     report(choice || 'Added to field notes', 2.5)
   }
   menu(
-    stage.place + '  /  ' + (extra ? 'Optional find' : who()),
+    stage.place + '  /  ' + (drawer.speakers.get(g)?.label ?? (extra ? 'Optional find' : who())),
     g.name,
     '<p>' +
       g.text +
@@ -499,6 +506,13 @@ function interact() {
       ? [['Back', close], ...(handheld && !g.test.startsWith('choose:') ? [['Skip puzzle', () => finish()]] : [])]
       : [['Continue', () => finish()]],
   )
+  if (drawer.speakers.has(g)) {
+    s.speaker = g
+    s.pace = 0
+    s.conversationTime = clock
+    $('popup').classList.add('speaking')
+    dirty = true
+  }
   if (g.test) {
     puzzle(g.test, db.index * 3541 + db.n * 191 + 114, finish)
     $('puzzle').querySelector('input,button')?.focus({ preventScroll: true })
@@ -661,7 +675,7 @@ function render(dt) {
     aimAt = V(q.x, s.view === 1 ? 1.19 : 0.68, q.z)
     cam.fov = (innerWidth < 600 ? 69 : 53) + s.speed * 0.32 - (s.brake ? 1.5 : 0)
   } else {
-    drawer.update(s, clock, dt, current())
+    drawer.update(s, s.speaker ? s.conversationTime : clock, dt, current())
     let boom = drawer.inside ? 2.68 : 4.15
     const dx = Math.sin(s.yaw),
       dz = -Math.cos(s.yaw)
@@ -685,9 +699,26 @@ function render(dt) {
     eye = V(s.x - dx * boom, eyeY + s.pitch, s.z - dz * boom)
     aimAt = V(s.x + dx * 2.7, (drawer.inside ? 1.16 : 1.06) - s.pitch * 0.52, s.z + dz * 2.7)
     cam.fov = innerWidth < 600 ? 70 : drawer.inside ? 64 : 54
+    const speaker = drawer.speakers.get(s.speaker)
+    if (speaker) {
+      const subject = speaker.root.position
+      const a = speaker.root.rotation.y + 0.2
+      const wide = innerWidth / innerHeight > 1.24
+      drawer.player.root.visible = false
+      const span = wide ? 1.42 : 1.32
+      const height = subject.y + speaker.height * 0.89
+      eye = V(subject.x + span * Math.sin(a), height + 0.03, subject.z + span * Math.cos(a))
+      aimAt = V(subject.x, height - (wide ? 0.12 : 0.29), subject.z)
+      cam.fov = wide ? 32 : 44
+    }
+    drawer.lightSubject(speaker?.root.position ?? drawer.player.root.position, eye, !!speaker)
   }
   cam.position.copy(eye)
   cam.lookAt(aimAt)
+  if (cam.view?.enabled) cam.clearViewOffset()
+  if (s.speaker && innerWidth / innerHeight > 1.24) {
+    cam.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.23, 0, innerWidth, innerHeight)
+  }
   cam.updateProjectionMatrix()
   cam.updateMatrixWorld()
   lens.render(
@@ -805,6 +836,7 @@ function crash(error) {
 }
 async function boot() {
   await loadSurfaces()
+  if (!surfaces.cloth?.image?.complete) throw Error('Cloth texture did not load')
   surfaces.sky = surfaces.coast
   renderer = new T.WebGLRenderer({
     canvas: $('game'),
@@ -963,6 +995,11 @@ async function boot() {
           stats = []
         }
       }
+    } else if (scene && s?.speaker && !$('popup').hidden && !$('boot').hidden && !reduced && !document.hidden) {
+      // Keep facial motion alive without advancing the player's clock or mission state.
+      s.conversationTime += dt
+      render(dt)
+      dirty = false
     } else if (dirty && scene) {
       render(0)
       dirty = false

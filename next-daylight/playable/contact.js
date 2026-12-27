@@ -28,6 +28,7 @@ export function contacts(scene, people, foreign, night, inside) {
   batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
   scene.add(batch)
   const atom = new T.Object3D(), color = new T.Color(), pt = new T.Vector3()
+  batch.setColorAt(0, color)
   let n=0
   const spot=(x,z,w,h,angle,depth)=>{
     atom.position.set(x,.059,z)
