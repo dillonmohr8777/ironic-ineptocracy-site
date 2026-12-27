@@ -6,6 +6,12 @@ Run npm run build in next-daylight. The game is packaged into public/playable/wo
 
 The 3D code uses Three.js under the MIT license. Its notice is included in the exported HTML. The character heads use [MakeHuman Community](https://github.com/makehumancommunity/makehuman) HM08 topology and sparse expression targets under [CC0](MAKEHUMAN-LICENSE.md). The little-endian geometry file consists of unsigned 16-bit triangle indices, eight signed 16-bit position sets and four signed 16-bit sparse target buffers. The JSON file records the counts and facial landmarks.
 
+## Faces
+
+The people are fictional. On December 26, 2026 the GPT image tool in Codex made flat, evenly lit skin captures of Darnell and Javon from their approved portraits, and of eight supporting faces. They are fitted to the landmarks of the head mesh in one 1536 pixel atlas, `surfaces/faces.webp`. Darnell's curls come from the same capture. [Prompts](FACES.md).
+
+`eyes.js` fits lids, lashes and a shared gaze to each head. `skin-light.js` gives the face, neck and hands one response to light, so shade keeps its warmth and a close lamp does not bleach anyone.
+
 ## Surface credits
 
 [Poly Haven](https://polyhaven.com/license) provides the following CC0 materials.
