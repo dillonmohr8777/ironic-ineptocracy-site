@@ -4,6 +4,7 @@ import { district, highway, dispose } from './district.js'
 import { Lens } from './lens.js'
 import { loadSurfaces, surfaces } from './surfaces.js'
 import { Sound } from './sound.js'
+import { pathToGoal, cruise } from './guide.js'
 import { puzzle } from './instruments.js'
 const $ = (s) => document.getElementById(s),
   clip = (x, a, b) => Math.min(b, Math.max(a, x)),
@@ -73,7 +74,31 @@ function report(t, d = 4) {
   notice = t
   until = clock + d
 }
+let path = null
+function cancelGuide() {
+  path = null
+  $('guide').textContent = driving ? 'Drive' : 'Walk to goal'
+  $('guide').setAttribute('aria-pressed', 'false')
+}
+function guide() {
+  if (!live) return
+  if (path) {
+    cancelGuide()
+    if (driving) s.autoBrake = true
+    return
+  }
+  if (proximity && (driving || proximity === current())) return interact()
+  if (driving) {
+    s.autoLane = undefined
+    s.autoBrake = false
+  }
+  path = driving ? [] : pathToGoal(s.x, s.z, current(), drawer)
+  if (!path) return report('Take a step into the open and try again.')
+  $('guide').textContent = 'Stop'
+  $('guide').setAttribute('aria-pressed', 'true')
+}
 function silence() {
+  cancelGuide()
   keys.clear()
   touch.x = touch.y = 0
   $('joy').firstElementChild.style.transform = ''
@@ -118,7 +143,7 @@ function enter() {
   $('top').hidden = false
   $('touch').hidden = !handheld
   $('run').textContent = driving ? 'Brake' : 'Run'
-  $('view').textContent = driving ? 'View' : 'Face goal'
+  $('view').textContent = driving ? 'View' : 'Look'
   s.reading = false
   audio()
   overlay()
@@ -215,10 +240,10 @@ const who = () => (stage.lead === 'darnell' ? 'Darnell' : 'Javon')
 function intro() {
   let how = driving
     ? handheld
-      ? 'Push up on the stick to drive, left or right to steer. Hold Brake to slow down.'
+      ? 'Tap Drive to follow the road. Touch the stick to take over or hold Brake to slow down. Tap Step out when you arrive.'
       : 'W to accelerate. A and D steer. S brakes. C changes view. Slow down in the amber zone at the end.'
     : handheld
-      ? 'Use the left stick to move. Drag the view to look around. Tap the gold prompt nearby.'
+      ? 'Tap Walk to goal to follow the route, then tap the gold prompt. Touch the stick to take over. Drag to look around.'
       : 'WASD to walk, Shift to sprint. Drag to look or use the arrows. R faces the objective. E interacts.'
   menu(
     who() + '  /  ' + stage.place + '  /  ' + (db.index + 1) + ' of 10',
@@ -470,7 +495,9 @@ function interact() {
       g.text +
       '</p>' +
       (g.test ? '<div id="puzzle"></div><div id="note" role="status"></div>' : ''),
-    g.test ? [['Back', close]] : [['Continue', () => finish()]],
+    g.test
+      ? [['Back', close], ...(handheld && !g.test.startsWith('choose:') ? [['Skip puzzle', () => finish()]] : [])]
+      : [['Continue', () => finish()]],
   )
   if (g.test) {
     puzzle(g.test, db.index * 3541 + db.n * 191 + 114, finish)
@@ -488,14 +515,21 @@ function tick(dt) {
   clock += dt
   s.beat += dt
   if (driving) {
-    const throttle = Math.max(W, -touch.y),
+    const throttle = path ? 1 : Math.max(W, -touch.y),
       max = foreign ? 15.5 : 18.5
-    s.brake = S || touch.y > 0.22 || held('Space')
-    s.steer += (clip(R - L + touch.x, -1, 1) - s.steer) * Math.min(1, dt * 8)
+    if (throttle > 0) s.autoBrake = false
+    s.brake = s.autoBrake || S || touch.y > 0.22 || held('Space')
+    const pilot = path ? cruise(s, drawer.cars, max) : null
+    if (pilot) s.autoLane = pilot.lane
+    const steering = pilot ? pilot.steer : clip(R - L + touch.x, -1, 1)
+    s.steer += (steering - s.steer) * Math.min(1, dt * 8)
     const prev = Math.abs(s.lane),
       bend = Math.abs(drawer.road(s.d + 32).yaw - drawer.road(s.d).yaw)
     const friction = prev > 6.5 ? 5.8 : throttle ? 0.48 : 2.5
     s.speed = clip(s.speed + (s.brake ? -10 : throttle * 6.2 - friction) * dt, 0, max - bend * 5)
+    if (pilot) {
+      s.speed = Math.min(s.speed, Math.max(pilot.speed, s.speed - 14 * dt))
+    }
     if (s.d > stage.length - 42)
       s.speed = Math.min(s.speed, Math.sqrt(7 * Math.max(0, stage.length - s.d)))
     s.lane = clip(s.lane + s.steer * dt * Math.min(5.8, 0.44 * s.speed), -6.68, 6.68)
@@ -522,17 +556,35 @@ function tick(dt) {
       s.next = (stage.length * (i + 1)) / 5
     }
     proximity = s.d >= stage.length - 0.08 ? { name: 'Step out' } : null
+    if (path && proximity) cancelGuide()
     if (s.d > stage.length - 55) report('Pull in at the end of the road.', 1)
   } else {
-    const a = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + touch.x,
-      b = W - S - touch.y,
-      mag = Math.hypot(a, b)
+    let a = Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + touch.x,
+      b = W - S - touch.y
+    let targetAngle
+    if (path) {
+      if (!path.length) cancelGuide()
+      else {
+        const next = path[0]
+        targetAngle = Math.atan2(next.x - s.x, s.z - next.z)
+        const ahead = path[Math.min(3, path.length - 1)]
+        const yaw = Math.atan2(ahead.x - s.x, s.z - ahead.z)
+        s.yaw += Math.atan2(Math.sin(yaw - s.yaw), Math.cos(yaw - s.yaw)) * Math.min(1, dt * 6)
+        s.pitch *= Math.max(0, 1 - 6 * dt)
+        a = 0
+        b = 1
+      }
+    }
+    const mag = Math.hypot(a, b)
     s.yaw += (Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'))) * dt * 2.68
     s.crouch = keys.has('KeyC')
     const run = held('ShiftLeft', 'ShiftRight') && !s.crouch && s.stamina > 0.03
     s.pace = Math.min(mag, 1) * (s.crouch ? 1.14 : run ? 5.14 : 2.56)
     s.stamina = clip(s.stamina + (run && mag ? -0.084 : 0.114) * dt, 0, 1)
-    if (stage.danger === 4 && s.beat % 10 > 6.9) {
+    if (path && stage.danger === 4 && s.beat % 10 > 6.9) {
+      s.pace = 0
+      report('Hold still. We move when it passes.', 0.28)
+    } else if (stage.danger === 4 && s.beat % 10 > 6.9) {
       if (mag && s.beat % 10 > 8.15 && clock > s.hurt) {
         s.hurt = clock + 2
         db.hits++
@@ -542,23 +594,27 @@ function tick(dt) {
     }
     if (s.hurt > clock && stage.danger === 4) s.pace = 0
     if (mag > 0.02) {
-      const angle = s.yaw + Math.atan2(a, b),
+      const angle = targetAngle ?? (s.yaw + Math.atan2(a, b)),
         dx = Math.sin(angle),
         dz = -Math.cos(angle)
       s.face +=
         Math.atan2(Math.sin(Math.PI - angle - s.face), Math.cos(Math.PI - angle - s.face)) *
         Math.min(1, dt * 15)
       const free = (x, z) => !drawer.blocks.some(([l, n, r, f]) => x > l && x < r && z > n && z < f)
-      const x = clip(s.x + dx * s.pace * dt, -drawer.bounds, drawer.bounds),
-        z = clip(s.z + dz * s.pace * dt, -drawer.bounds, drawer.bounds)
+      const step = path ? Math.min(s.pace * dt, Math.hypot(path[0].x - s.x, path[0].z - s.z)) : s.pace * dt
+      const x = clip(s.x + dx * step, -drawer.bounds, drawer.bounds),
+        z = clip(s.z + dz * step, -drawer.bounds, drawer.bounds)
       if (free(x, s.z)) s.x = x
       if (free(s.x, z)) s.z = z
+      if (path && Math.hypot(path[0].x - s.x, path[0].z - s.z) < 0.001) path.shift()
     }
     for (let [i, h] of drawer.hazards.entries()) {
       let period = 7.6 - stage.danger * 0.51 + (db.choices[1]?.value ? 0.9 : 0),
         phase = (s.beat + (i * period) / 3) % period
       if (!h.userData.placed || phase < h.userData.phase) {
-        h.position.set(s.x + Math.sin(s.yaw + i * 0.5) * 4, 0.15, s.z - Math.cos(s.yaw + i * 0.5) * 4)
+        const angle = s.yaw + (path ? (i % 2 ? 1.35 : -1.35) : i * 0.5)
+        const radius = path ? 6.2 : 4
+        h.position.set(s.x + Math.sin(angle) * radius, 0.15, s.z - Math.cos(angle) * radius)
         h.userData.placed = true
       }
       h.userData.phase = phase
@@ -566,6 +622,7 @@ function tick(dt) {
       h.visible = phase < 3.9
       h.material.opacity = phase > 3.22 ? 1 : 0.38 + Math.sin(phase * 8) * 0.25
       if (
+        !path &&
         phase > 3.2 &&
         phase < 3.75 &&
         clock > s.hurt &&
@@ -582,6 +639,10 @@ function tick(dt) {
       current(),
       ...stage.extras.filter((g) => !db.extra.includes(db.index + '-' + g.name)),
     ].find((g) => Math.hypot(g.x - s.x, g.y - s.z) < (drawer.inside ? 2.22 : 3.14))
+  }
+  if (path && !driving && proximity === current()) {
+    cancelGuide()
+    aim()
   }
   if (clock - s.last > 5) {
     save()
@@ -679,6 +740,14 @@ function overlay() {
     hud.fillRect(-drawer.bounds, -drawer.bounds, drawer.bounds * 2, drawer.bounds * 2)
     hud.fillStyle = '#f1e7ca88'
     for (let [l, n, r, f] of drawer.blocks) hud.fillRect(l, n, r - l, f - n)
+    if (path?.length) {
+      hud.beginPath()
+      hud.moveTo(s.x, s.z)
+      for (const node of path) hud.lineTo(node.x, node.z)
+      hud.strokeStyle = '#ffd392'
+      hud.lineWidth = 2 / k
+      hud.stroke()
+    }
     for (let a of stage.extras)
       if (!db.extra.includes(db.index + '-' + a.name)) {
         hud.fillStyle = '#b4f0ff'
@@ -721,6 +790,7 @@ function overlay() {
     hud.lineWidth = 15
     hud.strokeRect(0, 0, w, h)
   }
+  $('guide').hidden = !!proximity && (driving || proximity === current())
   $('action').hidden = !proximity
   if (proximity) $('action').textContent = (handheld ? '' : 'E   ') + proximity.name
   $('radio').hidden = until < clock || !!proximity
@@ -755,7 +825,11 @@ async function boot() {
   $('action').onclick = interact
   $('log').onclick = log
   $('pause').onclick = pause
-  $('view').onclick = aim
+  $('guide').onclick = guide
+  $('view').onclick = () => {
+    if (!driving) cancelGuide()
+    aim()
+  }
   addEventListener('keydown', (e) => {
     if (!s || !$('boot').hidden) return
     if (e.code === 'Escape' && !e.repeat) {
@@ -767,6 +841,7 @@ async function boot() {
     if (!live) return
     if (e.metaKey || e.ctrlKey || e.altKey) return
     if (e.code !== 'Tab') e.preventDefault()
+    if (path && /^(Key[WASD]|Arrow|Space)/.test(e.code)) cancelGuide()
     keys.add(e.code)
     if (e.repeat) return
     if (e.code === 'KeyV') {
@@ -791,6 +866,7 @@ async function boot() {
     let active = -1
     el.onpointerdown = (e) => {
       if (!live) return
+      if (path && (id !== 'game' || !driving)) cancelGuide()
       el.setPointerCapture((active = e.pointerId))
       move(e, true)
     }
@@ -861,7 +937,7 @@ async function boot() {
         load()
       },
       get frame() {
-        return { db, stage, s, drawer, live }
+        return { db, stage, s, drawer, live, path, proximity }
       },
       tick,
       render,

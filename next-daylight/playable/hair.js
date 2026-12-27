@@ -95,7 +95,7 @@ export function hair(cut, head, wear) {
   const D = kind === 'darnell',
     J = kind === 'javon'
   // Javon's low fade is shaded on the scalp itself.
-  if (J) return { setCap() {} }
+  if (J || wear.field && !D) return { setCap() {} }
   let state = (seed * 3907 + 101 + kind.length * 147) >>> 0
   const rand = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
   const crown = cut.bone(head, 'Hair • ' + style, 0, 0.165, -0.019)
@@ -214,7 +214,7 @@ export function hair(cut, head, wear) {
     return {
       setCap(on = true) {
         hat.scale.setScalar(on ? 1 : 0.00001)
-        curls.visible = !on
+        curls.visible = !on && !wear.field
       },
     }
   }

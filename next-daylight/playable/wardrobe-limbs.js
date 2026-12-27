@@ -85,8 +85,8 @@ function hands(a, w, s, fore) {
 function shoes(a, w, s) {
   const { ring, tube, form, panel } = a
   const { D, J, shoe, student, kit, porter, ellis, ruth, sol, lena } = w
-  const work = ellis || porter || ruth || sol || lena
-  const high = D || J || kit || porter
+  const work = w.field || ellis || porter || ruth || sol || lena
+  const high = w.field || D || J || kit || porter
   const oxford = work && !porter
   const sole = work ? 0x362f2d : J ? 0xeae0cf : 0xd9d2b9
   const rubber = mul(sole, 0.61),
@@ -251,7 +251,7 @@ function pants(cut, { thigh, shin, foot }, w, s) {
     [59, 65, 61, -11, 0.76],
     [73, 37, 47, -10, 0.72],
   ]
-  const shorts = student && [1, 3].includes(w.seed % 6)
+  const shorts = !w.field && student && [1, 3].includes(w.seed % 6)
   const reduced = student
     ? shape.filter((_, i) =>
         [0, 1, 3, 6, 8, 11, 13, 16, 18, 19, 21, 23, 25, 27, 29, 31, 34, 36, 38].includes(i),
@@ -305,6 +305,14 @@ function pants(cut, { thigh, shin, foot }, w, s) {
           ? 0.59 + cap((y + 0.78) * 5) * 0.24
           : w.thigh * thigh + w.bottom * (1 - thigh)
       v.x *= width * (1 - ankle) + ankle
+      const seat = cap((v.y+.28)/.18)
+      v.x *= 1 + .083 * seat
+      v.z -= .011*seat
+      if(w.field){
+        const tuck = cap((-v.y-.69)*11)
+        v.x *= 1-.13*tuck
+        v.z *= 1-.10*tuck
+      }
       v.z *= 1 + (width - 1) * 0.84
       v.x += s * (width - 1) * 0.042 * thigh
       if (woman && v.y < -0.35) {
@@ -312,6 +320,7 @@ function pants(cut, { thigh, shin, foot }, w, s) {
         v.z *= 0.96
       }
       if (shorts && v.y < -0.409) {
+        v.skin = v.y > -.75
         v.x *= 0.72 + cap((v.y + 0.782) * 5) * 0.28
         v.z *= 0.7 + cap((v.y + 0.77) * 4) * 0.23
       }
@@ -549,13 +558,13 @@ function sleeves(cut, { upper, fore, wrist }, w, s) {
         l = cap((-y - 262) / 100)
       const shoulder = cap((y + 154) / 155)
       const width = 1 + (w.arm - 1) * cap((y + 557) / 368)
-      const capDrop = cap((y + 60) / 117)
+      const capDrop = cap((y + 72) / 115)
       const shorten = shoulder * (1 - w.shoulder) * 171
-      const dx = shorten + capDrop * 17
+      const dx = shorten + capDrop * 23
       let radius = r + extra
       if (y > -85) radius = Math.min(radius, 69)
       const cuff = w.J && y < -517 ? 1 - cap((-y - 517) / 29) * 0.14 : 1
-      const ty = y - capDrop * ((J ? 6 : 11) + (1 - w.shoulder) * 17)
+      const ty = y - capDrop * ((J ? 13 : 15) + (1 - w.shoulder) * 17)
       return [
         ty,
         radius * width * cuff,
@@ -572,6 +581,7 @@ function sleeves(cut, { upper, fore, wrist }, w, s) {
     0.96,
     (v, a, i, x, z) => {
       const fabric = v.y >= clothBottom * 0.001
+      v.skin = v.y < clothBottom * .001
       const fold = cap(1 - abs(v.y + 0.304) * 9) + cap(1 - abs(v.y + 0.491) * 11)
       const f = sin(8 * a + 3 * sin(21 * v.y - 3 * a)) * 0.52 + sin(4 * a + 47 * v.y) * 0.59
       if (fabric) {
@@ -724,8 +734,12 @@ function sleeves(cut, { upper, fore, wrist }, w, s) {
 }
 export function limb(cut, bones, s, wear) {
   const w = style(wear)
+  cut.surface(w.field ? 'field' : 'denim')
   pants(cut, bones, w, s)
+  cut.surface('hide')
   shoes(yardage(cut, bones.foot), w, s)
+  cut.surface(w.field ? 'field' : 'canvas')
   sleeves(cut, bones, w, s)
+  cut.surface('skin')
   hands(yardage(cut, bones.wrist), w, s, bones.fore)
 }

@@ -74,7 +74,7 @@ export function eyes(head, face, wear) {
   g.morphAttributes.position = [new T.Float32BufferAttribute(shut, 3)]
   g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
   const focus = new T.Vector2()
-  const mat = new T.MeshStandardMaterial({ roughness: 0.36, side: T.DoubleSide })
+  const mat = new T.MeshStandardMaterial({ roughness: 0.48, side: T.DoubleSide })
   mat.onBeforeCompile = (s) => {
     s.uniforms.focus = { value: focus }
     s.uniforms.iris = { value: new T.Color(wear.seed === 17 ? 0x605b3b : 0x382218) }
@@ -90,19 +90,26 @@ export function eyes(head, face, wear) {
       vec3 brown=iris*(.94+.14*fibre-.068*p.y);
       vec3 dark=vec3(.005,.003,.003);
       vec3 ring=mix(dark,brown,smoothstep(2.35,2.9,r)*(1.-smoothstep(4.6,5.9,r)));
-      vec3 eye=mix(ring,vec3(.24,.195,.176),smoothstep(5.85,6.45,r));
-      float glint=1.-smoothstep(.19,1.02,length(p-vec2(-1.9,1.9)));
-      eye+=vec3(.82,.89,.94)*glint;
+      vec3 eye=mix(ring,vec3(.50,.454,.40),smoothstep(5.85,6.45,r));
+      float glint=1.-smoothstep(.30,1.12,length(p-vec2(-1.9,1.7)));
+      eye*=1.+.16*fibre*(1.-smoothstep(4.5,6.,r));
       eye*=1.-.25*smoothstep(8.,14.,abs(pupil.x));
-      diffuseColor.rgb=pupil.z<0.?dark:eye*pupil.z*(.88-.39*smoothstep(-.5,3.5,pupil.y));
+      diffuseColor.rgb=pupil.z<0.?dark:eye*pupil.z*(.90-.29*smoothstep(-.5,3.5,pupil.y));
       `,
     )
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>', `
+      // Preserve a moist, readable catchlight at dusk without blowing out the cornea.
+      outgoingLight = outgoingLight/(1.+outgoingLight*1.45);
+      if (pupil.z>0.) outgoingLight+=eye*.085*pupil.z+vec3(.76,.84,.94)*glint;
+      #include <opaque_fragment>
+    `)
   }
   const pair = new T.Mesh(g, mat)
   pair.receiveShadow = true
   head.add(pair)
   return (time, amount, look) => {
     pair.morphTargetInfluences[0] = amount
-    focus.set(look * 2.9 + 0.22 * Math.sin(time * 1.64), 0.24 + 0.18 * Math.sin(time * 2.2))
+    const glance = Math.tanh(8*Math.sin(time*1.62)) * .37
+    focus.set(look * 2.25 + glance + .13 * Math.sin(time * 2.14), .03 + .2 * Math.sin(time * 1.34))
   }
 }

@@ -9,10 +9,10 @@ export const trim = {
   brass: 0xc5934e,
   leather: 0x854022,
   brassLight: 0xe8c17a,
-  teak: 0xae6231,
+  teak: 0x805439,
   umber: 0x48251b,
   pine: 0x173c3b,
-  teal: 0x2b615a,
+  teal: 0x3d514b,
   crimson: 0x8d1530,
   garnet: 0x501a27,
   navy: 0x263340,
@@ -89,9 +89,9 @@ export function style(w) {
   const rolled = D || sol || porter
   const dark = student ? studentCoat[seed % 10] : w.coat
   const coat = D
-    ? 0xbe7c32
+    ? 0x9e693b
     : J
-      ? 0x922438
+      ? 0x782735
       : mina
         ? 0x26575a
         : sol
@@ -141,7 +141,7 @@ export function style(w) {
     1.025 + 0.088 * sin(seed * 4),
     0.95 + 0.14 * cos(seed * 3),
   ]
-  const sleeve = J ? 0xe1ccac : coat
+  const sleeve = J ? 0xc6b99f : coat
   const backpack = D || (student && seed % 3 === 0)
   const apronColor = lena ? 0x803c32 : 0x215348
   return {
@@ -181,6 +181,9 @@ export function style(w) {
     apronColor,
     ...(w.field
       ? {
+          D: false, J: false, kit: false, apron: false, porter: false, ellis: false,
+          sol: false, ruth: false, mina: false, lena: false, summer: false,
+          mid: mid*1.075, arm: arm*1.02, bottom: bottom*1.12, thigh: thigh*1.08,
           coat: w.coat,
           shirt: w.shirt,
           sleeve: w.sleeve,
