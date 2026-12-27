@@ -1,10 +1,15 @@
 // The scroll line of the opening film. Shared by the page, the renderer, the
 // recorded films and the tests, so a passage of text and the picture behind it
-// always agree. Lengths are hundredths of a viewport and match story.css.
+// always agree. Lengths are hundredths of a viewport, as the film was timed. The page
+// may give a passage another height: src/lib/reel.ts reads where each one really starts.
 export const PASSAGE={before:486,cell:210,inside:210,bond:240,after:354};
 export const SCROLL=PASSAGE.before+PASSAGE.cell+PASSAGE.inside+PASSAGE.bond+PASSAGE.after-100;
 export const MARK={push:368,face:505,cheek:556,skin:606,tissue:642,cell:676,enter:706,nucleus:742,strand:772,leave:806,out:836,release:858,chase:884,dive:930,dock:984,settle:1012,anatomy:1155};
 export const at=mark=>mark/SCROLL;
+// Where each passage starts on this line: the opening, the three close ones, what follows, the end.
+export const STOPS=[0,PASSAGE.before,PASSAGE.before+PASSAGE.cell,PASSAGE.before+PASSAGE.cell+PASSAGE.inside,PASSAGE.before+PASSAGE.cell+PASSAGE.inside+PASSAGE.bond,SCROLL];
+// Carry a position from one list of stops to another, evenly between each pair.
+export const along=(from,to,x)=>{let i=1;while(i<from.length-1&&x>from[i])i++;return to[i-1]+(to[i]-to[i-1])*clamp((x-from[i-1])/Math.max(1e-6,from[i]-from[i-1]))};
 
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const ramp=(a,b,x)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)};

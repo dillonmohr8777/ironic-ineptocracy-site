@@ -352,6 +352,7 @@ export function CorrectionDesk() {
         )}
       </div>
 
+      <div className="desk-primary">
       <section className="proof-sheet" aria-labelledby="proof-heading">
         <div className="proof-head">
           <h2 id="proof-heading">Spot the one altered detail</h2>
@@ -486,6 +487,8 @@ export function CorrectionDesk() {
           </div>
         </section>
       )}
+
+      </div>
 
       <section className="correction-archive" aria-labelledby="archive-heading">
         <div className="archive-head">

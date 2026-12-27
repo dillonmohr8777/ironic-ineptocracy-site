@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import sharp from 'sharp';
-import {PASSAGE,SCROLL,MARK as M,SECONDS,take,closeness} from '../room/take.mjs';
+import {PASSAGE,SCROLL,STOPS,along,MARK as M,SECONDS,take,closeness} from '../room/take.mjs';
 import {TARGET,FACE,CHEEK,PORE,BOND,SMALL,SEATED,pose,cellPath,lensPose,helixPoint,bondTurns,clock,moment} from '../room/shot.mjs';
 import {RADIUS,TURNS,opticalAxis} from '../room/vertical.mjs';
 
@@ -104,16 +104,16 @@ test('each photograph on the way in is sharper than the one above it',async()=>{
   }
 });
 
-test('page heights, captions and counts agree with the renderer',async()=>{
-  const css=await readFile('src/app/one-cell.css','utf8');
-  assert.match(css,new RegExp('\\.beat\\.close\\{[^}]*min-height:max\\('+PASSAGE.cell+'svh,'));
-  assert.equal(PASSAGE.cell,PASSAGE.inside);
-  assert.match(css,new RegExp('#bond\\{min-height:max\\('+PASSAGE.bond+'svh,'));
-  const phone=css.slice(css.indexOf('@media(max-width:860px)')),near=+phone.match(/\.beat\.close\{min-height:(\d+)svh/)[1],bond=+phone.match(/#bond\{min-height:(\d+)svh/)[1];
-  // Same share of the scroll on a phone, where the other passages are shorter.
-  const before=100+112*2+135,total=before+near*2+bond+112*3-100;
-  assert.ok(Math.abs(before/total-PASSAGE.before/SCROLL)<.004,'phone shot starts early or late');
-  assert.ok(Math.abs((before+near*2+bond)/total-(PASSAGE.before+PASSAGE.cell*2+PASSAGE.bond)/SCROLL)<.004,'phone shot ends early or late');
+test('any page layout maps onto the film and back without a jump',async()=>{
+  assert.deepEqual(STOPS,[0,PASSAGE.before,PASSAGE.before+PASSAGE.cell,PASSAGE.before+PASSAGE.cell+PASSAGE.inside,SCROLL+100-PASSAGE.after,SCROLL]);
+  // Pixel positions of the passages on a desktop, a phone and a page where one is missing.
+  for(const page of [[0,3600,5490,7380,9540,11124],[0,3874,5562,7250,9174,11166],[0,900,900,1800,2700,2701]]){
+    page.forEach((y,i)=>{if(i===0||y>page[i-1])assert.ok(Math.abs(along(page,STOPS,y)-STOPS[i])<1e-6)});
+    let last=-1;
+    for(let y=-200;y<=page[5]+200;y+=7){const mark=along(page,STOPS,y);assert.ok(mark>=last&&mark>=0&&mark<=SCROLL);last=mark}
+  }
+  const page=[0,3600,5490,7380,9540,11124];
+  for(let mark=0;mark<=SCROLL;mark+=3)assert.ok(Math.abs(along(page,STOPS,along(STOPS,page,mark))-mark)<1e-6);
   assert.equal(closeness(0),0);assert.equal(closeness(1),0);assert.equal(closeness(M.nucleus/SCROLL),1);
   const cells=JSON.parse(await readFile('src/lib/cells.json','utf8'));
   for(const k of ['harvard','military'])assert.ok(cells[k]>7000);

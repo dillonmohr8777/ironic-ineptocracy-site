@@ -23,10 +23,10 @@ The heads were re-photographed on December 26, 2026 with the GPT image tool in C
 Use the locked dependencies in `next-daylight`. Run these commands from that directory.
 
 1. `node scripts/bundle-room.mjs` compiles both costumes and the browser renderer. The production build also runs this step. Generated cell maps are ignored by Git.
-2. `node --test scripts/cells.test.mjs` recompiles each map and compares its decompressed bytes. It checks the pixel count, area and sample inside every cell.
-3. `node --test scripts/shot.test.mjs` checks the one-cell shot without a browser: the lens never jumps on seven screen shapes, the cell clears every bond on its way down and ends in the open one, and the page uses the same timing as the renderer.
+2. `node --test scripts/cells.test.mjs` recompiles each map and compares its decompressed bytes. It checks the pixel count, area and sample inside every cell, and that the cell the camera follows is one of the counted pieces with a single seat in the DNA.
+3. `node --test scripts/shot.test.mjs` checks the one-cell shot without a browser: the lens never jumps on seven screen shapes, the cell clears every bond on its way down and ends in the open one, any page layout maps onto the film and back, and no shader depends on a result that GLSL leaves undefined.
 4. `node scripts/render-melt.mjs` renders both 35-second films and the matching WebP stills into `public/video`. It requires Playwright Chromium and ffmpeg with libx264. Each frame blends nine exposures over half the frame, like a film shutter. Optional arguments are a folder, width, height, modes and a soundtrack. The renderer runs on a fixed clock and follows the same take as Watch the melt.
-5. Run `npm run build`, serve `out` on loopback and set `READER_URL` to that origin for `node --test scripts/*.test.mjs`. The browser tests inspect the rendered colors, loose particles, direction of travel, return path and costume switch.
+5. Run `npm run build`, serve `out` on loopback and set `READER_URL` to that origin for `node --test scripts/*.test.mjs`. The browser tests inspect the rendered colors, loose particles, direction of travel, return path and costume switch. `scripts/stage.test.mjs` covers the page around the film: caption contrast and fades, the masthead, the still versions, and what is left behind when the film closes.
 
 ### From source pixels to cells
 
@@ -36,7 +36,7 @@ Use the locked dependencies in `next-daylight`. Run these commands from that dir
 
 ### One cell
 
-Between the melt and the anatomy passage the camera stays on a single cell for 660 hundredths of a viewport. There are no cuts. `room/take.mjs` holds the marks and the timing that the page, the renderer, the films and the tests share. `room/shot.mjs` turns a scroll position into the clock, the camera and the cell's place, so the shot runs backward too.
+Between the melt and the anatomy passage the camera stays on a single cell for 660 hundredths of a viewport. There are no cuts. `room/take.mjs` holds the marks and the timing that the page, the renderer, the films and the tests share. `src/lib/reel.ts` reads where each passage really starts on this screen, so the heights in CSS can change without moving the words off the picture. `room/pieces.mjs` takes the piece under his eye out of the pour: it is the cell the camera follows, counted once and seated once. `room/shot.mjs` turns a scroll position into the clock, the camera and the cell's place, so the shot runs backward too.
 
 1. The lens closes on the skin under his eye, from ten units to three thousandths of one. The three closer photographs take over as they are needed. Pieces that leave keep their exact outline and the photograph they were cut from.
 2. `room/cell.js` draws the living skin: about 330 cells pressed against their real neighbours, with fibres, a nucleus and melanin gathered over it. That cap is real. It shades the DNA from the sun.

@@ -3,7 +3,8 @@
 import {test as check} from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
-import {MARK,SCROLL,at} from '../room/take.mjs';
+import sharp from 'sharp';
+import {MARK,SCROLL,STOPS,along,at,captions} from '../room/take.mjs';
 
 // A page that never answers fails here instead of holding up the run.
 const test=(name,run)=>check(name,{timeout:60000},run);
@@ -42,10 +43,16 @@ async function bench(t,options){
   await page.addScriptTag({url:'/reading-room.js'});
   return opened;
 }
-const goTo=(page,mark)=>page.evaluate(share=>{
-  const story=document.getElementById('story'),run=story.offsetHeight-document.querySelector('.projection').offsetHeight;
-  scrollTo({top:story.offsetTop+run*share,behavior:'instant'});
-},mark/SCROLL);
+// Two frames on, whatever moved with the scroll has been drawn.
+const drawn=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+// Scroll to a mark of the film, wherever this screen's layout puts it.
+async function goTo(page,mark){
+  const stops=await page.evaluate(()=>{
+    const story=document.getElementById('story'),top=story.getBoundingClientRect().top;
+    return [0,...['cell','inside','bond','anatomy'].map(id=>document.getElementById(id).getBoundingClientRect().top-top),story.offsetHeight-document.querySelector('.projection').offsetHeight];
+  });
+  await page.evaluate(y=>scrollTo({top:document.getElementById('story').offsetTop+y,behavior:'instant'}),along(STOPS,stops,mark));
+}
 const brightness=async color=>color.match(/[\d.]+/g).slice(0,3).reduce((a,v)=>a+ +v,0)/3;
 
 test('inside the shot the masthead is light, the index stays readable and both return to normal',async t=>{
@@ -80,6 +87,53 @@ for(const [name,how] of [['when there is no script',{javaScriptEnabled:false}],[
     assert.equal(seen.opacity,1,id+' caption is hidden');
     assert.ok(seen.top>0&&seen.bottom<=640,id+' caption is off screen');
     assert.equal(seen.shot,undefined);
+  }
+});
+
+test('captions fade with the picture they belong to on every shape of screen',async t=>{
+  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:740,height:360}]){
+    const {page}=await open(t,'daylight',{viewport});
+    await page.waitForSelector('.film[data-ready=true]',{timeout:20000});
+    const seen=[];
+    for(const mark of [500,536,566,596,640,713,760,806,860,960,1000,1030,1062,1100]){
+      await goTo(page,mark);await drawn(page);
+      seen.push({mark,wanted:captions(mark/SCROLL),shown:await page.evaluate(()=>['cell','inside','bond'].map(id=>+getComputedStyle(document.querySelector('#'+id+' .frame')).opacity))});
+    }
+    const text=viewport.width+' '+JSON.stringify(seen.map(r=>[r.mark,...r.shown.map(v=>+v.toFixed(2))]));
+    for(const {mark,wanted,shown} of seen)wanted.forEach((v,i)=>assert.ok(Math.abs(v-shown[i])<.34,'caption '+(i+1)+' is out of step at '+mark+' on '+text));
+    assert.ok(seen.flatMap(r=>r.shown).filter(v=>v>.05&&v<.95).length>3,'captions snap instead of fading on '+text);
+    await page.close();
+  }
+});
+
+test('every caption stays readable over the film',async t=>{
+  const light=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},shine=c=>.2126*light(c[0])+.7152*light(c[1])+.0722*light(c[2]);
+  for(const [mode,width,height] of [['daylight',1280,720],['midnight',1280,720],['daylight',740,360]]){
+    const {page}=await open(t,mode,{viewport:{width,height}});
+    await page.waitForSelector('.film[data-ready=true]',{timeout:20000});
+    for(const [id,mark] of [['cell',566],['inside',762],['bond',1034]]){
+      await goTo(page,mark);await page.waitForTimeout(1500);
+      // Where each line of words sits, then the same picture with the words hidden.
+      const lines=await page.evaluate(id=>{
+        const found=[];
+        for(const e of document.querySelectorAll('#'+id+' .frame :is(.eyebrow,h2,p)')){
+          const range=document.createRange();range.selectNodeContents(e);
+          for(const r of range.getClientRects())if(r.width>8)found.push({what:e.className||e.tagName,color:getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number),left:Math.max(0,Math.floor(r.x)),top:Math.floor(r.y),width:Math.floor(r.width),height:Math.floor(r.height)});
+        }
+        document.head.append(Object.assign(document.createElement('style'),{id:'hidden-words',textContent:'#'+id+' .frame *{color:transparent!important;text-shadow:none!important}'}));
+        return found;
+      },id);
+      const picture=await page.screenshot();
+      await page.evaluate(()=>document.getElementById('hidden-words').remove());
+      assert.ok(lines.length>2);
+      for(const {what,color,...box} of lines){
+        const {data}=await sharp(picture).removeAlpha().extract(box).blur(1.2).raw().toBuffer({resolveWithObject:true}),words=shine(color),all=[];
+        for(let i=0;i<data.length;i+=3){const behind=shine([data[i],data[i+1],data[i+2]]);all.push((Math.max(words,behind)+.05)/(Math.min(words,behind)+.05))}
+        const worst=all.sort((a,b)=>a-b)[Math.floor(all.length*.04)];
+        assert.ok(worst>=4.5,[mode,width,id,what].join(' ')+' has contrast '+worst.toFixed(1));
+      }
+    }
+    await page.close();
   }
 });
 

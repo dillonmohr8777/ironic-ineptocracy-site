@@ -1,5 +1,7 @@
 export const PASSAGE:{before:number;cell:number;inside:number;bond:number;after:number};
 export const SCROLL:number;
+export const STOPS:number[];
+export function along(from:number[],to:number[],value:number):number;
 export const MARK:Record<string,number>;
 export const SECONDS:number;
 export function at(mark:number):number;

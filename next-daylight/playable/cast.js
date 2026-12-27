@@ -1,6 +1,7 @@
 // Coordinate convention is metres, +Z forward. Skeletal coat, hair and limbs plus
 // a separate anatomical head surface with expression targets.
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { tailor } from './cast-tailor.js'
 import { portrait } from './cast-portrait.js'
 import { chest, limb } from './cast-costume.js'
@@ -91,43 +92,83 @@ export function actor(kind, seed = 1, field = false) {
     return bones
   })
   const skin = cut.finish()
+  let packGroup = null
   if (field) {
-    const piece = (bone, geometry, color, x, y, z) => {
-      const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial({ color, roughness: 0.84 }))
+    const piece = (parent, geometry, color, x, y, z, rx = 0, ry = 0, rz = 0, roughness = 0.84, metalness = 0.04) => {
+      const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial({ color, roughness, metalness }))
       mesh.position.set(x, y, z)
+      mesh.rotation.set(rx, ry, rz)
       mesh.castShadow = true
-      bone.add(mesh)
+      mesh.receiveShadow = true
+      parent.add(mesh)
+      return mesh
     }
-    piece(
-      head,
-      new T.SphereGeometry(0.148, 20, 10, 0, Math.PI * 2, 0, 1.46).scale(1, 0.96, 1.2),
-      0x56583f,
-      0,
-      0.173,
-      -0.014,
+    // Properly seated low-profile infantry helmet hugging skull (y=0.036..0.245, r=0.083x0.122).
+    const helm = new T.Group()
+    helm.position.set(0, 0.168, -0.017)
+    helm.rotation.x = 0.04
+    head.add(helm)
+    const shell = new T.Mesh(
+      new T.SphereGeometry(0.104, 24, 14, 0, Math.PI * 2, 0, 1.62).scale(1.02, 0.94, 1.24),
+      new T.MeshStandardMaterial({ color: 0x4b5139, roughness: 0.78, metalness: 0.08 }),
     )
-    piece(
-      head,
-      new T.CylinderGeometry(0.154, 0.156, 0.026, 24).scale(1, 1, 1.19),
-      0x323627,
-      0,
-      0.19,
-      -0.012,
+    shell.castShadow = true
+    helm.add(shell)
+    // Subtle rear nape flare and brow visor lip
+    const brim = new T.Mesh(
+      new T.CylinderGeometry(0.105, 0.114, 0.022, 24, 1, true).scale(1.03, 1, 1.25),
+      new T.MeshStandardMaterial({ color: 0x3b402c, roughness: 0.82, side: T.DoubleSide }),
     )
-    piece(spine, new T.BoxGeometry(0.334, 0.391, 0.136), 0x55573e, 0, 0.178, -0.203)
-    for (const y of [0.026, 0.164, 0.308]) {
-      piece(spine, new T.BoxGeometry(0.315, 0.123, 0.056), 0x52563e, 0, y, -0.292)
-      piece(spine, new T.BoxGeometry(0.319, 0.022, 0.064), 0x2c3022, 0, y + 0.04, -0.292)
-    }
-    for (const x of [-0.097, 0.097]) {
-      piece(spine, new T.BoxGeometry(0.026, 0.399, 0.024), 0x343826, x, 0.178, -0.327)
-      piece(spine, new T.BoxGeometry(0.041, 0.042, 0.026), 0x858059, x, 0.241, -0.338)
-    }
+    brim.position.set(0, -0.008, -0.004)
+    helm.add(brim)
+    // Canvas camouflage elastic band + subtle rear cat-eye tabs
+    piece(helm, new T.TorusGeometry(0.103, 0.0085, 8, 28).scale(1.03, 1.24, 1), 0x2c3021, 0, 0.024, 0.001, Math.PI / 2, 0, 0, 0.92)
+    piece(helm, new T.BoxGeometry(0.022, 0.014, 0.006), 0x9aa385, -0.024, 0.025, -0.132, 0, 0.14, 0, 0.45, 0.25)
+    piece(helm, new T.BoxGeometry(0.022, 0.014, 0.006), 0x9aa385, 0.024, 0.025, -0.132, 0, -0.14, 0, 0.45, 0.25)
+    // Webbing chinstrap framing jaw smoothly
     for (const s of [-1, 1]) {
-      piece(spine, new T.BoxGeometry(0.046, 0.379, 0.04), 0x383b2b, s * 0.119, 0.197, 0.127)
-      piece(spine, new T.BoxGeometry(0.114, 0.13, 0.075), 0x606048, s * 0.095, 0.131, 0.161)
-      piece(spine, new T.BoxGeometry(0.118, 0.043, 0.08), 0x393e2a, s * 0.095, 0.17, 0.161)
+      const strap = new T.CatmullRomCurve3([
+        new T.Vector3(s * 0.098, -0.008, 0.006),
+        new T.Vector3(s * 0.088, -0.072, 0.028),
+        new T.Vector3(s * 0.042, -0.128, 0.064),
+        new T.Vector3(0, -0.14, 0.072),
+      ])
+      piece(helm, new T.TubeGeometry(strap, 12, 0.0048, 6, false), 0x2f3122, 0, 0, 0)
     }
+    // Contoured olive-drab tactical rucksack with bedroll, pouches, canteen & curved shoulder harness
+    packGroup = new T.Group()
+    packGroup.position.set(0, 0.185, -0.185)
+    spine.add(packGroup)
+    piece(packGroup, new RoundedBoxGeometry(0.285, 0.34, 0.145, 3, 0.036), 0x4f553b, 0, 0, 0, 0.04, 0, 0, 0.91)
+    // Top overhanging storm flap
+    piece(packGroup, new RoundedBoxGeometry(0.294, 0.115, 0.162, 3, 0.032), 0x444933, 0, 0.135, -0.014, 0.12, 0, 0, 0.9)
+    // Rolled canvas bedroll strapped across top of rucksack
+    piece(packGroup, new T.CylinderGeometry(0.056, 0.056, 0.295, 16), 0x625f45, 0, 0.224, -0.005, 0, 0, Math.PI / 2, 0.92)
+    for (const s of [-1, 1]) {
+      piece(packGroup, new T.TorusGeometry(0.059, 0.008, 6, 18), 0x2c2f20, s * 0.095, 0.224, -0.005, 0, Math.PI / 2, 0, 0.88)
+      // Vertical compression webbing & brass buckles
+      piece(packGroup, new T.BoxGeometry(0.024, 0.28, 0.018), 0x2f3322, s * 0.088, 0.02, -0.086)
+      piece(packGroup, new T.BoxGeometry(0.034, 0.024, 0.026), 0x8e7d4f, s * 0.088, 0.078, -0.092, 0, 0, 0, 0.42, 0.55)
+      // Rounded side utility pouches
+      piece(packGroup, new RoundedBoxGeometry(0.072, 0.19, 0.102, 2, 0.02), 0x474c35, s * 0.164, -0.03, -0.004)
+      piece(packGroup, new T.BoxGeometry(0.076, 0.028, 0.106), 0x333725, s * 0.164, 0.045, -0.004)
+      // Curved padded shoulder harness wrapping snugly over shoulder to chest strap
+      const harness = new T.CatmullRomCurve3([
+        new T.Vector3(s * 0.102, 0.34, -0.155),
+        new T.Vector3(s * 0.125, 0.415, -0.055),
+        new T.Vector3(s * 0.129, 0.39, 0.075),
+        new T.Vector3(s * 0.118, 0.24, 0.132),
+        new T.Vector3(s * 0.122, 0.07, 0.12),
+      ])
+      piece(spine, new T.TubeGeometry(harness, 14, 0.019, 7, false), 0x393c2a, 0, 0, 0, 0, 0, 0, 0.9)
+      // Front magazine/utility chest pouches hugging the ribcage contour
+      piece(spine, new RoundedBoxGeometry(0.088, 0.106, 0.036, 2, 0.012), 0x565940, s * 0.088, 0.132, 0.122, -0.06, -s * 0.18, 0)
+      piece(spine, new T.BoxGeometry(0.09, 0.02, 0.04), 0x333724, s * 0.088, 0.168, 0.123, -0.06, -s * 0.18, 0)
+    }
+    // Lower back pouch + field canteen on left hip
+    piece(packGroup, new RoundedBoxGeometry(0.24, 0.11, 0.058, 2, 0.018), 0x424732, 0, -0.095, -0.088)
+    piece(packGroup, new T.CylinderGeometry(0.036, 0.042, 0.12, 12), 0x5a6042, -0.168, -0.14, 0.045, 0, 0, 0.14, 0.65, 0.22)
+    piece(spine, new T.BoxGeometry(0.205, 0.022, 0.018), 0x2e3122, 0, 0.275, 0.124)
   }
   const stanceBias =
     kind === 'darnell'
@@ -155,8 +196,10 @@ export function actor(kind, seed = 1, field = false) {
     duck = 0,
     reach = 0,
     voice = 0,
-    yaw = 0
+    yaw = 0,
+    tiltP = 0
   const offset = wear.seed * 2.39996 + (Object.keys(cast).indexOf(kind) + 1) * 1.773
+  const milPosture = field ? 1 : 0
   function pose({
     t = 0,
     dt = 1 / 60,
@@ -166,6 +209,7 @@ export function actor(kind, seed = 1, field = false) {
     talk = false,
     gesture = false,
     look = 0,
+    lookPitch = 0,
     cap = true,
   } = {}) {
     const elapsed = clamp(dt, 0, 0.1),
@@ -178,16 +222,17 @@ export function actor(kind, seed = 1, field = false) {
     duck += ((crouch && !air ? 1 : 0) - duck) * turn
     voice += ((talk ? 1 : 0) - voice) * turn
     yaw += (clamp(look, -1.15, 1.15) - yaw) * turn
+    tiltP += (clamp(lookPitch, -0.45, 0.45) - tiltP) * turn
     const time = t + offset,
-      breath = sin(time * 2.1),
+      breath = sin(time * (milPosture ? 1.85 : 2.15)),
       speech = sin(time * 5.37),
-      rest = sin(time * 0.93)
+      rest = sin(time * (milPosture ? 0.72 : 0.96))
     const moving = smooth(0, 0.74, pace),
       run = smooth(1.35, 3.4, pace),
       sprint = smooth(3, 7.6, pace)
     const cycleRate = min(
-      2.21,
-      pace / (1.33 - 0.31 * duck),
+      2.26,
+      pace / (1.33 - 0.31 * duck - 0.08 * milPosture),
       1.09 + 0.174 * min(3, pace) + 0.108 * max(0, pace - 3),
     )
     // Stance distance is exactly speed times planted time. The planted leg
@@ -224,26 +269,32 @@ export function actor(kind, seed = 1, field = false) {
     hip.position.x = 0.015 * rest * (1 - moving) + 0.017 * cos(theta) * moving
     hip.rotation.y = -0.1 * swing
     const lean =
-      0.05 +
+      0.048 +
+      0.072 * milPosture +
       stanceBias * (1 - moving) +
-      0.037 * moving +
-      0.145 * run +
+      0.042 * moving +
+      0.155 * run +
       0.135 * sprint +
       0.34 * duck +
       0.116 * fly
     spine.rotation.set(
-      lean + 0.007 * breath + 0.017 * voice * speech,
-      0.218 * swing + 0.16 * yaw + 0.021 * rest + 0.117 * sin(offset) * (1 - moving),
-      (0.018 * rest + 0.025 * sin(offset)) * (1 - moving) + 0.028 * moving * cos(theta),
+      lean + 0.011 * breath + 0.017 * voice * speech,
+      (0.24 - 0.05 * milPosture) * swing + 0.18 * yaw + 0.022 * rest + 0.11 * sin(offset) * (1 - moving),
+      (0.019 * rest + 0.025 * sin(offset)) * (1 - moving) + (0.032 - 0.008 * milPosture) * moving * cos(theta),
     )
+    if (packGroup) {
+      packGroup.rotation.z = -0.028 * swing * (0.4 + 0.6 * moving)
+      packGroup.rotation.x = 0.03 * cos(2 * theta) * moving + 0.012 * breath
+    }
     head.rotation.set(
-      -lean * 0.83 +
-        0.015 * breath +
-        0.027 * sin(time * 0.81) * (1 - moving) +
+      -lean * 0.8 +
+        tiltP +
+        0.018 * breath +
+        0.028 * sin(time * 0.81) * (1 - moving) +
         voice * (0.034 * speech + 0.019 * sin(time * 7.04)) -
         0.1 * reach,
-      0.84 * yaw - 0.63 * spine.rotation.y * (1 - abs(yaw)) + 0.044 * rest * (1 - moving),
-      -0.73 * spine.rotation.z + voice * 0.027 * sin(time * 3.24),
+      0.86 * yaw - 0.6 * spine.rotation.y * (1 - abs(yaw)) + 0.048 * rest * (1 - moving),
+      -0.71 * spine.rotation.z + voice * 0.027 * sin(time * 3.24),
     )
     for (const b of pair) {
       const { thigh, shin, foot, upper, fore, wrist, s, wave, z, h, tilt } = b

@@ -1,45 +1,52 @@
 /* One continuous shot: three passages of scroll with a caption that holds still
    while the lens goes into his skin, through a cell and down the strand.
-   The heights are the same numbers as PASSAGE in room/take.mjs. */
+   Type sizes and margins are the ones desktop-editorial.css gives every passage.
+   The film reads these heights from the page, so they can change on their own. */
 .projection:before,.projection:after{opacity:calc(1 - var(--near,0))}
 .projection:after{opacity:calc(1 - .72*var(--near,0))}
 .sequence .beat.close{align-items:flex-end;min-height:max(210svh,1352px);padding:var(--head) var(--side) 0}
 .sequence #bond{min-height:max(240svh,1546px)}
-.sequence .beat.close .frame{position:sticky;bottom:10svh;max-width:min(35vw,600px);isolation:isolate}
-.sequence .beat.close h2{font-size:clamp(2.7rem,4.15vw,5.7rem);line-height:1.04;margin:.28em 0 .34em}
-.sequence .beat.close p:not(.tag){font-size:clamp(1.05rem,1.2vw,1.35rem);max-width:25em;margin:0}
-/* Inside him the words are lit against the picture, whatever the hour outside. */
-.sequence :is(#cell,#inside){--text:#fffaf0;--body:#f6eadb;--accent:#ffc78a;--fade:#eadbc8}
-.sequence .beat.close .frame:before{
- content:"";position:absolute;z-index:-1;pointer-events:none;inset:-15svh -13vw -10svh calc(-1*var(--side));
- background:radial-gradient(ellipse 88% 92% at 12% 74%,var(--dim),transparent 76%);
+.sequence .beat.close .frame{position:sticky;bottom:10svh;max-width:min(35vw,530px);isolation:isolate}
+.sequence .beat.close p:not(.tag){max-width:24em;margin:0}
+/* Inside him the words are lit against the picture, whatever the hour outside. A phone
+   on its side keeps its words on paper beside the picture, so none of this applies there. */
+@media(max-width:530px),(min-width:961px),(min-height:511px){
+ .sequence .close:where(#cell,#inside){--text:#fffaf0;--body:#f6eadb;--accent:#ffc78a;--fade:#eadbc8;--dim:#170b04de}
+ :root[data-mode]:not([data-mode=daylight]) .sequence .close{--dim:#02060fde}
+ .sequence #bond{--dim:color-mix(in srgb,var(--shade) 86%,transparent)}
+ .sequence :is(#cell,#inside) .frame{color:var(--text);text-shadow:0 1px 18px #1206009c}
+ .sequence .beat.close .frame:before{
+  /* A pool of shade as wide as the words. It starts at the edge of the screen, wherever
+     the column does, and fades out inside its own box so no edge shows as it leaves. */
+  --out:max(4vw,(100vw - var(--shell-max,0px))/2);--over:max(32svh,270px);
+  content:"";display:block;position:absolute;z-index:-1;pointer-events:none;inset:calc(-1*var(--over)) calc(-1*max(13vw,320px)) -36svh calc(-1*var(--out));
+  background:radial-gradient(ellipse max(34vw,560px) max(40svh,330px) at calc(var(--out) + 6vw) calc(var(--over) + 110px),var(--dim) 40%,color-mix(in srgb,var(--dim) 52%,transparent) 66%,transparent 92%);
+ }
+ /* The masthead gives up its bar while the picture is all skin. */
+ body:has(.sequence) .mast{transition:background-color .5s ease}
+ body:has(.sequence) .mast:before{content:"";position:absolute;inset:0 0 -34px;z-index:-1;pointer-events:none;background:linear-gradient(#140903db,#1409038a 58%,transparent);opacity:0;transition:opacity .5s ease}
+ :root[data-shot=inside][data-selection] body:has(.sequence) .mast{background:transparent;border-bottom-color:#fff3e02e}
+ /* The index opens on its own paper, so it keeps the page's colours. */
+ :root[data-shot=inside] body:has(.sequence) .mast>.row>:not(dialog){--text:#fffaf0;--body:#f6eadb;--fade:#eadbc8;--accent:#ffc78a;--gold:#ffc78a;--rule:#fff3e02e;--paper:#1d0e06;color:var(--text)}
+ :root[data-shot=inside] body:has(.sequence) .mast:before{opacity:1}
+ :root[data-shot=inside][data-mode]:not([data-mode=daylight]) body:has(.sequence) .mast:before{background:linear-gradient(#02060fd9,#02060f70 58%,transparent)}
 }
-.sequence :is(#cell,#inside){--dim:#170b04d9}
-:root[data-mode]:not([data-mode=daylight]) .sequence .close{--dim:#02060fdb}
-.sequence #bond{--dim:color-mix(in srgb,var(--shade) 82%,transparent)}
-.sequence :is(#cell,#inside) .frame{color:var(--text);text-shadow:0 1px 18px #1206009c}
-/* The masthead gives up its bar while the picture is all skin. */
-body:has(.sequence) .mast{transition:background-color .5s ease}
-body:has(.sequence) .mast:before{content:"";position:absolute;inset:0 0 -34px;z-index:-1;pointer-events:none;background:linear-gradient(#140903c9,#14090366 58%,transparent);opacity:0;transition:opacity .5s ease}
-:root[data-shot=inside][data-selection] body:has(.sequence) .mast{background:transparent}
-:root[data-shot=inside] body:has(.sequence) .mast>.row{border-color:#fff3e02e}
-/* The index opens on its own paper, so it keeps the page's colours. */
-:root[data-shot=inside] body:has(.sequence) .mast>.row>:not(dialog){--text:#fffaf0;--body:#f6eadb;--fade:#eadbc8;--accent:#ffc78a;--gold:#ffc78a;--rule:#fff3e02e;color:var(--text)}
-:root[data-shot=inside] body:has(.sequence) .mast:before{opacity:1}
-:root[data-shot=inside][data-mode]:not([data-mode=daylight]) body:has(.sequence) .mast:before{background:linear-gradient(#02060fd9,#02060f70 58%,transparent)}
 
 /* Captions arrive and leave with the part of the shot they belong to. Scene.tsx
    does the same from captions() in take.mjs where scroll timelines are missing. */
 @supports ((animation-timeline:scroll()) and (animation-range:0% 100%)){
  @media(prefers-reduced-motion:no-preference){
-  .sequence .beat.close{view-timeline:--shot block}
+  /* Measured from the true edge of the screen, not from below the masthead. */
+  .sequence .beat.close{view-timeline:--shot block;view-timeline-inset:0px}
   .sequence .beat.close .frame{
-   animation:caption-in linear both,caption-out linear forwards;
-   animation-timeline:--shot;animation-range:var(--in),var(--out);
+   /* Written out, because a length left to the shorthand is built as zero and the
+      words would snap on and off. Any length above zero is stretched to the range. */
+   animation-name:caption-in,caption-out;animation-duration:1ms;animation-timing-function:linear;animation-fill-mode:both,forwards;
+   animation-timeline:--shot;animation-range:var(--in),var(--leave);
   }
-  .sequence #cell{--in:contain 36% contain 54%;--out:contain 92% exit 10%}
-  .sequence #inside{--in:contain 6% contain 26%;--out:contain 92% exit 14%}
-  .sequence #bond{--in:contain 58% contain 74%;--out:exit 8% exit 34%}
+  .sequence #cell{--in:contain 36% contain 54%;--leave:contain 92% exit 10%}
+  .sequence #inside{--in:contain 6% contain 26%;--leave:contain 92% exit 14%}
+  .sequence #bond{--in:contain 58% contain 74%;--leave:exit 8% exit 34%}
  }
 }
 @keyframes caption-in{from{opacity:0;translate:0 26px}}
@@ -52,26 +59,28 @@ body:has(.sequence) .mast:before{content:"";position:absolute;inset:0 0 -34px;z-
  .sequence .beat.close h2{font-size:min(10.4vw,7.2svh)}
  .sequence .beat.close p:not(.tag){font-size:1.06rem;line-height:1.42}
  .sequence .beat.close .frame:before{
-  inset:-17svh calc(-1*var(--side)) -6svh;background:linear-gradient(transparent,var(--dim) 46%)
+  inset:-17svh calc(-1*var(--side)) -30svh;background:linear-gradient(transparent,var(--dim) 22%,var(--dim) 70%,transparent)
  }
 }
 @media(min-width:531px) and (max-width:960px) and (max-height:510px){
  .sequence .beat.close{min-height:201svh;align-items:flex-end;padding:calc(var(--head) + 8px) var(--side) 0}
  .sequence #bond{min-height:231svh}
  .sequence .beat.close .frame{width:50%;max-width:22rem;bottom:5svh}
- .sequence .beat.close .frame:before{display:block;inset:-10svh -12vw -6svh calc(-1*var(--side));background:radial-gradient(ellipse 90% 96% at 10% 76%,var(--dim),transparent 78%)}
  .sequence .beat.close h2{font-size:min(5.6vw,10svh)}
  .sequence .beat.close p:not(.tag){font-size:.95rem}
 }
 
 /* Without motion, scripts or a renderer the shot is three stills. */
 .sequence:not(:has(.film[data-ready=true])) .beat.close:before{background:var(--shade)}
-.sequence:has(.film .model[data-renderer=poster]) :is(#cell,#inside,#bond),:root:not([data-mode]) .sequence :is(#cell,#inside,#bond),:root[data-motion=paused] .sequence :is(#cell,#inside,#bond){
+:is(.sequence:has(.film .model[data-renderer=poster]),:root:not([data-mode]) .sequence,:root[data-motion=paused] .sequence) :is(#cell,#inside,#bond){
  min-height:max(118svh,760px);align-items:flex-end;padding-bottom:12svh
 }
-.sequence:has(.film .model[data-renderer=poster]) .close .frame,:root:not([data-mode]) .sequence .close .frame,:root[data-motion=paused] .sequence .close .frame{position:relative;bottom:auto;animation:none;opacity:1}
-.sequence:has(.film .model[data-renderer=poster]) .beat.close:before,:root:not([data-mode]) .sequence .beat.close:before,:root[data-motion=paused] .sequence .beat.close:before{
- background:var(--shade) var(--still) no-repeat center / cover
+:is(.sequence:has(.film .model[data-renderer=poster]),:root:not([data-mode]) .sequence,:root[data-motion=paused] .sequence) .close .frame{position:relative;bottom:auto;animation:none;opacity:1}
+:is(.sequence:has(.film .model[data-renderer=poster]),:root:not([data-mode]) .sequence,:root[data-motion=paused] .sequence) .beat.close:before{background:var(--shade) var(--still) no-repeat center / cover}
+@media(min-width:531px) and (max-width:960px) and (max-height:510px){
+ /* Words on paper to the left, the picture to the right, as in the film. */
+ :is(.sequence:has(.film .model[data-renderer=poster]),:root:not([data-mode]) .sequence,:root[data-motion=paused] .sequence) :is(#cell,#inside,#bond){min-height:118svh}
+ :is(.sequence:has(.film .model[data-renderer=poster]),:root:not([data-mode]) .sequence,:root[data-motion=paused] .sequence) .beat.close:before{background:linear-gradient(90deg,var(--shade) 51%,transparent 74%),var(--shade) var(--still) no-repeat left 20vw center / auto 120%}
 }
 .sequence #cell{--still:url('/plates/cell-1.webp')}
 .sequence #inside{--still:url('/plates/cell-2.webp')}

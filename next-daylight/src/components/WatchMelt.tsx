@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef} from 'react';
 import {usePaused,useWorld} from '@/lib/useWorld';
+import {filmAt,scrollFor} from '@/lib/reel';
 import {SECONDS,take} from '../../room/take.mjs';
 import {Icon} from './Icon';
 
@@ -24,18 +25,17 @@ export function WatchMelt(){
      window.addEventListener(name,stop,{signal:controls.signal,passive:true});
    }
    document.addEventListener('visibilitychange',stop,{signal:controls.signal});
-   // Measured on every frame, so resizing the window never loses the place.
-   const measure=()=>({top:reel.getBoundingClientRect().top+scrollY,run:reel.offsetHeight-(reel.querySelector<HTMLElement>('.projection')?.offsetHeight??innerHeight)});
-   const {top,run}=measure(),here=(scrollY-top)/run;
    // Pick up the take wherever the reader already is.
+   const here=filmAt(reel);
    let from=0;while(from<SECONDS&&take(from)<here)from+=.05;
    if(from>=SECONDS)from=0;
-   function advance(now:number){
-     const t=Math.max(0,(now-start)/1000)+from,{top,run}=measure();
-     window.scrollTo({top:top+run*take(t),behavior:'instant'});
+   const advance=(now:number)=>{
+     const t=Math.max(0,(now-start)/1000)+from;
+     // Measured on every frame, so resizing the window never loses the place.
+     window.scrollTo({top:scrollFor(reel,take(t)),behavior:'instant'});
      if(t<SECONDS)id=requestAnimationFrame(advance);
-     else{stop();end?.focus({preventScroll:true})}
-   }
+     else{stop();end.focus({preventScroll:true})}
+   };
    id=requestAnimationFrame(advance);
  }}><Icon name="play" size={16}/>Watch the melt</a>
 }

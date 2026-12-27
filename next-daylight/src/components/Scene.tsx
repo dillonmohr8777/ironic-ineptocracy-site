@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {usePaused,useWorld} from '@/lib/useWorld';
 import {currentMode,observeWorld} from '@/lib/worldMode';
+import {filmAt} from '@/lib/reel';
 import {captions,closeness,surrounded} from '../../room/take.mjs';
 import {Icon} from './Icon';
 
@@ -118,8 +119,7 @@ export function Scene({kind,label,headline,subject='darnell-b',priority=false}:{
     if(film){
       const sequence=host.closest<HTMLElement>('.sequence');
       if(sequence){
-        const r=sequence.getBoundingClientRect();
-        const p=pose.current.progress=clamp(-r.top/Math.max(1,r.height-host.clientHeight));
+        const p=pose.current.progress=filmAt(sequence);
         if(host.dataset.renderer==='worker'||host.dataset.renderer==='main'){
          // The shade that keeps the words readable lifts while the lens is close.
          const near=closeness(p).toFixed(3),inside=surrounded(p),root=document.documentElement.dataset;

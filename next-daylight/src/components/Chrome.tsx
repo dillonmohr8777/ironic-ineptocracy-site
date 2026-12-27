@@ -8,6 +8,39 @@ import {Icon} from './Icon';
 const pages=[
  ['Read','/read/'],['Play','/play/'],['The book','/book/'],['Dossier','/dossier/'],['Characters','/characters/'],['Dispatches','/dispatches/'],['Today’s Correction','/correction/'],['World','/world/'],['Themes','/themes/'],['Gallery','/gallery/'],['Letters','/newsletter/'],['Glossary','/glossary/'],['Questions','/faq/'],['Reader guide','/reader-guide/'],['Press','/press/'],['Author & contact','/author/']
 ];
+const primaryNav:[string,string][]=[
+ ['Read','/read/'],
+ ['Play','/play/'],
+ ['The book','/book/'],
+ ['Characters','/characters/'],
+ ['Dispatches','/dispatches/'],
+ ['Correction','/correction/'],
+];
+const footerColumns:[string,[string,string][]][]=[
+ ['The Novel',[
+  ['Read','/read/'],
+  ['The book','/book/'],
+  ['Characters','/characters/'],
+  ['World','/world/'],
+  ['Themes','/themes/'],
+  ['Reader guide','/reader-guide/'],
+ ]],
+ ['Record & Worlds',[
+  ['Play','/play/'],
+  ['Today’s Correction','/correction/'],
+  ['Dispatches','/dispatches/'],
+  ['Dossier','/dossier/'],
+  ['Gallery','/gallery/'],
+  ['Glossary','/glossary/'],
+ ]],
+ ['Archive & Press',[
+  ['Letters','/newsletter/'],
+  ['Questions','/faq/'],
+  ['Press','/press/'],
+  ['Author & contact','/author/'],
+  ['RSS','/feed.xml'],
+ ]],
+];
 function Brand(){return <a className="brand" href="/" aria-label="Dillon Mohr home"><span>Dillon Mohr</span></a>}
 // Save only an in-page link position, scoped to this history entry. Multiple
 // links can point at the same profile. Do not override native focus on BFCache.
@@ -48,7 +81,7 @@ export function Header(){
   <a className="skip" href="#main">Skip to content</a>
   <header className="mast"><div className="shell row">
     <Brand/>
-    <nav aria-label="Primary">{[pages[0],pages[1],pages[2],pages[4],pages[5]].map(link)}</nav>
+    <nav aria-label="Primary">{primaryNav.map(link)}</nav>
     <div className="tools">
      {path==='/'?<><div className="outfits" role="group" aria-label="Darnell’s outfit and lighting">
        <button type="button" aria-pressed={day} title="Day at Harvard" onClick={()=>chooseMode('daylight')}>Day</button>
@@ -67,7 +100,7 @@ export function Header(){
  </>
 }
 export function Footer(){
- return <footer><div className="shell"><div className="row"><Brand/><a href="/author/#contact">Write to Dillon</a></div><nav aria-label="Footer">{pages.map(([text,href])=><a key={href} href={href}>{text}</a>)}<a href="/feed.xml">RSS</a></nav><div className="meta">The Ironic Ineptocracy &nbsp; / &nbsp; A novel by Dillon Mohr</div></div></footer>
+ return <footer><div className="shell"><div className="footer-grid"><div className="footer-brand"><Brand/><p className="footer-note">The Ironic Ineptocracy. A dark political satire by Dillon Mohr.</p><a className="footer-contact" href="/author/#contact">Write to Dillon</a></div><nav className="footer-cols" aria-label="Footer">{footerColumns.map(([heading,items])=><div className="footer-col" key={heading}><span className="meta">{heading}</span><ul>{items.map(([text,href])=><li key={href}><a href={href}>{text}</a></li>)}</ul></div>)}</nav></div><div className="footer-base"><div className="meta">The Ironic Ineptocracy &nbsp; / &nbsp; A novel by Dillon Mohr</div><div className="meta">Public archive edition</div></div></div></footer>
 }
 export function Share(){
  const [status,set]=useState('Copy link');

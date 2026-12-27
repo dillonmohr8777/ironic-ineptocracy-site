@@ -592,31 +592,38 @@ function render(dt) {
   let eye, aimAt
   if (driving) {
     drawer.update(s, clock, dt)
-    const p = drawer.road(s.d - (s.view === 1 ? -2.38 : s.view === 2 ? 9.6 : 6.65), s.lane)
-    const q = drawer.road(s.d + (s.view === 1 ? 26 : 12), s.lane)
-    eye = V(p.x, s.view === 1 ? 1.52 : s.view === 2 ? 5.38 : 2.96, p.z)
-    aimAt = V(q.x, s.view === 1 ? 1.19 : 0.63, q.z)
-    cam.fov = (innerWidth < 600 ? 69 : 53) + s.speed * 0.3
+    const sway = reduced ? 0 : -s.steer * 0.42
+    const p = drawer.road(s.d - (s.view === 1 ? -2.38 : s.view === 2 ? 9.6 : 6.65), s.lane + sway)
+    const q = drawer.road(s.d + (s.view === 1 ? 26 : 12), s.lane + sway * 0.22)
+    const bob = reduced ? 0 : Math.sin(s.d * 0.72) * Math.min(0.018, s.speed * 0.0012)
+    eye = V(p.x, (s.view === 1 ? 1.52 : s.view === 2 ? 5.38 : 2.94) + bob, p.z)
+    aimAt = V(q.x, s.view === 1 ? 1.19 : 0.68, q.z)
+    cam.fov = (innerWidth < 600 ? 69 : 53) + s.speed * 0.32 - (s.brake ? 1.5 : 0)
   } else {
     drawer.update(s, clock, dt, current())
-    let boom = drawer.inside ? 2.58 : 4.15
+    let boom = drawer.inside ? 2.68 : 4.15
     const dx = Math.sin(s.yaw),
       dz = -Math.cos(s.yaw)
-    for (let t = 0.35; t < boom; t += 0.12) {
+    for (let t = 0.08; t < boom; t += 0.05) {
       let x = s.x - dx * t,
         z = s.z - dz * t
+      const limit = drawer.inside ? drawer.bounds + 0.01 : drawer.bounds + 0.31
       if (
-        Math.max(Math.abs(x), Math.abs(z)) > drawer.bounds + 0.31 ||
-        drawer.blocks.some(([l, n, r, f]) => x > l && x < r && z > n && z < f)
+        Math.max(Math.abs(x), Math.abs(z)) > limit ||
+        drawer.blocks.some(([l, n, r, f]) => {
+          const pad = s.x > l - 0.12 && s.x < r + 0.12 && s.z > n - 0.12 && s.z < f + 0.12 ? 0 : 0.12
+          return x > l - pad && x < r + pad && z > n - pad && z < f + pad
+        })
       ) {
-        boom = t
+        boom = Math.max(0.45, t - 0.22)
         break
       }
     }
-    drawer.player.root.visible = boom > 1
-    eye = V(s.x - dx * boom, 1.53 + 0.253 * boom + s.pitch, s.z - dz * boom)
-    aimAt = V(s.x + dx * 2.7, 1.06 - s.pitch * 0.52, s.z + dz * 2.7)
-    cam.fov = innerWidth < 600 ? 70 : drawer.inside ? 62 : 54
+    drawer.player.root.visible = boom > 0.72
+    const eyeY = drawer.inside ? 1.66 + 0.18 * boom : 1.53 + 0.253 * boom
+    eye = V(s.x - dx * boom, eyeY + s.pitch, s.z - dz * boom)
+    aimAt = V(s.x + dx * 2.7, (drawer.inside ? 1.16 : 1.06) - s.pitch * 0.52, s.z + dz * 2.7)
+    cam.fov = innerWidth < 600 ? 70 : drawer.inside ? 64 : 54
   }
   cam.position.copy(eye)
   cam.lookAt(aimAt)
