@@ -399,7 +399,7 @@ h3 em {
     background:linear-gradient(0deg,var(--shade),transparent 9%,transparent 89%,var(--shade));
   }
 }
-@media (min-width:861px) and (min-height:511px) and (max-width:1150px) {
+@media (min-width:961px) and (max-width:1150px), (min-width:861px) and (min-height:511px) and (max-width:1150px) {
   .sequence .lead .actions {gap:10px}
   .sequence .lead .actions a {font-size:.87rem;gap:6px;padding:11px}
   .sequence .lead .actions a svg {width:14px}

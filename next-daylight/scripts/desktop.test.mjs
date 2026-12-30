@@ -29,19 +29,25 @@ async function open(t){
 
 test('the desktop cover keeps its controls together and above the fold',async t=>{
   const page=await open(t);
-  await page.goto(base.origin);
+  assert.equal((await page.goto(base.href)).status(),200);
   await page.evaluate(()=>document.fonts.ready);
   const problems=[];
-  for(const [width,height] of [[861,840],[961,640],[1024,768],[1151,640],[1280,540],[1280,720],[1366,650],[1440,900],[1920,1080],[2560,1080]]){
+  for(const [width,height] of [[861,840],[961,500],[961,510],[961,511],[961,640],[1024,768],[1151,640],[1280,540],[1280,720],[1366,650],[1440,900],[1920,1080],[2560,1080]]){
     await page.setViewportSize({width,height});
     const issues=await page.evaluate(()=>{
       const bounds=s=>document.querySelector(s).getBoundingClientRect();
       const mast=bounds('.mast'), title=bounds('.lead h1'), down=bounds('.lead .continue');
-      const buttons=[...document.querySelectorAll('.lead .actions a')].map(e=>e.getBoundingClientRect());
+      const links=[...document.querySelectorAll('.lead .actions a')];
+      const buttons=links.map(e=>e.getBoundingClientRect());
       const out=[];
+      if([...links,document.querySelector('.lead .continue')].some(e=>{
+        const r=e.getBoundingClientRect();
+        return !e.checkVisibility({opacityProperty:true,visibilityProperty:true}) ||
+          r.width<=0||r.height<=0||r.left<0||r.right>innerWidth||r.top<mast.bottom||r.bottom>innerHeight;
+      }))out.push('hidden or clipped control');
       if(buttons.length!==3||buttons.some(b=>Math.abs(b.y-buttons[0].y)>2))out.push('action row');
       if(!down.height||down.bottom>innerHeight||buttons.some(b=>b.bottom>down.top))out.push('scroll control');
-      if(title.top<mast.bottom||buttons.some(b=>b.right>innerWidth*.56))out.push('crowded cover');
+      if(title.top<mast.bottom||buttons.some(b=>b.right>bounds('.lead .frame').right+1))out.push('crowded cover');
       if(document.documentElement.scrollWidth>innerWidth)out.push('overflow');
       return out;
     });
@@ -59,7 +65,10 @@ test('the dorm quote stays readable over the photograph by day and night',async 
   const page=await open(t);
   await page.setViewportSize({width:1440,height:900});
   for(const mode of ['daylight','midnight']){
-    await page.goto(base.origin+'/?mode='+mode);
+    const target=new URL(base.href);
+    target.searchParams.set('mode',mode);
+    assert.equal((await page.goto(target.href)).status(),200);
+    await page.waitForFunction(expected=>document.documentElement.dataset.mode===expected,mode,{timeout:5000});
     const quote=page.locator('.panorama p');
     await quote.scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector('.panorama img').naturalWidth>0,null,{timeout:8000});
