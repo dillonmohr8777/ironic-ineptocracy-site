@@ -70,6 +70,7 @@ function createBackdrop(shared) {
     fragmentShader: `
       uniform float uTime;
       uniform float uProgress;
+      uniform float uEngraving;
       uniform vec2 uPointer;
       uniform vec3 uMode;
 
@@ -214,6 +215,24 @@ function createBackdrop(shared) {
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
 
+        // Fine, interlaced lines like the engraved border of a banknote.
+        // Draw on the paper behind the figure, never on the figure itself.
+        if (uEngraving > 0.) {
+          vec2 pos = vec2((ndc.x - .478) * vAspect, ndc.y + .12);
+          float radius = length(pos);
+          float theta = radius > .0001 ? atan(pos.y, pos.x) : 0.;
+          float band = radius + .014*cos(16.*theta);
+          float under = 1. - smoothstep(.785,.94,band);
+          float width = max(fwidth(radius), .001);
+          float frame = 1. - smoothstep(.0,1.08*width,min(abs(band-.927),abs(band-.946)));
+          float weave = (band-.774)*114.0;
+          float waves = sin(weave + 3.6*sin(16.*theta))*sin(weave - 3.6*sin(16.*theta));
+          float braid = (1.-smoothstep(.0,.43,abs(waves)))*smoothstep(.59,.73,band)*(1.-smoothstep(.88,.919,band));
+          float hatch = (.5+.5*cos(220.*band+2.*sin(theta*18.)))*under;
+          vec3 ink = mix(vec3(.95,.72,.40),vec3(.40,.09,.145),day);
+          float density = (.044*under + .026*hatch + .196*braid + .30*frame) * smoothstep(-.04,.19,ndc.x);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb,ink,density*uEngraving);
+        }
         // Post-colorspace 35mm film grain + triangular anti-banding dither.
         float cadence = floor(uTime * 12.0);
         vec2 gCoord = gl_FragCoord.xy + vec2(fract(cadence * 0.1731) * 193.0, fract(cadence * 0.3177) * 271.0);
@@ -932,6 +951,7 @@ export function atmosphere() {
   const shared = {
     uTime: { value: 0 },
     uProgress: { value: 0 },
+    uEngraving: { value: 0 },
     uPointer: { value: new T.Vector2(0, 0) },
     uMode: { value: new T.Vector3(1, 0, 0) },
   };
@@ -943,7 +963,8 @@ export function atmosphere() {
     createMotes(shared),
   );
 
-  function update(t = 0, progress = 0, x = 0, y = 0, mode = 'dusk') {
+  function update(t = 0, progress = 0, x = 0, y = 0, mode = 'dusk', engraving = 0) {
+    shared.uEngraving.value = engraving;
     shared.uTime.value = Number.isFinite(t) ? t : 0;
     shared.uProgress.value = Number.isFinite(progress) ? clamp(progress, -0.5, 4.0) : 0;
     shared.uPointer.value.set(

@@ -78,7 +78,7 @@ export async function descent(low,centred=false,{still=false,steady=false}={}){
   const idle=1-.88*ramp(M.push,M.face,s)*(1-ramp(M.settle,M.anatomy,s));
   frame.turn+=(.126*Math.sin(.72*t)+.18*x+.52*yaw)*idle+frame.dive*.32*Math.sin(.43*t)*(s>M.dock?ramp(M.settle,M.anatomy,s):1);
   const {compact,spill,exit}=frame,m=frame.p;
-  air.update(t,m,x,y,mode);
+  air.update(t,m,x,y,mode,small||centred||h<=510||still ? 0 : 1-ramp(0,115,s));
   const U=person.uniforms;
   U.calm.value=ramp(M.push,M.push+56,s);U.skinFade.value=ramp(M.tissue-8,M.tissue+8,s);
   const seat=(frame.radius+.0205*frame.scale)/(RADIUS*frame.scale);
